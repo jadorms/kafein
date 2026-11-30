@@ -2,6 +2,7 @@
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { experimentStore } from '$lib/dummyData/experimentStore';
+	import { onDestroy } from 'svelte';
 
 	import PageHeader from '$lib/components/text/PageHeader.svelte';
 	import InputField from '$lib/components/inputs/FormInput.svelte';
@@ -88,6 +89,70 @@
 
 	let form = $state(defaults());
 	let results = $state<RecommendationResult[] | null>(null);
+    
+	//photo upload
+	const MAX_PHOTO_MB = 10;
+	type PhotoStatus = 'pending' | 'added' | 'skipped';
+
+	let photoStatus = $state<PhotoStatus>('pending');
+	let photoFile = $state<File | null>(null);
+	let previewUrl = $state<string | null>(null);
+	let photoError = $state('');
+	let cameraInput: HTMLInputElement | undefined = $state();
+	let uploadInput: HTMLInputElement | undefined = $state();
+
+	// The form stays hidden until a photo has been added or the user skips it
+	let formVisible = $derived(photoStatus !== 'pending');
+	// 1 = photo, 2 = details, 3 = recommendations
+	let currentStep = $derived(results ? 3 : formVisible ? 2 : 1);
+
+	function setPreview(file: File | null) {
+		if (previewUrl) URL.revokeObjectURL(previewUrl);
+		previewUrl = file ? URL.createObjectURL(file) : null;
+	}
+
+	function handleFile(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		input.value = ''; // lets the user pick the same file again
+		if (!file) return;
+		if (!file.type.startsWith('image/')) {
+			photoError = 'Please choose an image file (JPG or PNG).';
+			return;
+		}
+		if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+			photoError = `That photo is larger than ${MAX_PHOTO_MB} MB. Please use a smaller one.`;
+			return;
+		}
+		photoError = '';
+		photoFile = file;
+		setPreview(file);
+	}
+
+	function continueWithPhoto() {
+		if (photoFile) photoStatus = 'added';
+	}
+
+	function skipPhoto() {
+		photoStatus = 'skipped';
+		photoError = '';
+	}
+
+	// Back to the photo step. The form answers are kept.
+	function changePhoto() {
+		photoStatus = 'pending';
+	}
+
+	function clearPhoto() {
+		setPreview(null);
+		photoFile = null;
+		photoError = '';
+		photoStatus = 'pending';
+	}
+
+	onDestroy(() => {
+		if (previewUrl) URL.revokeObjectURL(previewUrl);
+	});
 
 	let recommended = $derived((results ?? []).filter((r) => !r.isInfo));
 	let additionalInfo = $derived((results ?? []).filter((r) => r.isInfo));
@@ -166,6 +231,7 @@
 		form = defaults();
 		results = null;
 		saved = false;
+		clearPhoto();
 	}
 
 	// MAMDANI FUZZY LOGIC HELPER FUNCTIONS
@@ -713,8 +779,115 @@ function computeMamdaniScore(wLow: number, wMod: number, wHigh: number): number 
 <!-- Page Content -->
 <PageHeader pageTitle="Recommend" description="Get a recommendation for reusing your SCG" />
 
-<form onsubmit={handleSubmit} class="coffee-form mt-16 px-12 pb-12">
+<!-- Progress -->
+<nav class="mt-16 px-12" aria-label="Progress">
+	<ol class="flex flex-wrap items-center gap-x-3 gap-y-2 text-4xl">
+		{#each ['Photo', 'Details', 'Recommendations'] as label, i (label)}
+			{@const n = i + 1}
+			<li class="flex items-center gap-2">
+				<span
+					class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold {currentStep === n
+						? 'bg-caramel text-[#2b1810]'
+						: currentStep > n
+							? 'bg-[#34593f] text-cream'
+							: 'bg-[#362016] text-cream/60'}"
+				>
+					{currentStep > n ? '✓' : n}
+				</span>
+				<span class={currentStep === n ? 'font-semibold text-caramel' : 'text-cream/70'}>{label}</span>
+				{#if n < 3}<span class="mx-5 h-px w-8 bg-[#6e4833]"></span>{/if}
+			</li>
+		{/each}
+	</ol>
+</nav>
+
+<!-- Step 1: photo -->
+<section class="coffee-form mt-6 px-12 {formVisible ? 'pb-0' : 'pb-12'}">
+	<div
+		class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] {formVisible
+			? 'p-6'
+			: 'flex min-h-[70vh] flex-col p-8 md:p-10'}"
+	>
+		{#if !formVisible}
+			<h2 class="text-4xl font-semibold text-caramel">Step 1: Photograph your SCG</h2>
+			<p class="mt-3 max-w-4xl text-lg leading-relaxed text-cream/80">
+				Spread the grounds on a plain, light-colored tray in even light (no flash, no shadows) and take a photo from
+				directly above. The photo is kept with your batch record.
+			</p>
+
+			{#if photoError}
+				<p class="mt-4 rounded bg-[#6e2b25] p-3 text-base text-cream" role="alert">{photoError}</p>
+			{/if}
+
+			<div class="mt-8 flex grow flex-col gap-8 lg:flex-row">
+				<!-- Large preview area -->
+				<div
+					class="flex min-h-80 grow items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-[#875940] bg-[#362016]"
+				>
+					{#if previewUrl}
+						<img
+							src={previewUrl}
+							alt="Photo of spent coffee grounds"
+							class="max-h-[60vh] w-full object-contain"
+						/>
+					{:else}
+						<div class="px-6 text-center">
+							<p class="text-2xl font-semibold text-cream/80">No photo yet</p>
+							<p class="mt-2 text-base text-cream/60">Take a photo or upload one to begin.</p>
+						</div>
+					{/if}
+				</div>
+
+				<!-- Actions -->
+				<div
+					class="flex w-full shrink-0 flex-col justify-center gap-4 lg:w-96 [&_button]:w-full [&_button]:py-4 [&_button]:text-xl"
+				>
+					<input bind:this={cameraInput} onchange={handleFile} type="file" accept="image/*" capture="environment" class="hidden" />
+					<input bind:this={uploadInput} onchange={handleFile} type="file" accept="image/*" class="hidden" />
+
+					<BasicButton type="button" onclick={() => cameraInput?.click()}>Take Photo</BasicButton>
+					<BasicButton type="button" onclick={() => uploadInput?.click()}>Upload Photo</BasicButton>
+					<BasicButton type="button" onclick={continueWithPhoto} disabled={!photoFile}>Continue</BasicButton>
+
+					<button
+						type="button"
+						class="mt-2 text-left text-base text-cream/70 underline hover:text-caramel"
+						onclick={skipPhoto}
+					>
+						Skip the photo and enter details manually
+					</button>
+				</div>
+			</div>
+		{:else}
+			<div class="flex flex-wrap items-center justify-between gap-4">
+				<div class="flex items-center gap-4">
+					{#if previewUrl}
+						<img src={previewUrl} alt="Photo of spent coffee grounds" class="h-16 w-16 rounded-md border border-[#875940] object-cover" />
+					{/if}
+					<div>
+						<h2 class="text-lg font-semibold text-caramel">
+							{photoStatus === 'added' ? 'Photo added' : 'No photo added'}
+						</h2>
+						<p class="text-xs text-cream/70">
+							{photoStatus === 'added' ? photoFile?.name : 'You are entering the details manually.'}
+						</p>
+					</div>
+				</div>
+				<button type="button" class="text-sm text-cream/70 underline hover:text-caramel" onclick={changePhoto}>
+					{photoStatus === 'added' ? 'Change photo' : 'Add a photo'}
+				</button>
+			</div>
+		{/if}
+	</div>
+</section>
+
+{#if formVisible}
+<form onsubmit={handleSubmit} class="coffee-form mt-8 px-12 pb-12">
 	<div class="grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2">
+		<div class="md:col-span-2">
+			<h2 class="text-2xl font-semibold text-caramel">Step 2: Enter the details</h2>
+			<p class="mt-1 text-sm text-cream/80">Describe the batch in the photo. Every field can be filled in or changed.</p>
+		</div>
 		<div class="md:col-span-2">
 			<InputField
 				id="intended_app"
@@ -867,6 +1040,7 @@ function computeMamdaniScore(wLow: number, wMod: number, wHigh: number): number 
 		<BasicButton type="submit" disabled={!isFormValid}>Get Recommendation</BasicButton>
 	</div>
 </form>
+{/if}
 
 <!-- Recommendation results -->
 {#if results}
