@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { experimentStore } from '$lib/dummyData/experimentStore';
 	import { onDestroy } from 'svelte';
-
+    import { fileToThumbnail } from '$lib/components/layout/photoThumbnail';
 	import PageHeader from '$lib/components/text/PageHeader.svelte';
 	import InputField from '$lib/components/inputs/FormInput.svelte';
 	import BasicButton from '$lib/components/inputs/BasicButton.svelte';
@@ -97,6 +97,7 @@
 	let photoStatus = $state<PhotoStatus>('pending');
 	let photoFile = $state<File | null>(null);
 	let previewUrl = $state<string | null>(null);
+	let photoDataUrl = $state<string | null>(null);
 	let photoError = $state('');
 	let cameraInput: HTMLInputElement | undefined = $state();
 	let uploadInput: HTMLInputElement | undefined = $state();
@@ -111,29 +112,38 @@
 		previewUrl = file ? URL.createObjectURL(file) : null;
 	}
 
-	function handleFile(event: Event) {
-		const input = event.currentTarget as HTMLInputElement;
-		const file = input.files?.[0];
-		input.value = ''; // lets the user pick the same file again
-		if (!file) return;
-		if (!file.type.startsWith('image/')) {
-			photoError = 'Please choose an image file (JPG or PNG).';
-			return;
-		}
-		if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
-			photoError = `That photo is larger than ${MAX_PHOTO_MB} MB. Please use a smaller one.`;
-			return;
-		}
-		photoError = '';
-		photoFile = file;
-		setPreview(file);
+	async function handleFile(event: Event) {
+	const input = event.currentTarget as HTMLInputElement;
+	const file = input.files?.[0];
+	input.value = '';
+	if (!file) return;
+	if (!file.type.startsWith('image/')) {
+		photoError = 'Please choose an image file (JPG or PNG).';
+		return;
 	}
+	if (file.size > MAX_PHOTO_MB * 1024 * 1024) {
+		photoError = `That photo is larger than ${MAX_PHOTO_MB} MB. Please use a smaller one.`;
+		return;
+	}
+	photoError = '';
+	photoFile = file;
+	setPreview(file);
+	photoDataUrl = null;
+	try {
+		photoDataUrl = await fileToThumbnail(file);
+	} catch {
+		photoError = 'That photo could not be processed. Please try another one.';
+	}
+}
 
 	function continueWithPhoto() {
 		if (photoFile) photoStatus = 'added';
 	}
 
 	function skipPhoto() {
+		setPreview(null);
+		photoFile = null;
+		photoDataUrl = null;
 		photoStatus = 'skipped';
 		photoError = '';
 	}
@@ -146,6 +156,7 @@
 	function clearPhoto() {
 		setPreview(null);
 		photoFile = null;
+		photoDataUrl = null;
 		photoError = '';
 		photoStatus = 'pending';
 	}
@@ -716,6 +727,7 @@ function computeMamdaniScore(wLow: number, wMod: number, wHigh: number): number 
 				}),
 				status: 'Complete',
 				form: formSnapshot,
+				image: photoDataUrl,
 				results: resultsSnapshot
 			},
 			...list
@@ -847,7 +859,7 @@ function computeMamdaniScore(wLow: number, wMod: number, wHigh: number): number 
 
 					<BasicButton type="button" onclick={() => cameraInput?.click()}>Take Photo</BasicButton>
 					<BasicButton type="button" onclick={() => uploadInput?.click()}>Upload Photo</BasicButton>
-					<BasicButton type="button" onclick={continueWithPhoto} disabled={!photoFile}>Continue</BasicButton>
+					<BasicButton type="button" onclick={continueWithPhoto} disabled={!photoFile || !photoDataUrl}>Continue</BasicButton>
 
 					<button
 						type="button"

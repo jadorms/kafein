@@ -94,6 +94,7 @@ export type SavedForm = {
     contamination: string[];
     materials: string[];
     equipment: string[];
+    image?: string | null;  
 };
 
 export type SavedResult = {
@@ -111,4 +112,5 @@ export type SavedResult = {
     limiting: string[];
     remediation?: string;
     citation: string;
+    image?: string | null;
 };
