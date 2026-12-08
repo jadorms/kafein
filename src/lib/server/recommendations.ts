@@ -1,0 +1,198 @@
+import { and, desc, eq } from 'drizzle-orm';
+
+import { formatDate } from '$lib/functions/formatters/formatDate';
+import { db } from '$lib/server/db';
+import { images, recommendations } from '$lib/server/db/schema';
+
+export type SavedResult = {
+	id: string;
+	title: string;
+	score: number;
+	level: 'High' | 'Moderate' | 'Low';
+	isInfo?: boolean;
+	predictionLabel?: string;
+	predictionValue?: string;
+	regressionFormula?: string;
+	regressionInputs?: string;
+	firingStrengths?: string;
+	recipe?: string;
+	supporting?: string[];
+	limiting?: string[];
+	remediation?: string;
+	citation?: string;
+	[k: string]: unknown;
+};
+
+export type SavedForm = {
+	intendedApp?: string;
+	coffeeBlend?: string;
+	brewingCycles?: string;
+	brewingMethod?: string;
+	groundSize?: string;
+	moistureCondition?: string;
+	scgAmount?: string | number;
+	storageDuration?: string;
+	processingState?: string;
+	dryingCondition?: string;
+	compostingStatus?: string;
+	contamination?: string[];
+	materials?: string[];
+	equipment?: string[];
+	image?: string | null;
+	[k: string]: unknown;
+};
+
+export type CreateRecommendationInput = {
+	batch: string;
+	note?: string | null;
+	imageId?: string | null;
+	form: Record<string, unknown>;
+	results: SavedResult[];
+};
+
+export type RecommendationRecord = {
+	id: string;
+	batch: string;
+	note: string | null;
+	start: string;
+	createdAt: string;
+	imageUrl: string | null;
+	form: SavedForm;
+	results: SavedResult[];
+	top: { title: string; score: number; level: string } | null;
+};
+
+function parseJson<T>(value: string, fallback: T): T {
+	try {
+		return JSON.parse(value) as T;
+	} catch {
+		return fallback;
+	}
+}
+
+function pickTop(results: SavedResult[]) {
+	// The recommendation page orders results so the first scored pathway is the
+	// best match (or the user's intended application). Respect that order.
+	const top = results.find((result) => !result.isInfo) ?? results[0];
+	if (!top) return null;
+
+	return {
+		title: String(top.title ?? 'Recommendation'),
+		score: Number(top.score ?? 0),
+		level: String(top.level ?? '')
+	};
+}
+
+export function formatRecommendationRecord(row: typeof recommendations.$inferSelect): RecommendationRecord {
+	const results = parseJson<SavedResult[]>(row.resultsJson, []);
+
+	return {
+		id: row.id,
+		batch: row.batch,
+		note: row.note,
+		start: formatDate(new Date(row.createdAt)),
+		createdAt: row.createdAt,
+		imageUrl: row.imageId ? `/api/images/${row.imageId}` : null,
+		form: parseJson<SavedForm>(row.formJson, {}),
+		results,
+		top: pickTop(results)
+	};
+}
+
+export function newRecommendationId(): string {
+	return `REC-${Date.now().toString(36).toUpperCase()}`;
+}
+
+export async function createRecommendation(
+	userId: string,
+	input: CreateRecommendationInput
+): Promise<RecommendationRecord> {
+	const id = newRecommendationId();
+	const top = pickTop(input.results);
+
+	const row: typeof recommendations.$inferInsert = {
+		id,
+		userId,
+		imageId: input.imageId ?? null,
+		batch: input.batch,
+		note: input.note ?? null,
+		topTitle: top?.title ?? null,
+		topScore: top ? Math.round(top.score) : null,
+		topLevel: top?.level ?? null,
+		formJson: JSON.stringify(input.form),
+		resultsJson: JSON.stringify(input.results)
+	};
+
+	await db.insert(recommendations).values(row);
+
+	const created = await getRecommendation(userId, id);
+	if (!created) throw new Error('The recommendation could not be saved.');
+	return created;
+}
+
+export async function getRecommendation(
+	userId: string,
+	id: string
+): Promise<RecommendationRecord | null> {
+	const [row] = await db
+		.select()
+		.from(recommendations)
+		.where(and(eq(recommendations.id, id), eq(recommendations.userId, userId)))
+		.limit(1);
+
+	return row ? formatRecommendationRecord(row) : null;
+}
+
+export async function listRecommendations(userId: string): Promise<RecommendationRecord[]> {
+	const rows = await db
+		.select()
+		.from(recommendations)
+		.where(eq(recommendations.userId, userId))
+		.orderBy(desc(recommendations.createdAt));
+
+	return rows.map(formatRecommendationRecord);
+}
+
+export async function listRecentRecommendations(
+	userId: string,
+	limit = 5
+): Promise<RecommendationRecord[]> {
+	const rows = await db
+		.select()
+		.from(recommendations)
+		.where(eq(recommendations.userId, userId))
+		.orderBy(desc(recommendations.createdAt))
+		.limit(limit);
+
+	return rows.map(formatRecommendationRecord);
+}
+
+export async function deleteRecommendation(userId: string, id: string): Promise<boolean> {
+	const [row] = await db
+		.select({ id: recommendations.id, imageId: recommendations.imageId })
+		.from(recommendations)
+		.where(and(eq(recommendations.id, id), eq(recommendations.userId, userId)))
+		.limit(1);
+
+	if (!row) return false;
+
+	await db.delete(recommendations).where(eq(recommendations.id, id));
+
+	if (row.imageId) {
+		await db
+			.delete(images)
+			.where(and(eq(images.id, row.imageId), eq(images.userId, userId)));
+	}
+
+	return true;
+}
+
+export async function isImageOwnedByUser(userId: string, imageId: string): Promise<boolean> {
+	const [row] = await db
+		.select({ id: images.id })
+		.from(images)
+		.where(and(eq(images.id, imageId), eq(images.userId, userId)))
+		.limit(1);
+
+	return Boolean(row);
+}

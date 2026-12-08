@@ -1,15 +1,16 @@
 <script lang="ts">
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { experimentStore } from '$lib/dummyData/experimentStore';
 	import { onDestroy } from 'svelte';
-    import { fileToThumbnail } from '$lib/components/layout/photoThumbnail';
+	import { fileToThumbnail } from '$lib/components/layout/photoThumbnail';
 	import PageHeader from '$lib/components/text/PageHeader.svelte';
 	import InputField from '$lib/components/inputs/FormInput.svelte';
 	import BasicButton from '$lib/components/inputs/BasicButton.svelte';
 
-	let recId = $state('');
 	let saved = $state(false);
+	let saving = $state(false);
+	let saveError = $state('');
+	let note = $state('');
 	let showLeaveModal = $state(false);
 	let pendingUrl: URL | null = null;
 	let leaving = false;
@@ -146,6 +147,7 @@
 		photoDataUrl = null;
 		photoStatus = 'skipped';
 		photoError = '';
+		clearCvAnalysis();
 	}
 
 	// Back to the photo step. The form answers are kept.
@@ -159,11 +161,70 @@
 		photoDataUrl = null;
 		photoError = '';
 		photoStatus = 'pending';
+		clearCvAnalysis();
 	}
 
 	onDestroy(() => {
 		if (previewUrl) URL.revokeObjectURL(previewUrl);
 	});
+
+	// Computer vision (YOLO) analysis of the photo
+	type CvDetection = { label: string; confidence: number };
+	type CvAnalysis = {
+		available: boolean;
+		model: string;
+		detections: CvDetection[];
+		properties?: { mold?: boolean; foreignMaterials?: string[]; coffeeGrounds?: boolean };
+		suggestions?: { contamination?: string[]; materials?: string[] };
+		reason?: string;
+	};
+
+	let cvLoading = $state(false);
+	let cvAnalysis = $state<CvAnalysis | null>(null);
+	let cvError = $state('');
+
+	async function analyzePhoto() {
+		if (!photoDataUrl || cvLoading) return;
+
+		cvLoading = true;
+		cvError = '';
+		cvAnalysis = null;
+
+		try {
+			const response = await fetch('/api/cv/analyze', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ image: photoDataUrl })
+			});
+
+			const body = await response.json().catch(() => null);
+			if (!response.ok) {
+				throw new Error(body?.message ?? 'Photo analysis failed.');
+			}
+
+			cvAnalysis = body as CvAnalysis;
+
+			// Fill the checks the model found. The user can still change them.
+			const suggestedContamination = cvAnalysis.suggestions?.contamination;
+			const suggestedMaterials = cvAnalysis.suggestions?.materials;
+
+			if (cvAnalysis.available && suggestedContamination?.length) {
+				form.contamination = [...suggestedContamination];
+			}
+			if (cvAnalysis.available && suggestedMaterials?.length) {
+				form.materials = Array.from(new Set([...form.materials, ...suggestedMaterials]));
+			}
+		} catch (error) {
+			cvError = error instanceof Error ? error.message : 'Photo analysis failed.';
+		} finally {
+			cvLoading = false;
+		}
+	}
+
+	function clearCvAnalysis() {
+		cvAnalysis = null;
+		cvError = '';
+	}
 
 	let recommended = $derived((results ?? []).filter((r) => !r.isInfo));
 	let additionalInfo = $derived((results ?? []).filter((r) => r.isInfo));
@@ -701,38 +762,61 @@ function computeMamdaniScore(wLow: number, wMod: number, wHigh: number): number 
 		results = [...ranked, ...evaluatedPathways.filter((r) => r.isInfo)];
 
 		// New recommendation: not saved yet
-		recId = `REC-${Date.now().toString().slice(-6)}`;
 		saved = false;
+		saveError = '';
+		note = '';
 
 		setTimeout(() => {
 			document.getElementById('results-section')?.scrollIntoView({ behavior: 'smooth' });
 		}, 50);
 	}
 
-	function saveRecommendation() {
-		if (!results) return;
+	async function saveRecommendation() {
+		if (!results || saving) return;
 
-		const formSnapshot = $state.snapshot(form);
-		const resultsSnapshot = $state.snapshot(results);
+		saving = true;
+		saveError = '';
 
-		experimentStore.update((list) => [
-			{
-				id: recId,
-				batch: `${form.coffeeBlend} · ${form.scgAmount}g`,
-				package: '',
-				start: new Date().toLocaleDateString('en-US', {
-					month: 'short',
-					day: '2-digit',
-					year: 'numeric'
-				}),
-				status: 'Complete',
-				form: formSnapshot,
-				image: photoDataUrl,
-				results: resultsSnapshot
-			},
-			...list
-		]);
-		saved = true;
+		try {
+			// The image database stores the client-side thumbnail, not the full photo.
+			let imageId: string | null = null;
+			if (photoDataUrl) {
+				const imageResponse = await fetch('/api/images', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ dataUrl: photoDataUrl })
+				});
+
+				const imageBody = await imageResponse.json().catch(() => null);
+				if (!imageResponse.ok) {
+					throw new Error(imageBody?.message ?? 'The photo could not be saved.');
+				}
+				imageId = imageBody.id;
+			}
+
+			const response = await fetch('/api/recommendations', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					batch: `${form.coffeeBlend} · ${form.scgAmount}g`,
+					note: note.trim(),
+					imageId,
+					form: $state.snapshot(form),
+					results: $state.snapshot(results)
+				})
+			});
+
+			const body = await response.json().catch(() => null);
+			if (!response.ok) {
+				throw new Error(body?.message ?? 'The recommendation could not be saved.');
+			}
+
+			saved = true;
+		} catch (error) {
+			saveError = error instanceof Error ? error.message : 'The recommendation could not be saved.';
+		} finally {
+			saving = false;
+		}
 	}
 
 	// Popup when the user leaves with an unsaved recommendation
@@ -756,8 +840,8 @@ function computeMamdaniScore(wLow: number, wMod: number, wHigh: number): number 
 	}
 
 	async function saveAndLeave() {
-		saveRecommendation();
-		await leaveWithoutSaving();
+		await saveRecommendation();
+		if (saved) await leaveWithoutSaving();
 	}
 </script>
 
@@ -839,7 +923,7 @@ function computeMamdaniScore(wLow: number, wMod: number, wHigh: number): number 
 					{#if previewUrl}
 						<img
 							src={previewUrl}
-							alt="Photo of spent coffee grounds"
+							alt="Spent coffee grounds"
 							class="max-h-[60vh] w-full object-contain"
 						/>
 					{:else}
@@ -868,13 +952,63 @@ function computeMamdaniScore(wLow: number, wMod: number, wHigh: number): number 
 					>
 						Skip the photo and enter details manually
 					</button>
+
+					{#if photoDataUrl}
+						<div class="border-t border-[#6e4833] pt-4 text-left">
+							<BasicButton
+								type="button"
+								variant="secondary"
+								onclick={analyzePhoto}
+								disabled={cvLoading}
+							>
+								{cvLoading ? 'Analyzing photo…' : 'Analyze Photo (YOLO)'}
+							</BasicButton>
+
+							{#if cvError}
+								<p class="mt-2 text-sm text-[#f29b94]" role="alert">{cvError}</p>
+							{/if}
+
+							{#if cvAnalysis}
+								{#if cvAnalysis.available}
+									<p class="mt-3 text-xs tracking-wide text-cream/60 uppercase">
+										{cvAnalysis.model} · {cvAnalysis.detections.length} detection(s)
+									</p>
+									{#if cvAnalysis.detections.length > 0}
+										<ul class="mt-1 space-y-1 text-sm text-cream">
+											{#each cvAnalysis.detections as detection}
+												<li class="flex items-center justify-between gap-2">
+													<span>{detection.label}</span>
+													<span class="font-mono text-xs text-caramel">
+														{Math.round(detection.confidence * 100)}%
+													</span>
+												</li>
+											{/each}
+										</ul>
+									{/if}
+									{#if cvAnalysis.properties?.mold}
+										<p class="mt-2 text-sm text-[#f29b94]">
+											Mold detected — Visible Contamination was pre-filled.
+										</p>
+									{:else if cvAnalysis.suggestions?.contamination?.length}
+										<p class="mt-2 text-sm text-[#f29b94]">
+											Possible contamination found — check the pre-filled options.
+										</p>
+									{:else}
+										<p class="mt-2 text-sm text-cream/70">No contamination detected.</p>
+									{/if}
+								{:else}
+									<p class="mt-2 text-sm text-cream/70">{cvAnalysis.reason}</p>
+								{/if}
+							{/if}
+						</div>
+					{/if}
 				</div>
 			</div>
 		{:else}
 			<div class="flex flex-wrap items-center justify-between gap-4">
 				<div class="flex items-center gap-4">
 					{#if previewUrl}
-						<img src={previewUrl} alt="Photo of spent coffee grounds" class="h-16 w-16 rounded-md border border-[#875940] object-cover" />
+						<img src={previewUrl} alt="Spent coffee grounds" class="h-16 w-16 rounded-md border border-[#875940] object-cover" />
 					{/if}
 					<div>
 						<h2 class="text-lg font-semibold text-caramel">
@@ -1332,7 +1466,7 @@ function computeMamdaniScore(wLow: number, wMod: number, wHigh: number): number 
 		<div
 			class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5"
 		>
-			<div>
+			<div class="max-w-xl">
 				<h3 class="text-lg font-bold text-caramel">
 					{saved ? 'Recommendation saved' : 'Save this recommendation?'}
 				</h3>
@@ -1341,15 +1475,37 @@ function computeMamdaniScore(wLow: number, wMod: number, wHigh: number): number 
 						? 'It has been added to your history.'
 						: 'Save it to your history so you can view it later.'}
 				</p>
-			</div>
-			<div class="flex items-center gap-3">
-				{#if saved}
-					<BasicButton type="button" onclick={() => goto(resolve('/(app)/history'))}>
-						View History
-					</BasicButton>
-				{:else}
-					<BasicButton type="button" onclick={saveRecommendation}>Save Recommendation</BasicButton>
+				{#if saveError}
+					<p class="mt-2 rounded border-2 border-[#8c3b32] bg-[#5e251f] p-2 text-sm" role="alert">
+						{saveError}
+					</p>
 				{/if}
+			</div>
+			<div class="flex w-full max-w-md flex-col gap-3">
+				{#if !saved}
+					<label class="text-xs tracking-wide text-cream/60 uppercase" for="recommendation-note">
+						Note (optional)
+					</label>
+					<input
+						id="recommendation-note"
+						type="text"
+						bind:value={note}
+						maxlength={280}
+						placeholder="e.g. Cafeteria batch, Monday morning"
+						class="w-full rounded-lg border-2 border-[#6e4833] bg-[#362016] p-2.5 text-cream placeholder:text-cream/40 focus:border-caramel focus:outline-none"
+					/>
+				{/if}
+				<div class="flex items-center justify-end gap-3">
+					{#if saved}
+						<BasicButton type="button" onclick={() => goto(resolve('/(app)/history'))}>
+							View History
+						</BasicButton>
+					{:else}
+						<BasicButton type="button" onclick={saveRecommendation} disabled={saving}>
+							{saving ? 'Saving…' : 'Save Recommendation'}
+						</BasicButton>
+					{/if}
+				</div>
 			</div>
 		</div>
 	</section>

@@ -1,42 +1,53 @@
-# sv
+# KafeIn
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+A decision-support app for spent coffee grounds (SCG). Photograph a batch, describe it, and get ranked reuse recommendations across five pathways, backed by regression estimates, Mamdani fuzzy scoring and published references. Recommendations, photos and accounts are stored in SQLite through Drizzle ORM.
 
-## Creating a project
-
-If you're seeing this, you've probably already done this step. Congrats!
+## Setup
 
 ```sh
-# create a new project
-npx sv create my-app
+pnpm install
+cp .env.example .env      # Windows: copy .env.example .env
+pnpm db:push              # create the SQLite tables
+pnpm dev
 ```
 
-To recreate this project with the same configuration:
+The first time you open the app you will be asked to log in. Create an account from the login screen.
+
+### Environment
+
+| Variable | Purpose |
+| --- | --- |
+| `DATABASE_URL` | SQLite file used by Drizzle (default `local.db`). |
+| `CV_SERVICE_URL` | Optional YOLO inference service used by the photo analysis step. Without it, photo analysis reports that computer vision is not configured. |
+| `CV_MODEL_NAME` | Label shown in the UI (default `YOLOv26m`). |
+| `CV_CONFIDENCE`, `CV_IOU`, `CV_IMAGE_SIZE` | Inference thresholds/size forwarded to the CV service. |
+| `CV_CACHE_TTL_SECONDS` | How long identical photos reuse a cached detection result. |
+
+## Features
+
+- **Accounts** — register, log in, change username/password, delete account, log out. Passwords are hashed with bcrypt; sessions are stored as hashed tokens in an httpOnly cookie.
+- **Recommend** — three-step flow (photo → details → results) with the SCG reuse scoring engine. Photos are resized in the browser before upload.
+- **Photo analysis** — optional YOLO endpoint integration that pre-fills contamination and material fields. Results are cached per image.
+- **Image database & recommendation database** — photos and recommendation payloads are persisted in SQLite per account.
+- **History** — search, open and delete saved recommendations; each record replays its inputs, scores and attached photo.
+- **Help** — workflow guide, regression/fuzzy explainer, glossary, FAQ and troubleshooting.
+
+### CV service contract
+
+The app calls `POST {CV_SERVICE_URL}/predict` with:
+
+```json
+{ "image": "data:image/jpeg;base64,...", "confidence": 0.35, "iou": 0.45, "imgsz": 640 }
+```
+
+It expects one of `{ "detections": [...] }`, `{ "results": [...] }` or a bare array. Each detection needs `label` (or `class`) and `confidence`, plus an optional `box`/`bbox` of `[x1, y1, x2, y2]`. The model weights are not part of this repository.
+
+## Scripts
 
 ```sh
-# recreate this project
-npx sv@0.17.0 create --template minimal --types ts --add prettier eslint tailwindcss="plugins:forms" --install npm ./
+pnpm dev          # development server
+pnpm build        # production build
+pnpm check        # svelte-check
+pnpm db:push      # sync the Drizzle schema to SQLite
+pnpm db:studio    # browse the database
 ```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.

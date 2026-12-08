@@ -1,6 +1,4 @@
 <script lang="ts">
-	import './../layout.css';
-
 	import { fade } from 'svelte/transition';
 	import { resolve } from '$app/paths';	
 
@@ -12,8 +10,7 @@
 	import SparklesIcon from '@iconify-svelte/mdi/sparkles';
 	import HistoryIcon from '@iconify-svelte/mdi/history';
 	import HelpIcon from '@iconify-svelte/mdi/help';
-	import UsersIcon from '@iconify-svelte/mdi/users';
-	import ToolsIcon from '@iconify-svelte/mdi/tools';
+	import CogIcon from '@iconify-svelte/mdi/cog';
 
 	// Minimize Bar Icons
 	import ArrowCollapseLeftIcon from '@iconify-svelte/mdi/arrow-collapse-left';
@@ -22,7 +19,7 @@
 	// import LogoutIcon from '@iconify-svelte/mdi/logout';
 	import NavigationTab from '$lib/components/layout/NavigationTab.svelte';
 
-	let { children } = $props();
+	let { data, children } = $props();
 
 	let navCollapsed = $state(false);
 
@@ -69,6 +66,9 @@
 			<NavigationTab href={resolve("/(app)/help")} label="Help" {navCollapsed}
 				><HelpIcon class="h-8 text-almond" /></NavigationTab
 			>
+			<NavigationTab href={resolve("/(app)/settings")} label="Settings" {navCollapsed}
+				><CogIcon class="h-8 text-almond" /></NavigationTab
+			>
 			<!-- <NavigationTab href={resolve("/(app)/users")} label="Users" {navCollapsed}
 				><UsersIcon class="h-8 text-almond" /></NavigationTab
 			>
@@ -83,12 +83,18 @@
 		<!-- Minimize Bar -->
 		<div class={['mt-auto flex justify-between gap-4', navCollapsed && 'flex-col items-center']}>
 			<!-- Log Out Button -->
-			<button class="flex items-center gap-1 rounded-full">
-				<UserCircleIcon class="h-10" />
-				{#if !navCollapsed}
-					<a transition:fade href={resolve("/(security)/login")}> Log Out </a>
-				{/if}
-			</button>
+			<form method="POST" action="/settings?/logout" class="flex items-center gap-1 rounded-full">
+				<button
+					type="submit"
+					class="flex cursor-pointer items-center gap-1 rounded-full text-left hover:text-caramel"
+					title="Log out"
+				>
+					<UserCircleIcon class="h-10" />
+					{#if !navCollapsed}
+						<span transition:fade class="truncate">{data.user.username} · Log Out</span>
+					{/if}
+				</button>
+			</form>
 
 			<button class="w-fit rounded-md p-2 hover:bg-mocha" onclick={toggleNav}>
 				{#if navCollapsed}

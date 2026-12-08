@@ -23,7 +23,7 @@
 	const steps = [
 		{
 			title: 'Create a Recommendation',
-			body: 'Go to Recommend and fill in every field: Intended Application, Coffee Blend, Brewing Cycle, Brewing Method, Ground Size, Moisture Condition, SCG Amount (grams), Storage Duration, Processing State, Drying Condition and Composting Status. Then tick at least one Visible Contamination option, and optionally the Materials Mixed In and Available Equipment. Click "Get Recommendation".'
+			body: 'Sign in, open Recommend, then take or upload a clear photo of the grounds (or skip the photo). Next, fill in every field: Intended Application, Coffee Blend, Brewing Cycle, Brewing Method, Ground Size, Moisture Condition, SCG Amount (grams), Storage Duration, Processing State, Drying Condition and Composting Status. Then tick at least one Visible Contamination option, and optionally the Materials Mixed In and Available Equipment. Click "Get Recommendation".'
 		},
 		{
 			title: 'Review the Results',
@@ -46,7 +46,7 @@
 			body: 'For each pathway, a simple regression formula uses your inputs (such as moisture or composting status) to predict a measurable outcome, for example the Germination Index (%) for compost or the Tensile Index (Nm/g) for paper composites.'
 		},
 		{
-			title: 'Step 2: Sugeno Fuzzy Logic turns it into a score',
+			title: 'Step 2: Mamdani Fuzzy Logic turns it into a score',
 			body: 'The predicted value and your other inputs are checked against fuzzy rules (Low, Moderate, High). The rule weights are combined into a single suitability score from 0 to 100%.'
 		},
 		{
@@ -76,7 +76,7 @@
 			def: 'The formula used, the inputs plugged into it, and the predicted value (Ŷ) for that pathway.'
 		},
 		{
-			term: 'Sugeno weights',
+			term: 'Fuzzy rule weights',
 			def: 'The small line under each score (w_Low, w_Mod, w_High) shows how strongly each fuzzy rule fired. They are shown for transparency.'
 		},
 		{
@@ -194,7 +194,7 @@
 	const glossary = [
 		{ term: 'SCG', def: 'Spent coffee grounds, the leftover grounds after brewing.' },
 		{ term: 'Linear Regression', def: 'A simple formula (Ŷ = b₀ + b₁X₁ + ...) that predicts a measurable result from your inputs.' },
-		{ term: 'Sugeno Fuzzy Logic', def: 'A rule-based method that blends Low, Moderate and High conditions into one smooth score instead of a hard yes or no.' },
+		{ term: 'Mamdani Fuzzy Logic', def: 'A rule-based method that blends Low, Moderate and High conditions into one smooth score instead of a hard yes or no.' },
 		{ term: 'Rule Firing Weight', def: 'How strongly a fuzzy rule applies (w_Low, w_Mod, w_High). The final score is a weighted average of the rule outputs.' },
 		{ term: 'Suitability Level', def: 'The label for a score: High (75% and above), Moderate (45 to 74%) or Low (below 45%).' },
 		{ term: 'Predicted Value (Ŷ)', def: 'The outcome the regression model predicts for a pathway, such as germination, tensile strength or yield.' },
@@ -244,11 +244,19 @@
 		},
 		{
 			q: 'Where is my saved recommendation stored?',
-			a: 'Saved recommendations appear in the History tab in this browser. Clearing site data or using another browser or device will not show them.'
+			a: 'Saved recommendations are stored in the app database with your account, so they appear in History whenever you sign in on any device. Photos are stored with your account as well.'
 		},
 		{
 			q: 'Can I edit or delete a saved recommendation?',
 			a: 'You can delete it from the History tab. To get an updated result, run a new recommendation with the changed inputs and save it.'
+		},
+		{
+			q: 'What does the Analyze Photo button do?',
+			a: 'When a computer-vision service is configured, it scans the photo for mold, foreign materials and relevant materials, then pre-fills those checkboxes. You can always review and change them. If no model is configured, the button explains that photo analysis is unavailable and the manual form still works.'
+		},
+		{
+			q: 'How do I change my password or delete my account?',
+			a: 'Open Settings from the sidebar. You can change your username, change your password, log out, or permanently delete your account and all saved data.'
 		}
 	];
 
@@ -263,7 +271,7 @@
 		},
 		{
 			issue: 'My saved recommendation is not in History',
-			fix: 'Make sure you clicked "Save Recommendation" (the bar should read "Recommendation saved"), then open the History tab. Data is stored per browser.'
+			fix: 'Make sure you clicked "Save Recommendation" (the bar should read "Recommendation saved"), then open the History tab. Saved records are tied to your account, so sign in with the same username.'
 		},
 		{
 			issue: 'The leave popup keeps appearing',
