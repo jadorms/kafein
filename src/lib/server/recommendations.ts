@@ -3,6 +3,7 @@ import { and, desc, eq } from 'drizzle-orm';
 import { formatDate } from '$lib/functions/formatters/formatDate';
 import { db } from '$lib/server/db';
 import { images, recommendations } from '$lib/server/db/schema';
+import type { RecommendationResult } from './ruleEngine';
 
 export type SavedResult = {
 	id: string;
@@ -10,11 +11,8 @@ export type SavedResult = {
 	score: number;
 	level: 'High' | 'Moderate' | 'Low';
 	isInfo?: boolean;
-	predictionLabel?: string;
 	predictionValue?: string;
-	regressionFormula?: string;
-	regressionInputs?: string;
-	firingStrengths?: string;
+	matchedConditions?: string[];
 	recipe?: string;
 	supporting?: string[];
 	limiting?: string[];
@@ -71,15 +69,20 @@ function parseJson<T>(value: string, fallback: T): T {
 }
 
 function pickTop(results: SavedResult[]) {
-	// The recommendation page orders results so the first scored pathway is the
-	// best match (or the user's intended application). Respect that order.
 	const top = results.find((result) => !result.isInfo) ?? results[0];
 	if (!top) return null;
+
+	const ruleId = typeof top.ruleId === 'string' ? top.ruleId : String(top.id ?? '');
+	const matchedConditions = Array.isArray(top.matchedConditions)
+		? top.matchedConditions.map(String)
+		: [];
 
 	return {
 		title: String(top.title ?? 'Recommendation'),
 		score: Number(top.score ?? 0),
-		level: String(top.level ?? '')
+		level: String(top.level ?? ''),
+		ruleId: ruleId || null,
+		matchedConditions
 	};
 }
 
@@ -100,7 +103,8 @@ export function formatRecommendationRecord(row: typeof recommendations.$inferSel
 }
 
 export function newRecommendationId(): string {
-	return `REC-${Date.now().toString(36).toUpperCase()}`;
+	const suffix = crypto.randomUUID().slice(0, 6).toUpperCase();
+	return `REC-${Date.now().toString(36).toUpperCase()}-${suffix}`;
 }
 
 export async function createRecommendation(
@@ -119,6 +123,8 @@ export async function createRecommendation(
 		topTitle: top?.title ?? null,
 		topScore: top ? Math.round(top.score) : null,
 		topLevel: top?.level ?? null,
+		topRuleId: top?.ruleId ?? null,
+		matchedRulesJson: JSON.stringify(top?.matchedConditions ?? []),
 		formJson: JSON.stringify(input.form),
 		resultsJson: JSON.stringify(input.results)
 	};
@@ -128,6 +134,31 @@ export async function createRecommendation(
 	const created = await getRecommendation(userId, id);
 	if (!created) throw new Error('The recommendation could not be saved.');
 	return created;
+}
+
+
+export function ruleResultToSavedResult(
+	result: RecommendationResult,
+	matchedConditions: string[] = []
+): SavedResult {
+	
+	const level: SavedResult['level'] =
+		result.status === 'ready' ? 'High' : result.status === 'needs_drying' ? 'Moderate' : 'Low';
+	const score =
+		result.status === 'ready' ? 90 : result.status === 'needs_drying' ? 60 : 25;
+		
+	return {
+		id: result.ruleId,
+		title: result.ruleTitle,
+		score,
+		level,
+		ruleId: result.ruleId,
+		status: result.status,
+		summary: result.summary,
+		remediation: result.advice,
+		matchedConditions
+	};
+	
 }
 
 export async function getRecommendation(
@@ -179,9 +210,17 @@ export async function deleteRecommendation(userId: string, id: string): Promise<
 	await db.delete(recommendations).where(eq(recommendations.id, id));
 
 	if (row.imageId) {
-		await db
-			.delete(images)
-			.where(and(eq(images.id, row.imageId), eq(images.userId, userId)));
+		const [stillInUse] = await db
+			.select({ id: recommendations.id })
+			.from(recommendations)
+			.where(eq(recommendations.imageId, row.imageId))
+			.limit(1);
+
+		if (!stillInUse) {
+			await db
+				.delete(images)
+				.where(and(eq(images.id, row.imageId), eq(images.userId, userId)));
+		}
 	}
 
 	return true;
