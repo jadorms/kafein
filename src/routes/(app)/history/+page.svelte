@@ -1,26 +1,47 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import BaseButton from '$lib/components/interactables/BaseButton.svelte';
 
 	import PageHeader from '$lib/components/text/PageHeader.svelte';
-	import { experimentStore } from '$lib/dummyData/experimentStore';
 	import SearchIcon from '@iconify-svelte/mdi/search';
 
-	let searchQuery = $state('');
-	let statusFilter = $state('All');
+	let { data } = $props();
 
-	let filteredReports = $derived(
-		$experimentStore.filter((exp) => {
+	let searchQuery = $state('');
+	let deleting = $state<string | null>(null);
+
+	const filteredReports = $derived(
+		data.records.filter((record) => {
 			const query = searchQuery.toLowerCase();
-			const matchesSearch =
-				exp.id.toLowerCase().includes(query) ||
-				exp.batch.toLowerCase().includes(query) ||
-				(exp.name ?? '').toLowerCase().includes(query);
-			const matchesStatus = statusFilter === 'All' || exp.status === statusFilter;
-			return matchesSearch && matchesStatus;
+			return (
+				record.id.toLowerCase().includes(query) ||
+				record.batch.toLowerCase().includes(query) ||
+				(record.note ?? '').toLowerCase().includes(query)
+			);
 		})
 	);
+
+	async function deleteRecord(id: string, event: MouseEvent) {
+		event.stopPropagation();
+		if (!confirm('Do you want to delete this recommendation?')) return;
+
+		deleting = id;
+		try {
+			const response = await fetch(`/api/recommendations/${encodeURIComponent(id)}`, {
+				method: 'DELETE'
+			});
+
+			if (!response.ok) throw new Error('The recommendation could not be deleted.');
+
+			await invalidateAll();
+		} catch (error) {
+			console.error(error);
+			alert('The recommendation could not be deleted. Please try again.');
+		} finally {
+			deleting = null;
+		}
+	}
 </script>
 
 <!-- Page Content -->
@@ -45,7 +66,7 @@
 					id="search"
 					type="text"
 					bind:value={searchQuery}
-					placeholder="Search Notes or ID"
+					placeholder="Search notes or ID"
 					class="block w-full rounded-md border border-espresso bg-cream py-2 pr-3 pl-10 leading-5 text-ground placeholder-mocha transition-colors focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none sm:text-sm"
 				/>
 			</div>
@@ -77,32 +98,32 @@
 			<tbody class="divide-y divide-almond/25">
 				{#each filteredReports as recommendation (recommendation.id)}
 					<tr
-						class="group text-milk transition-colors hover:bg-almond/25"
-						onclick={() => goto(resolve(`/(app)/history/[id]`, { id: recommendation.id }))}
+						class="group cursor-pointer text-milk transition-colors hover:bg-almond/25"
+						onclick={() => goto(resolve('/(app)/history/[id]', { id: recommendation.id }))}
 					>
 						<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">
 							{recommendation.id}
 						</td>
 						<td class=" px-6 py-4 text-sm whitespace-nowrap">{recommendation.batch}</td>
 						<td
-							class={[' px-6 py-4 text-sm whitespace-nowrap', recommendation.name || 'opacity-50']}
-							>{recommendation.name ?? 'No Note'}</td
+							class={[' px-6 py-4 text-sm whitespace-nowrap', recommendation.note || 'opacity-50']}
+							>{recommendation.note ?? 'No Note'}</td
 						>
 						<td class="px-6 py-4 text-sm whitespace-nowrap text-cream">{recommendation.start}</td>
 						<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">
 							<BaseButton
 								palette="berry"
-								onclick={(e) => {
-									e.stopPropagation();
-									confirm('Do you want to delete this recommendation?');
-								}}>Delete</BaseButton
+								disabled={deleting === recommendation.id}
+								onclick={(event) => deleteRecord(recommendation.id, event)}
 							>
+								{deleting === recommendation.id ? 'Deleting…' : 'Delete'}
+							</BaseButton>
 						</td>
 					</tr>
 				{/each}
 				{#if filteredReports.length === 0}
 					<tr>
-						<td colspan="6" class="px-6 py-8 text-center text-almond italic">
+						<td colspan="5" class="px-6 py-8 text-center text-almond italic">
 							No records match your filters.
 						</td>
 					</tr>

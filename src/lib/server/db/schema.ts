@@ -1,15 +1,50 @@
-import { sqliteTable, text, real, blob } from 'drizzle-orm/sqlite-core';
+import { sqliteTable, text, real, blob, integer } from 'drizzle-orm/sqlite-core';
 
 export const users = sqliteTable('users', {
 	id: text('id')
 		.primaryKey()
 		.$defaultFn(() => crypto.randomUUID()),
-  username: text('username').notNull(),
-  password: text('password').notNull(),
-  totpSecret: text('totpSecret').notNull(),
+	username: text('username').notNull().unique(),
+	password: text('password').notNull(),
+	totpSecret: text('totpSecret').notNull(),
 	sessionToken: text('sessionToken'),
 	createdAt: text('createdAt')
-		.$defaultFn(() => new Date().toISOString()),
+		.notNull()
+		.$defaultFn(() => new Date().toISOString())
+});
+
+// Uploaded SCG photos are kept as data URLs so the image database works
+// without an external object store.
+export const images = sqliteTable('images', {
+	id: text('id')
+		.primaryKey()
+		.$defaultFn(() => crypto.randomUUID()),
+	userId: text('userId')
+		.notNull()
+		.references(() => users.id, { onDelete: 'cascade' }),
+	mimeType: text('mimeType').notNull(),
+	data: text('data').notNull(),
+	createdAt: text('createdAt')
+		.notNull()
+		.$defaultFn(() => new Date().toISOString())
+});
+
+export const recommendations = sqliteTable('recommendations', {
+	id: text('id').primaryKey(),
+	userId: text('userId')
+		.notNull()
+		.references(() => users.id, { onDelete: 'cascade' }),
+	imageId: text('imageId').references(() => images.id, { onDelete: 'set null' }),
+	batch: text('batch').notNull(),
+	note: text('note'),
+	topTitle: text('topTitle'),
+	topScore: integer('topScore'),
+	topLevel: text('topLevel'),
+	formJson: text('formJson').notNull(),
+	resultsJson: text('resultsJson').notNull(),
+	createdAt: text('createdAt')
+		.notNull()
+		.$defaultFn(() => new Date().toISOString())
 });
 
 export const sensorData = sqliteTable('sensor_data', {

@@ -1,53 +1,59 @@
-// import { verifyUserPassword } from '$lib/db/authentication';
-// import { generateSessionToken } from '$lib/functions/security/generateSessionToken';
-// import type { Actions } from './$types';
-// import { fail, redirect } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
+import { eq } from 'drizzle-orm';
+import type { Actions, PageServerLoad } from './$types';
 
-// export const actions: Actions = {
-// 	default: async ({ cookies, request }) => {
-// 		const data = await request.formData();
+import { verifyPassword } from '$lib/functions/security/verifyPassword';
+import { createSession, setSessionCookie } from '$lib/server/auth';
+import { db } from '$lib/server/db';
+import { users } from '$lib/server/db/schema';
 
-// 		const username = data.get('username')?.toString().trim();
-// 		const password = data.get('password')?.toString().trim();
+function safeRedirect(value: string | null): string {
+	if (!value || !value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\')) return '/';
+	return value;
+}
 
-// 		// Check Nullable Fields
-// 		if (!username || !password) {
-// 			return fail(400, {
-// 				error: 'Please fill in all required fields.',
-// 				username
-// 			});
-// 		}
+export const load: PageServerLoad = ({ locals, url }) => {
+	if (locals.user) {
+		redirect(303, safeRedirect(url.searchParams.get('redirectTo')));
+	}
 
-// 		// Verify Password
-// 		const userLoginAttempt = await verifyUserPassword(username, password);
+	return {};
+};
 
-// 		if (!userLoginAttempt.success || !userLoginAttempt.userId) {
-// 			return fail(400, {
-// 				error: 'Invalid username or password.',
-// 				username
-// 			});
-// 		}
+export const actions: Actions = {
+	default: async ({ request, cookies, url }) => {
+		const data = await request.formData();
 
-// 		let token: string;
+		const username = String(data.get('username') ?? '').trim();
+		const password = String(data.get('password') ?? '');
 
-// 		try {
-// 			token = await generateSessionToken(userLoginAttempt.userId);
-// 		} catch (error) {
-// 			console.error('Error generating session token:', error);
+		if (!username || !password) {
+			return fail(400, {
+				error: 'Please fill in all required fields.',
+				username
+			});
+		}
 
-// 			return fail(500, {
-// 				error: 'An error occurred while generating user session token.',
-// 				username
-// 			});
-// 		}
+		const [user] = await db.select().from(users).where(eq(users.username, username)).limit(1);
 
-// 		cookies.set('session_token', token, {
-// 			path: '/',
-// 			httpOnly: true,
-// 			sameSite: 'strict',
-// 			maxAge: 60 * 60 * 24 // 1 day
-// 		});
+		if (!user) {
+			return fail(400, {
+				error: 'Invalid username or password.',
+				username
+			});
+		}
 
-// 		return redirect(302, '/');
-// 	}
-// } satisfies Actions;
+		const valid = await verifyPassword(password, user.password);
+		if (!valid) {
+			return fail(400, {
+				error: 'Invalid username or password.',
+				username
+			});
+		}
+
+		const token = await createSession(user.id);
+		setSessionCookie(cookies, token);
+
+		redirect(303, safeRedirect(url.searchParams.get('redirectTo')));
+	}
+};

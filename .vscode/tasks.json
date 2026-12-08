@@ -2,11 +2,29 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"type": "npm",
-			"script": "dev",
+			"label": "KafeIn: dev server",
+			"type": "shell",
+			"command": "pnpm dev --port 5173",
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
 			"problemMatcher": [],
-			"label": "npm: dev",
-			"detail": "vite dev"
+			"detail": "Start SvelteKit at http://localhost:5173 (Ctrl+Shift+B)"
+		},
+		{
+			"label": "KafeIn: db:push",
+			"type": "shell",
+			"command": "pnpm db:push --force",
+			"problemMatcher": [],
+			"detail": "Create/update the SQLite tables in local.db"
+		},
+		{
+			"label": "KafeIn: check",
+			"type": "shell",
+			"command": "pnpm check",
+			"problemMatcher": [],
+			"detail": "Run svelte-check (types + a11y)"
 		}
 	]
 }
