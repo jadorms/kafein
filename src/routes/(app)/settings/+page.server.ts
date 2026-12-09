@@ -1,5 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { eq } from 'drizzle-orm';
+import { count, eq } from 'drizzle-orm';
 import type { Actions, PageServerLoad } from './$types';
 
 import { encryptPassword } from '$lib/functions/security/encryptPassword';
@@ -13,8 +13,20 @@ import {
 } from '$lib/server/auth';
 import { db } from '$lib/server/db';
 import { images, recommendations, users } from '$lib/server/db/schema';
+import { listRecommendations } from '$lib/server/recommendations';
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,32}$/;
+
+function escapeCsvCell(value: unknown): string {
+	let str = value == null ? '' : String(value);
+	if (/^[=+\-@\t\r]/.test(str)) {
+		str = `'${str}`;
+	}
+	if (/[",\n\r]/.test(str)) {
+		return `"${str.replace(/"/g, '""')}"`;
+	}
+	return str;
+}
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const [user] = await db
@@ -25,11 +37,17 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 	if (!user) redirect(303, '/login');
 
+	const [{ value: historyCount }] = await db
+		.select({ value: count() })
+		.from(recommendations)
+		.where(eq(recommendations.userId, locals.user!.id));
+
 	return {
 		profile: {
 			username: user.username,
 			memberSince: formatDate(new Date(user.createdAt ?? Date.now()))
-		}
+		},
+		historyCount
 	};
 };
 
@@ -122,6 +140,92 @@ export const actions: Actions = {
 		return {
 			intent: 'password',
 			success: 'Your password has been changed and other sessions were signed out.'
+		};
+	},
+
+	exportCsv: async ({ locals }) => {
+		const records = await listRecommendations(locals.user!.id);
+		const dateStamp = new Date().toISOString().slice(0, 10);
+
+		const headers = [
+			'ID',
+			'Batch',
+			'Created At',
+			'Top Recommendation',
+			'Top Score (%)',
+			'Top Level',
+			'Top Rule ID',
+			'Note'
+		];
+
+		const rows = records.map((rec) => {
+			const top = rec.results?.[0];
+			return [
+				rec.id,
+				rec.batch,
+				rec.createdAt instanceof Date ? rec.createdAt.toISOString() : rec.createdAt,
+				top?.title ?? '',
+				top?.score ?? '',
+				top?.level ?? '',
+				top?.ruleId ?? '',
+				rec.note ?? ''
+			]
+				.map(escapeCsvCell)
+				.join(',');
+		});
+
+		const csvContent = [headers.join(','), ...rows].join('\r\n');
+
+		return {
+			intent: 'exportCsv',
+			filename: `kafein-history-${dateStamp}.csv`,
+			mimeType: 'text/csv;charset=utf-8',
+			content: csvContent,
+			success:
+				records.length > 0
+					? `Prepared CSV export with ${records.length} record(s).`
+					: 'Prepared empty CSV export (no saved records yet).'
+		};
+	},
+
+	exportJson: async ({ locals }) => {
+		const records = await listRecommendations(locals.user!.id);
+		const dateStamp = new Date().toISOString().slice(0, 10);
+
+		return {
+			intent: 'exportJson',
+			filename: `kafein-history-${dateStamp}.json`,
+			mimeType: 'application/json;charset=utf-8',
+			content: JSON.stringify(records, null, 2),
+			success:
+				records.length > 0
+					? `Prepared JSON export with ${records.length} record(s).`
+					: 'Prepared empty JSON export (no saved records yet).'
+		};
+	},
+
+	clearHistory: async ({ locals, request }) => {
+		const data = await request.formData();
+		const confirmation = String(data.get('confirmation') ?? '').trim();
+
+		if (!confirmation) {
+			return fail(400, { intent: 'clearHistory', error: 'Please fill in all required fields.' });
+		}
+
+		if (confirmation !== 'CLEAR') {
+			return fail(400, {
+				intent: 'clearHistory',
+				error: 'Type CLEAR in the confirmation field to continue.'
+			});
+		}
+
+		const userId = locals.user!.id;
+		await db.delete(recommendations).where(eq(recommendations.userId, userId));
+		await db.delete(images).where(eq(images.userId, userId));
+
+		return {
+			intent: 'clearHistory',
+			success: 'All saved recommendations and batch photos have been cleared.'
 		};
 	},
 
