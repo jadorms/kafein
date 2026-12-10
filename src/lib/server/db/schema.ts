@@ -9,6 +9,7 @@ export const users = sqliteTable('users', {
 	securityQuestion: text('securityQuestion'),
 	securityAnswerHash: text('securityAnswerHash'),
 	totpSecret: text('totpSecret').notNull(),
+	sessionExpiresAt: integer('sessionExpiresAt', { mode: 'timestamp' }),
 	sessionToken: text('sessionToken'),
 	createdAt: text('createdAt')
 		.notNull()
