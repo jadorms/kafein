@@ -6,22 +6,33 @@
 	import PageHeader from '$lib/components/text/PageHeader.svelte';
 	import SearchIcon from '@iconify-svelte/mdi/search';
 
-	type SortColumn = 'id' | 'batch' | 'createdAt';
+	type SortColumn = 'id' | 'batch' | 'createdAt' | 'score';
 	type SortDirection = 'asc' | 'desc';
 
 	let { data } = $props();
 
 	let searchQuery = $state('');
+	let dateFrom = $state('');
+	let dateTo = $state('');
 	let sortColumn = $state<SortColumn>('createdAt');
 	let sortDirection = $state<SortDirection>('desc');
+	let page = $state(1);
 	let deleting = $state<string | null>(null);
+
+	const PAGE_SIZE = 10;
+
+	const classBadge: Record<string, string> = {
+		'Wet SCG': 'bg-[#2f5670] text-cream',
+		'Dry SCG': 'bg-[#34593f] text-cream',
+		Mold: 'bg-[#6e2b25] text-cream'
+	};
 
 	function toggleSort(column: SortColumn) {
 		if (sortColumn === column) {
 			sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
 		} else {
 			sortColumn = column;
-			sortDirection = column === 'createdAt' ? 'desc' : 'asc';
+			sortDirection = column === 'createdAt' || column === 'score' ? 'desc' : 'asc';
 		}
 	}
 
@@ -36,11 +47,17 @@
 		const query = searchQuery.trim().toLowerCase();
 
 		const matching = data.records.filter((record) => {
+			const createdDay = (record.createdAt ?? '').slice(0, 10);
+			if (dateFrom && createdDay < dateFrom) return false;
+			if (dateTo && createdDay > dateTo) return false;
+
 			if (!query) return true;
+
 			return (
 				record.id.toLowerCase().includes(query) ||
 				record.batch.toLowerCase().includes(query) ||
-				(record.note ?? '').toLowerCase().includes(query)
+				(record.note ?? '').toLowerCase().includes(query) ||
+				(record.classification?.label ?? '').toLowerCase().includes(query)
 			);
 		});
 
@@ -52,12 +69,34 @@
 					return a.id.localeCompare(b.id, undefined, { numeric: true }) * dir;
 				case 'batch':
 					return a.batch.localeCompare(b.batch, undefined, { numeric: true }) * dir;
+				case 'score':
+					return ((a.top?.score ?? -1) - (b.top?.score ?? -1)) * dir;
 				case 'createdAt':
 				default:
 					return (getTimestamp(a) - getTimestamp(b)) * dir;
 			}
 		});
 	});
+
+	const totalPages = $derived(Math.max(1, Math.ceil(filteredReports.length / PAGE_SIZE)));
+	const safePage = $derived(Math.min(page, totalPages));
+	const pagedReports = $derived(
+		filteredReports.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+	);
+
+	$effect(() => {
+		// Reset to the first page whenever a filter changes.
+		searchQuery;
+		dateFrom;
+		dateTo;
+		page = 1;
+	});
+
+	function resetFilters() {
+		searchQuery = '';
+		dateFrom = '';
+		dateTo = '';
+	}
 
 	async function deleteRecord(id: string, event: MouseEvent) {
 		event.stopPropagation();
@@ -82,14 +121,11 @@
 </script>
 
 <!-- Page Content -->
-<PageHeader
-	pageTitle="History"
-	description="Browse and search previous recommendations"
-></PageHeader>
+<PageHeader pageTitle="History" description="Browse, filter, and search previous recommendations"></PageHeader>
 
 <!-- Filter Controls -->
 <div class="mx-auto mt-8 rounded-lg border-2 border-almond">
-	<div class="flex flex-wrap items-end gap-6 rounded-t-lg bg-mocha p-5">
+	<div class="flex flex-wrap items-end gap-4 rounded-t-lg bg-mocha p-5">
 		<div class="min-w-50 flex-1">
 			<label class="text-textMuted mb-1 block text-sm font-medium" for="search"
 				>Search Recommendations</label
@@ -103,11 +139,41 @@
 					id="search"
 					type="text"
 					bind:value={searchQuery}
-					placeholder="Search notes or ID"
+					placeholder="Search notes, ID, or classification"
 					class="block w-full rounded-md border border-espresso bg-cream py-2 pr-3 pl-10 leading-5 text-ground placeholder-mocha transition-colors focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none sm:text-sm"
 				/>
 			</div>
 		</div>
+
+		<div>
+			<label class="text-textMuted mb-1 block text-sm font-medium" for="dateFrom">From</label>
+			<input
+				id="dateFrom"
+				type="date"
+				bind:value={dateFrom}
+				max={dateTo || undefined}
+				class="block rounded-md border border-espresso bg-cream px-3 py-2 text-sm text-ground focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
+			/>
+		</div>
+
+		<div>
+			<label class="text-textMuted mb-1 block text-sm font-medium" for="dateTo">To</label>
+			<input
+				id="dateTo"
+				type="date"
+				bind:value={dateTo}
+				min={dateFrom || undefined}
+				class="block rounded-md border border-espresso bg-cream px-3 py-2 text-sm text-ground focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
+			/>
+		</div>
+
+		<button
+			type="button"
+			class="rounded-md border border-almond px-3 py-2 text-sm font-medium text-almond hover:bg-almond/20"
+			onclick={resetFilters}
+		>
+			Clear
+		</button>
 	</div>
 
 	<!-- Interactive Table -->
@@ -143,6 +209,21 @@
 						Note
 					</th>
 					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase">
+						Classification
+					</th>
+					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase">
+						<button
+							type="button"
+							onclick={() => toggleSort('score')}
+							class="inline-flex cursor-pointer items-center gap-1.5 font-medium tracking-wider uppercase hover:text-milk"
+						>
+							<span>Top Score</span>
+							<span class="font-mono text-[11px]">
+								{sortColumn === 'score' ? (sortDirection === 'asc' ? '▲' : '▼') : '⇅'}
+							</span>
+						</button>
+					</th>
+					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase">
 						<button
 							type="button"
 							onclick={() => toggleSort('createdAt')}
@@ -160,7 +241,7 @@
 				</tr>
 			</thead>
 			<tbody class="divide-y divide-almond/25">
-				{#each filteredReports as recommendation (recommendation.id)}
+				{#each pagedReports as recommendation (recommendation.id)}
 					<tr
 						class="group cursor-pointer text-milk transition-colors hover:bg-almond/25"
 						onclick={() => goto(resolve('/(app)/history/[id]', { id: recommendation.id }))}
@@ -173,6 +254,29 @@
 							class={['px-6 py-4 text-sm whitespace-nowrap', recommendation.note || 'opacity-50']}
 							>{recommendation.note ?? 'No Note'}</td
 						>
+						<td class="px-6 py-4 text-sm whitespace-nowrap">
+							{#if recommendation.classification}
+								<span
+									class="rounded px-2 py-0.5 text-xs font-bold {classBadge[
+										recommendation.classification.label
+									] ?? 'bg-[#6e4833] text-cream'}"
+								>
+									{recommendation.classification.label}
+								</span>
+								<span class="ml-1 text-xs opacity-60">
+									{Math.round(recommendation.classification.confidence * 100)}%
+								</span>
+							{:else}
+								<span class="text-xs opacity-50">—</span>
+							{/if}
+						</td>
+						<td class="px-6 py-4 text-sm whitespace-nowrap">
+							{#if recommendation.top}
+								{recommendation.top.score}% <span class="opacity-60">{recommendation.top.level}</span>
+							{:else}
+								<span class="opacity-50">—</span>
+							{/if}
+						</td>
 						<td class="px-6 py-4 text-sm whitespace-nowrap text-cream">{recommendation.start}</td>
 						<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">
 							<BaseButton
@@ -187,7 +291,7 @@
 				{/each}
 				{#if filteredReports.length === 0}
 					<tr>
-						<td colspan="5" class="px-6 py-8 text-center text-almond italic">
+						<td colspan="7" class="px-6 py-8 text-center text-almond italic">
 							No records match your filters.
 						</td>
 					</tr>
@@ -195,4 +299,34 @@
 			</tbody>
 		</table>
 	</div>
+
+	{#if filteredReports.length > 0}
+		<div class="flex flex-wrap items-center justify-between gap-3 rounded-b-lg bg-mocha px-5 py-3 text-sm text-almond">
+			<p>
+				Showing {(safePage - 1) * PAGE_SIZE + 1}–{Math.min(
+					safePage * PAGE_SIZE,
+					filteredReports.length
+				)} of {filteredReports.length} record{filteredReports.length === 1 ? '' : 's'}
+			</p>
+			<div class="flex items-center gap-2">
+				<button
+					type="button"
+					class="rounded border border-almond px-3 py-1 hover:bg-almond/20 disabled:opacity-40"
+					disabled={safePage <= 1}
+					onclick={() => (page = safePage - 1)}
+				>
+					Previous
+				</button>
+				<span>Page {safePage} of {totalPages}</span>
+				<button
+					type="button"
+					class="rounded border border-almond px-3 py-1 hover:bg-almond/20 disabled:opacity-40"
+					disabled={safePage >= totalPages}
+					onclick={() => (page = safePage + 1)}
+				>
+					Next
+				</button>
+			</div>
+		</div>
+	{/if}
 </div>

@@ -283,6 +283,9 @@ export const actions: Actions = {
 			'Top Recommendation',
 			'Top Score (%)',
 			'Top Level',
+			'SCG Classification',
+			'Classification Confidence (%)',
+			'Classification Source',
 			'Top Rule ID',
 			'Note'
 		];
@@ -296,6 +299,9 @@ export const actions: Actions = {
 				top?.title ?? '',
 				top?.score ?? '',
 				top?.level ?? '',
+				rec.classification?.label ?? '',
+				rec.classification ? Math.round(rec.classification.confidence * 100) : '',
+				rec.classification?.source ?? '',
 				top?.ruleId ?? '',
 				rec.note ?? ''
 			]

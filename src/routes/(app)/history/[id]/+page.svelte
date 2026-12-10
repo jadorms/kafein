@@ -52,6 +52,55 @@
 		window.print();
 	}
 
+	function downloadFile(filename: string, content: string, mime: string) {
+		const blob = new Blob([content], { type: mime });
+		const url = URL.createObjectURL(blob);
+		const link = document.createElement('a');
+		link.href = url;
+		link.download = filename;
+		link.click();
+		URL.revokeObjectURL(url);
+	}
+
+	function csvCell(value: unknown): string {
+		let str = value == null ? '' : String(value);
+		if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
+		if (/[",\r\n]/.test(str)) str = `"${str.replace(/"/g, '""')}"`;
+		return str;
+	}
+
+	function downloadCsv() {
+		const rows: unknown[][] = [
+			['Field', 'Value'],
+			['Record ID', record.id],
+			['Batch', record.batch],
+			['Created At', record.createdAt],
+			['SCG Classification', record.classification?.label ?? ''],
+			[
+				'Classification Confidence (%)',
+				record.classification ? Math.round(record.classification.confidence * 100) : ''
+			],
+			['Classification Source', record.classification?.source ?? ''],
+			['Note', record.note ?? '']
+		];
+
+		for (const [key, value] of Object.entries(form)) {
+			rows.push([`Input: ${key}`, Array.isArray(value) ? value.join('; ') : (value ?? '')]);
+		}
+
+		for (const item of results) {
+			rows.push([`Result: ${item.title}`, `${item.score}% (${item.level})`]);
+		}
+
+		const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
+		downloadFile(`kafein-${record.id}.csv`, csv, 'text/csv;charset=utf-8');
+	}
+
+	function downloadJson() {
+		const payload = { exportedAt: new Date().toISOString(), record };
+		downloadFile(`kafein-${record.id}.json`, JSON.stringify(payload, null, 2), 'application/json');
+	}
+
 	async function deleteRecord() {
 		if (!confirm('Do you want to delete this recommendation?')) return;
 
@@ -142,6 +191,8 @@
 	<PageHeader pageTitle="Record {record.id}" description="View your previous recommendation">
 		<div class="flex flex-wrap items-center gap-2">
 			{#if results.length > 0}
+				<BaseButton palette="mocha" onclick={downloadCsv}>Download CSV</BaseButton>
+				<BaseButton palette="mocha" onclick={downloadJson}>Download JSON</BaseButton>
 				<BaseButton palette="mocha" onclick={printOrSavePdf}>
 					<span class="flex items-center gap-1.5">
 						<PrinterIcon class="h-4 w-4" />
@@ -174,6 +225,19 @@
 				</p>
 				{#if form.intendedApp && form.intendedApp !== 'Explore All Applications'}
 					<p class="mt-1 text-sm opacity-80">Your intended application: {form.intendedApp}</p>
+				{/if}
+				{#if record.classification}
+					<p class="mt-2 text-sm">
+						<span
+							class="rounded bg-black/20 px-2 py-0.5 font-semibold print:border print:border-neutral-400 print:bg-neutral-100"
+						>
+							SCG class: {record.classification.label}
+						</span>
+						<span class="ml-2 text-xs opacity-70 print:opacity-100">
+							{Math.round(record.classification.confidence * 100)}% · {record.classification
+								.source}
+						</span>
+					</p>
 				{/if}
 				{#if record.note}
 					<p class="mt-2 rounded bg-black/10 p-2 text-sm print:border print:border-neutral-300 print:bg-neutral-100">
