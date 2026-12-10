@@ -5,6 +5,8 @@
 	import FormInput from '$lib/components/interactables/FormInput.svelte';
 	import BaseButton from '$lib/components/interactables/BaseButton.svelte';
 	import scgRegister from '$lib/assets/scg-register.jpg';
+	import EyeIcon from '@iconify-svelte/mdi/eye';
+	import EyeOffIcon from '@iconify-svelte/mdi/eye-off';
 
 	const SECURITY_QUESTIONS = [
 		'What was the name of your first pet?',
@@ -15,6 +17,9 @@
 	];
 
 	let { form } = $props();
+
+	let showPassword = $state(false);
+	let showConfirmPassword = $state(false);
 
 	let selectedQuestion = $state(
 		form?.securityQuestion && SECURITY_QUESTIONS.includes(form.securityQuestion)
@@ -73,23 +78,55 @@
 						required
 					/>
 
-					<FormInput
-						id="password"
-						type="password"
-						label="Password"
-						bgClass="bg-[#e7eae5]"
-						autocomplete="new-password"
-						required
-					/>
+					<div class="relative">
+						<FormInput
+							id="password"
+							type={showPassword ? 'text' : 'password'}
+							label="Password"
+							bgClass="bg-[#e7eae5]"
+							autocomplete="new-password"
+							required
+						/>
+						<button
+							type="button"
+							onclick={() => (showPassword = !showPassword)}
+							aria-label={showPassword ? 'Hide password' : 'Show password'}
+							aria-pressed={showPassword}
+							class="cursor-pointer rounded p-1.5 text-mocha transition-colors hover:bg-espresso/10 hover:text-espresso focus:outline-none focus-visible:ring-2 focus-visible:ring-caramel"
+							style="position: absolute; right: 0.5rem; bottom: 0.45rem;"
+						>
+							{#if showPassword}
+								<EyeOffIcon class="h-5 w-5" />
+							{:else}
+								<EyeIcon class="h-5 w-5" />
+							{/if}
+						</button>
+					</div>
 
-					<FormInput
-						id="confirmPassword"
-						type="password"
-						label="Confirm Password"
-						bgClass="bg-[#e7eae5]"
-						autocomplete="new-password"
-						required
-					/>
+					<div class="relative">
+						<FormInput
+							id="confirmPassword"
+							type={showConfirmPassword ? 'text' : 'password'}
+							label="Confirm Password"
+							bgClass="bg-[#e7eae5]"
+							autocomplete="new-password"
+							required
+						/>
+						<button
+							type="button"
+							onclick={() => (showConfirmPassword = !showConfirmPassword)}
+							aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+							aria-pressed={showConfirmPassword}
+							class="cursor-pointer rounded p-1.5 text-mocha transition-colors hover:bg-espresso/10 hover:text-espresso focus:outline-none focus-visible:ring-2 focus-visible:ring-caramel"
+							style="position: absolute; right: 0.5rem; bottom: 0.45rem;"
+						>
+							{#if showConfirmPassword}
+								<EyeOffIcon class="h-5 w-5" />
+							{:else}
+								<EyeIcon class="h-5 w-5" />
+							{/if}
+						</button>
+					</div>
 
 					<!-- Security Question -->
 					<div class="flex flex-col gap-1.5">
