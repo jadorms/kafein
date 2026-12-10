@@ -17,6 +17,12 @@ import { listRecommendations } from '$lib/server/recommendations';
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,32}$/;
 
+type ExportSort = 'newest' | 'oldest' | 'score_desc' | 'score_asc' | 'batch_asc';
+
+function normalizeAnswer(value: string) {
+	return value.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
 function escapeCsvCell(value: unknown): string {
 	let str = value == null ? '' : String(value);
 	if (/^[=+\-@\t\r]/.test(str)) {
@@ -28,9 +34,61 @@ function escapeCsvCell(value: unknown): string {
 	return str;
 }
 
+function parseDateBoundary(dateStr: string, endOfDay: boolean): number | null {
+	if (!dateStr) return null;
+	const suffix = endOfDay ? 'T23:59:59.999' : 'T00:00:00.000';
+	const parsed = new Date(`${dateStr}${suffix}`).getTime();
+	return Number.isNaN(parsed) ? null : parsed;
+}
+
+function filterAndSortRecords<
+	T extends {
+		batch?: string | null;
+		createdAt?: string | Date | number | null;
+		results?: Array<{ score?: number | null }>;
+	}
+>(records: T[], dateFrom: string, dateTo: string, sortBy: ExportSort): T[] {
+	const fromMs = parseDateBoundary(dateFrom, false);
+	const toMs = parseDateBoundary(dateTo, true);
+
+	const filtered = records.filter((rec) => {
+		if (!fromMs && !toMs) return true;
+		const createdMs = rec.createdAt ? new Date(rec.createdAt).getTime() : NaN;
+		if (Number.isNaN(createdMs)) return false;
+		if (fromMs !== null && createdMs < fromMs) return false;
+		if (toMs !== null && createdMs > toMs) return false;
+		return true;
+	});
+
+	return [...filtered].sort((a, b) => {
+		const timeA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+		const timeB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+		const scoreA = a.results?.[0]?.score ?? -1;
+		const scoreB = b.results?.[0]?.score ?? -1;
+
+		switch (sortBy) {
+			case 'oldest':
+				return timeA - timeB;
+			case 'score_desc':
+				return scoreB - scoreA || timeB - timeA;
+			case 'score_asc':
+				return scoreA - scoreB || timeB - timeA;
+			case 'batch_asc':
+				return (a.batch ?? '').localeCompare(b.batch ?? '', undefined, { numeric: true });
+			case 'newest':
+			default:
+				return timeB - timeA;
+		}
+	});
+}
+
 export const load: PageServerLoad = async ({ locals }) => {
 	const [user] = await db
-		.select({ username: users.username, createdAt: users.createdAt })
+		.select({
+			username: users.username,
+			createdAt: users.createdAt,
+			securityQuestion: users.securityQuestion
+		})
 		.from(users)
 		.where(eq(users.id, locals.user!.id))
 		.limit(1);
@@ -45,7 +103,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return {
 		profile: {
 			username: user.username,
-			memberSince: formatDate(new Date(user.createdAt ?? Date.now()))
+			memberSince: formatDate(new Date(user.createdAt ?? Date.now())),
+			securityQuestion: user.securityQuestion ?? ''
 		},
 		historyCount
 	};
@@ -143,8 +202,78 @@ export const actions: Actions = {
 		};
 	},
 
-	exportCsv: async ({ locals }) => {
-		const records = await listRecommendations(locals.user!.id);
+	//Security Question Change
+	changeSecurityQuestion: async ({ locals, request }) => {
+		const data = await request.formData();
+		const currentPassword = String(data.get('currentPassword') ?? '');
+		const securityQuestion = String(data.get('securityQuestion') ?? '').trim();
+		const securityAnswer = String(data.get('securityAnswer') ?? '');
+		const normalizedAnswer = normalizeAnswer(securityAnswer);
+
+		if (!currentPassword || !securityQuestion || !normalizedAnswer) {
+			return fail(400, {
+				intent: 'securityQuestion',
+				error: 'Please fill in all required fields.'
+			});
+		}
+
+		if (securityQuestion.length < 5 || securityQuestion.length > 160) {
+			return fail(400, {
+				intent: 'securityQuestion',
+				error: 'Security question must be between 5 and 160 characters.'
+			});
+		}
+
+		if (normalizedAnswer.length < 2) {
+			return fail(400, {
+				intent: 'securityQuestion',
+				error: 'Security answer must be at least 2 characters long.'
+			});
+		}
+
+		const [user] = await db
+			.select({ id: users.id, password: users.password })
+			.from(users)
+			.where(eq(users.id, locals.user!.id))
+			.limit(1);
+
+		if (!user || !(await verifyPassword(currentPassword, user.password))) {
+			return fail(400, {
+				intent: 'securityQuestion',
+				error: 'Your current password is incorrect.'
+			});
+		}
+
+		await db
+			.update(users)
+			.set({
+				securityQuestion,
+				securityAnswerHash: await encryptPassword(normalizedAnswer)
+			})
+			.where(eq(users.id, user.id));
+
+		return {
+			intent: 'securityQuestion',
+			success: 'Your security question and answer have been updated.'
+		};
+	},
+
+	//Export on CSV
+	exportCsv: async ({ locals, request }) => {
+		const data = await request.formData();
+		const dateFrom = String(data.get('dateFrom') ?? '').trim();
+		const dateTo = String(data.get('dateTo') ?? '').trim();
+		const sortBy = (String(data.get('sortBy') ?? 'newest') as ExportSort) || 'newest';
+
+		if (dateFrom && dateTo && dateFrom > dateTo) {
+			return fail(400, {
+				intent: 'exportCsv',
+				error: '"From" date cannot be later than "To" date.'
+			});
+		}
+
+		const allRecords = await listRecommendations(locals.user!.id);
+		const records = filterAndSortRecords(allRecords, dateFrom, dateTo, sortBy);
 		const dateStamp = new Date().toISOString().slice(0, 10);
 
 		const headers = [
@@ -183,13 +312,27 @@ export const actions: Actions = {
 			content: csvContent,
 			success:
 				records.length > 0
-					? `Prepared CSV export with ${records.length} record(s).`
-					: 'Prepared empty CSV export (no saved records yet).'
+					? `Prepared CSV export with ${records.length} matching record(s).`
+					: 'Prepared empty CSV export (no records matched your filter).'
 		};
 	},
 
-	exportJson: async ({ locals }) => {
-		const records = await listRecommendations(locals.user!.id);
+	//export on JSON
+	exportJson: async ({ locals, request }) => {
+		const data = await request.formData();
+		const dateFrom = String(data.get('dateFrom') ?? '').trim();
+		const dateTo = String(data.get('dateTo') ?? '').trim();
+		const sortBy = (String(data.get('sortBy') ?? 'newest') as ExportSort) || 'newest';
+
+		if (dateFrom && dateTo && dateFrom > dateTo) {
+			return fail(400, {
+				intent: 'exportJson',
+				error: '"From" date cannot be later than "To" date.'
+			});
+		}
+
+		const allRecords = await listRecommendations(locals.user!.id);
+		const records = filterAndSortRecords(allRecords, dateFrom, dateTo, sortBy);
 		const dateStamp = new Date().toISOString().slice(0, 10);
 
 		return {
@@ -199,8 +342,8 @@ export const actions: Actions = {
 			content: JSON.stringify(records, null, 2),
 			success:
 				records.length > 0
-					? `Prepared JSON export with ${records.length} record(s).`
-					: 'Prepared empty JSON export (no saved records yet).'
+					? `Prepared JSON export with ${records.length} matching record(s).`
+					: 'Prepared empty JSON export (no records matched your filter).'
 		};
 	},
 

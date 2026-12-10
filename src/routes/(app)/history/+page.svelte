@@ -6,21 +6,58 @@
 	import PageHeader from '$lib/components/text/PageHeader.svelte';
 	import SearchIcon from '@iconify-svelte/mdi/search';
 
+	type SortColumn = 'id' | 'batch' | 'createdAt';
+	type SortDirection = 'asc' | 'desc';
+
 	let { data } = $props();
 
 	let searchQuery = $state('');
+	let sortColumn = $state<SortColumn>('createdAt');
+	let sortDirection = $state<SortDirection>('desc');
 	let deleting = $state<string | null>(null);
 
-	const filteredReports = $derived(
-		data.records.filter((record) => {
-			const query = searchQuery.toLowerCase();
+	function toggleSort(column: SortColumn) {
+		if (sortColumn === column) {
+			sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+		} else {
+			sortColumn = column;
+			sortDirection = column === 'createdAt' ? 'desc' : 'asc';
+		}
+	}
+
+	function getTimestamp(record: (typeof data.records)[number]): number {
+		const raw = record.createdAt ?? record.start;
+		if (!raw) return 0;
+		const time = new Date(raw).getTime();
+		return Number.isNaN(time) ? 0 : time;
+	}
+
+	const filteredReports = $derived.by(() => {
+		const query = searchQuery.trim().toLowerCase();
+
+		const matching = data.records.filter((record) => {
+			if (!query) return true;
 			return (
 				record.id.toLowerCase().includes(query) ||
 				record.batch.toLowerCase().includes(query) ||
 				(record.note ?? '').toLowerCase().includes(query)
 			);
-		})
-	);
+		});
+
+		const dir = sortDirection === 'asc' ? 1 : -1;
+
+		return [...matching].sort((a, b) => {
+			switch (sortColumn) {
+				case 'id':
+					return a.id.localeCompare(b.id, undefined, { numeric: true }) * dir;
+				case 'batch':
+					return a.batch.localeCompare(b.batch, undefined, { numeric: true }) * dir;
+				case 'createdAt':
+				default:
+					return (getTimestamp(a) - getTimestamp(b)) * dir;
+			}
+		});
+	});
 
 	async function deleteRecord(id: string, event: MouseEvent) {
 		event.stopPropagation();
@@ -78,21 +115,48 @@
 		<table class="min-w-full">
 			<thead class="bg-hazelnut text-almond">
 				<tr>
-					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-						>ID</th
-					>
-					<th scope="col" class=" px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-						>SCG Batch</th
-					>
-					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-						>Note</th
-					>
-					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-						>Created At</th
-					>
-					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase"
-						>Action</th
-					>
+					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase">
+						<button
+							type="button"
+							onclick={() => toggleSort('id')}
+							class="inline-flex cursor-pointer items-center gap-1.5 font-medium tracking-wider uppercase hover:text-milk"
+						>
+							<span>ID</span>
+							<span class="font-mono text-[11px]">
+								{sortColumn === 'id' ? (sortDirection === 'asc' ? '▲' : '▼') : '⇅'}
+							</span>
+						</button>
+					</th>
+					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase">
+						<button
+							type="button"
+							onclick={() => toggleSort('batch')}
+							class="inline-flex cursor-pointer items-center gap-1.5 font-medium tracking-wider uppercase hover:text-milk"
+						>
+							<span>SCG Batch</span>
+							<span class="font-mono text-[11px]">
+								{sortColumn === 'batch' ? (sortDirection === 'asc' ? '▲' : '▼') : '⇅'}
+							</span>
+						</button>
+					</th>
+					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase">
+						Note
+					</th>
+					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase">
+						<button
+							type="button"
+							onclick={() => toggleSort('createdAt')}
+							class="inline-flex cursor-pointer items-center gap-1.5 font-medium tracking-wider uppercase hover:text-milk"
+						>
+							<span>Created At</span>
+							<span class="font-mono text-[11px]">
+								{sortColumn === 'createdAt' ? (sortDirection === 'asc' ? '▲' : '▼') : '⇅'}
+							</span>
+						</button>
+					</th>
+					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase">
+						Action
+					</th>
 				</tr>
 			</thead>
 			<tbody class="divide-y divide-almond/25">
@@ -104,9 +168,9 @@
 						<td class="px-6 py-4 text-sm font-medium whitespace-nowrap">
 							{recommendation.id}
 						</td>
-						<td class=" px-6 py-4 text-sm whitespace-nowrap">{recommendation.batch}</td>
+						<td class="px-6 py-4 text-sm whitespace-nowrap">{recommendation.batch}</td>
 						<td
-							class={[' px-6 py-4 text-sm whitespace-nowrap', recommendation.note || 'opacity-50']}
+							class={['px-6 py-4 text-sm whitespace-nowrap', recommendation.note || 'opacity-50']}
 							>{recommendation.note ?? 'No Note'}</td
 						>
 						<td class="px-6 py-4 text-sm whitespace-nowrap text-cream">{recommendation.start}</td>

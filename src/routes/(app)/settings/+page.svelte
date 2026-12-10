@@ -5,6 +5,14 @@
 	import FormInput from '$lib/components/inputs/FormInput.svelte';
 	import BasicButton from '$lib/components/inputs/BasicButton.svelte';
 
+	const SECURITY_QUESTIONS = [
+		'What was the name of your first pet?',
+		'What city were you born in?',
+		'What was your childhood nickname?',
+		'What is the name of your elementary school?',
+		'What is your favorite coffee drink?'
+	];
+
 	let { data, form } = $props();
 
 	type ActionData = {
@@ -17,6 +25,31 @@
 	} | null;
 
 	const actionData = $derived(form as ActionData);
+
+	const initialSavedQuestion = $derived(data.profile.securityQuestion || '');
+
+	let selectedQuestion = $derived(
+		initialSavedQuestion && SECURITY_QUESTIONS.includes(initialSavedQuestion)
+			? initialSavedQuestion
+			: initialSavedQuestion
+				? '__custom__'
+				: SECURITY_QUESTIONS[0]
+	);
+
+	let customQuestion = $derived(
+		initialSavedQuestion && !SECURITY_QUESTIONS.includes(initialSavedQuestion)
+			? initialSavedQuestion
+			: ''
+	);
+
+	const effectiveQuestion = $derived(
+		selectedQuestion === '__custom__' ? customQuestion : selectedQuestion
+	);
+
+	// Export filter & sort state
+	let exportDateFrom = $state('');
+	let exportDateTo = $state('');
+	let exportSortBy = $state('newest');
 
 	let clearConfirmation = $state('');
 	let deleteConfirmation = $state('');
@@ -46,7 +79,7 @@
 					<div>
 						<h2 class="text-2xl font-semibold text-caramel">Account Management</h2>
 						<p class="mt-1 text-sm text-cream/70">
-							View your profile details, update your username, or change your password.
+							View your profile details, update your username, password, or recovery question.
 						</p>
 					</div>
 					<form
@@ -169,6 +202,84 @@
 					</div>
 				</form>
 			</div>
+
+			<!-- Change Security Question -->
+			<div class="border-t border-[#6e4833]/70 pt-6">
+				<h3 class="text-xl font-semibold text-caramel">Change Security Question</h3>
+				<p class="mt-1 text-sm text-cream/70">
+					Used to recover your account if you forget your password. Confirm with your current password first.
+				</p>
+
+				{#if actionData?.intent === 'securityQuestion' && actionData?.error}
+					<p class="mt-3 rounded-lg border-2 border-[#8c3b32] bg-[#5e251f] p-3 text-sm text-cream" role="alert">
+						{actionData.error}
+					</p>
+				{/if}
+				{#if actionData?.intent === 'securityQuestion' && actionData?.success}
+					<p class="mt-3 rounded-lg border-2 border-[#4a7c59] bg-[#34593f] p-3 text-sm text-cream" role="status">
+						{actionData.success}
+					</p>
+				{/if}
+
+				<form
+					method="POST"
+					action="?/changeSecurityQuestion"
+					class="mt-4 flex flex-col gap-4"
+					use:enhance
+				>
+					<FormInput
+						id="securityCurrentPassword"
+						name="currentPassword"
+						type="password"
+						label="Current Password"
+						autocomplete="current-password"
+						required
+					/>
+
+					<div class="flex flex-col gap-1.5">
+						<label for="securityQuestionSelect" class="text-sm font-medium text-cream/90">
+							Security Question
+						</label>
+						<select
+							id="securityQuestionSelect"
+							bind:value={selectedQuestion}
+							class="w-full rounded-lg border-2 border-[#6e4833] bg-[#362016] px-3.5 py-2.5 text-sm text-cream focus:border-caramel focus:outline-none"
+						>
+							{#each SECURITY_QUESTIONS as question (question)}
+								<option value={question}>{question}</option>
+							{/each}
+							<option value="__custom__">Write a custom question...</option>
+						</select>
+
+						<input type="hidden" name="securityQuestion" value={effectiveQuestion} />
+					</div>
+
+					{#if selectedQuestion === '__custom__'}
+						<FormInput
+							id="customSecurityQuestion"
+							name="customSecurityQuestion"
+							label="Custom Security Question"
+							bind:value={customQuestion}
+							minlength={5}
+							maxlength={160}
+							required
+						/>
+					{/if}
+
+					<FormInput
+						id="securityAnswer"
+						name="securityAnswer"
+						label="New Security Answer"
+						placeholder="Enter your answer"
+						autocomplete="off"
+						required
+					/>
+
+					<div>
+						<BasicButton type="submit">Update Security Question</BasicButton>
+					</div>
+				</form>
+			</div>
 		</div>
 	</section>
 
@@ -195,7 +306,7 @@
 			<div class="border-t border-[#6e4833]/70 pt-6">
 				<h3 class="text-xl font-semibold text-caramel">Export Recommendation History</h3>
 				<p class="mt-1 text-sm text-cream/70">
-					Download all evaluated batches, top pathways, rule IDs, suitability scores, and notes.
+					Filter by date range or choose how records are ordered before downloading.
 				</p>
 
 				{#if (actionData?.intent === 'exportCsv' || actionData?.intent === 'exportJson') && actionData?.error}
@@ -208,6 +319,68 @@
 						{actionData.success}
 					</p>
 				{/if}
+
+				<!-- Filter & Sort Controls -->
+				<div class="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-[#6e4833] bg-[#362016]/70 p-4 sm:grid-cols-3">
+					<div class="flex flex-col gap-1.5">
+						<label for="exportDateFrom" class="text-xs tracking-wide text-cream/75 uppercase">
+							From Date
+						</label>
+						<input
+							id="exportDateFrom"
+							type="date"
+							bind:value={exportDateFrom}
+							max={exportDateTo || undefined}
+							class="w-full rounded-lg border-2 border-[#6e4833] bg-[#2b1810] px-3 py-2 text-sm text-cream focus:border-caramel focus:outline-none"
+						/>
+					</div>
+
+					<div class="flex flex-col gap-1.5">
+						<label for="exportDateTo" class="text-xs tracking-wide text-cream/75 uppercase">
+							To Date
+						</label>
+						<input
+							id="exportDateTo"
+							type="date"
+							bind:value={exportDateTo}
+							min={exportDateFrom || undefined}
+							class="w-full rounded-lg border-2 border-[#6e4833] bg-[#2b1810] px-3 py-2 text-sm text-cream focus:border-caramel focus:outline-none"
+						/>
+					</div>
+
+					<div class="flex flex-col gap-1.5">
+						<label for="exportSortBy" class="text-xs tracking-wide text-cream/75 uppercase">
+							Sort By
+						</label>
+						<select
+							id="exportSortBy"
+							bind:value={exportSortBy}
+							class="w-full rounded-lg border-2 border-[#6e4833] bg-[#2b1810] px-3 py-2 text-sm text-cream focus:border-caramel focus:outline-none"
+						>
+							<option value="newest">Date: Newest First</option>
+							<option value="oldest">Date: Oldest First</option>
+							<option value="score_desc">Suitability Score: High to Low</option>
+							<option value="score_asc">Suitability Score: Low to High</option>
+							<option value="batch_asc">Batch Name: A–Z</option>
+						</select>
+					</div>
+
+					{#if exportDateFrom || exportDateTo || exportSortBy !== 'newest'}
+						<div class="sm:col-span-3 flex justify-end">
+							<button
+								type="button"
+								onclick={() => {
+									exportDateFrom = '';
+									exportDateTo = '';
+									exportSortBy = 'newest';
+								}}
+								class="cursor-pointer text-xs font-medium text-caramel underline-offset-4 hover:underline"
+							>
+								Reset filter & sort
+							</button>
+						</div>
+					{/if}
+				</div>
 
 				<div class="mt-4 flex flex-wrap gap-3">
 					<form
@@ -228,6 +401,9 @@
 							};
 						}}
 					>
+						<input type="hidden" name="dateFrom" value={exportDateFrom} />
+						<input type="hidden" name="dateTo" value={exportDateTo} />
+						<input type="hidden" name="sortBy" value={exportSortBy} />
 						<BasicButton type="submit">Export as CSV</BasicButton>
 					</form>
 
@@ -249,6 +425,9 @@
 							};
 						}}
 					>
+						<input type="hidden" name="dateFrom" value={exportDateFrom} />
+						<input type="hidden" name="dateTo" value={exportDateTo} />
+						<input type="hidden" name="sortBy" value={exportSortBy} />
 						<BasicButton type="submit" variant="secondary">Export as JSON</BasicButton>
 					</form>
 				</div>
