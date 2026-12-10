@@ -9,6 +9,10 @@ import { users } from '$lib/server/db/schema';
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,32}$/;
 
+function normalizeAnswer(value: string) {
+	return value.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
 export const load: PageServerLoad = ({ locals }) => {
 	if (locals.user) redirect(303, '/');
 	return {};
@@ -21,27 +25,62 @@ export const actions: Actions = {
 		const username = String(data.get('username') ?? '').trim();
 		const password = String(data.get('password') ?? '');
 		const confirmPassword = String(data.get('confirmPassword') ?? '');
+		const securityQuestion = String(data.get('securityQuestion') ?? '').trim();
+		const securityAnswer = String(data.get('securityAnswer') ?? '');
+		const normalizedAnswer = normalizeAnswer(securityAnswer);
 
-		if (!username || !password || !confirmPassword) {
-			return fail(400, { error: 'Please fill in all required fields.', username });
+		if (
+			!username ||
+			!password ||
+			!confirmPassword ||
+			!securityQuestion ||
+			!normalizedAnswer
+		) {
+			return fail(400, {
+				error: 'Please fill in all required fields.',
+				username,
+				securityQuestion
+			});
 		}
 
 		if (!USERNAME_PATTERN.test(username)) {
 			return fail(400, {
 				error: 'Usernames must be 3–32 characters and only use letters, numbers, dots, dashes or underscores.',
-				username
+				username,
+				securityQuestion
+			});
+		}
+
+		if (securityQuestion.length < 5 || securityQuestion.length > 160) {
+			return fail(400, {
+				error: 'Security question must be between 5 and 160 characters.',
+				username,
+				securityQuestion
+			});
+		}
+
+		if (normalizedAnswer.length < 2) {
+			return fail(400, {
+				error: 'Security answer must be at least 2 characters long.',
+				username,
+				securityQuestion
 			});
 		}
 
 		if (password.length < 8) {
 			return fail(400, {
 				error: 'Passwords must be at least 8 characters long.',
-				username
+				username,
+				securityQuestion
 			});
 		}
 
 		if (password !== confirmPassword) {
-			return fail(400, { error: 'The passwords do not match.', username });
+			return fail(400, {
+				error: 'The passwords do not match.',
+				username,
+				securityQuestion
+			});
 		}
 
 		let createdId = '';
@@ -54,16 +93,23 @@ export const actions: Actions = {
 				.limit(1);
 
 			if (existing) {
-				return fail(400, { error: 'That username is already taken.', username });
+				return fail(400, {
+					error: 'That username is already taken.',
+					username,
+					securityQuestion
+				});
 			}
 
 			const hashedPassword = await encryptPassword(password);
+			const hashedAnswer = await encryptPassword(normalizedAnswer);
 			createdId = crypto.randomUUID();
 
 			await db.insert(users).values({
 				id: createdId,
 				username,
 				password: hashedPassword,
+				securityQuestion,
+				securityAnswerHash: hashedAnswer,
 				totpSecret: '',
 				sessionToken: null
 			});
@@ -74,7 +120,8 @@ export const actions: Actions = {
 			console.error('Could not create the account:', error);
 			return fail(500, {
 				error: 'The account could not be created. Please try again.',
-				username
+				username,
+				securityQuestion
 			});
 		}
 

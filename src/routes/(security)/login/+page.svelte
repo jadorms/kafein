@@ -59,14 +59,24 @@
 						required
 					/>
 
-					<FormInput
-						id="password"
-						type="password"
-						label="Password"
-						bgClass="bg-[#e7eae5]"
-						autocomplete="current-password"
-						required
-					/>
+					<div class="flex flex-col gap-1.5">
+						<FormInput
+							id="password"
+							type="password"
+							label="Password"
+							bgClass="bg-[#e7eae5]"
+							autocomplete="current-password"
+							required
+						/>
+						<div class="text-right">
+							<a
+								href={resolve('/(security)/forgot-password')}
+								class="text-xs font-semibold text-mocha underline hover:text-espresso"
+							>
+								Forgot password?
+							</a>
+						</div>
+					</div>
 				</div>
 
 				<BaseButton type="submit" palette="mocha" class="mt-2 w-full">

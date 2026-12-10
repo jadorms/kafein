@@ -83,18 +83,12 @@
 		<!-- Minimize Bar -->
 		<div class={['mt-auto flex justify-between gap-4', navCollapsed && 'flex-col items-center']}>
 			<!-- Log Out Button -->
-			<form method="POST" action="/settings?/logout" class="flex items-center gap-1 rounded-full">
-				<button
-					type="submit"
-					class="flex cursor-pointer items-center gap-1 rounded-full text-left hover:text-caramel"
-					title="Log out"
-				>
-					<UserCircleIcon class="h-10" />
-					{#if !navCollapsed}
-						<span transition:fade class="truncate">{data.user.username} · Log Out</span>
-					{/if}
-				</button>
-			</form>
+			<div class="flex items-center gap-1 rounded-full" title={data.user.username}>
+				<UserCircleIcon class="h-10" />
+			{#if !navCollapsed}
+				<span transition:fade class="truncate">{data.user.username}</span>
+			{/if}
+		</div>
 
 			<button class="w-fit rounded-md p-2 hover:bg-mocha" onclick={toggleNav}>
 				{#if navCollapsed}

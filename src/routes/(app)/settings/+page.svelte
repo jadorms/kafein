@@ -49,7 +49,15 @@
 							View your profile details, update your username, or change your password.
 						</p>
 					</div>
-					<form method="POST" action="?/logout" use:enhance>
+					<form
+						method="POST"
+						action="?/logout"
+						use:enhance={({ cancel }) => {
+							if (!confirm('Sign out of KafeIn? You will need to sign back in to access your saved history.')) {
+								cancel();
+							}
+						}}
+					>
 						<BasicButton type="submit" variant="secondary">Log out</BasicButton>
 					</form>
 				</div>
