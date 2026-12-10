@@ -7,13 +7,19 @@ import { verifyPassword } from '$lib/functions/security/verifyPassword';
 import { destroySession } from '$lib/server/auth';
 import { db } from '$lib/server/db';
 import { users } from '$lib/server/db/schema';
+import { checkRateLimit, formatRetryAfter, resetRateLimit } from '$lib/server/rateLimit';
+
+const QUESTION_WINDOW_MS = 15 * 60 * 1000;
+const QUESTION_MAX_ATTEMPTS = 10;
+const VERIFY_WINDOW_MS = 15 * 60 * 1000;
+const VERIFY_MAX_ATTEMPTS = 5;
 
 function normalizeAnswer(value: string) {
 	return value.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
 export const actions: Actions = {
-	get_question: async ({ request }) => {
+	get_question: async ({ request, getClientAddress }) => {
 		const data = await request.formData();
 		const username = String(data.get('username') ?? '').trim();
 
@@ -21,6 +27,19 @@ export const actions: Actions = {
 			return fail(400, {
 				error: 'Please enter a username.',
 				username: ''
+			});
+		}
+
+		const limit = checkRateLimit(
+			`forgot-question:${getClientAddress()}:${username.toLowerCase()}`,
+			QUESTION_MAX_ATTEMPTS,
+			QUESTION_WINDOW_MS
+		);
+
+		if (!limit.allowed) {
+			return fail(429, {
+				error: `Too many requests. Try again in ${formatRetryAfter(limit.retryAfterSeconds)}.`,
+				username
 			});
 		}
 
@@ -47,7 +66,7 @@ export const actions: Actions = {
 		};
 	},
 
-	verify_request: async ({ request }) => {
+	verify_request: async ({ request, getClientAddress }) => {
 		const data = await request.formData();
 		const username = String(data.get('username') ?? '').trim();
 		const answer = String(data.get('answer') ?? '');
@@ -57,6 +76,16 @@ export const actions: Actions = {
 		if (!username || !answer.trim() || !newPassword || !confirmPassword) {
 			return fail(400, {
 				error: 'Please fill in all required fields.',
+				username
+			});
+		}
+
+		const rateKey = `forgot-verify:${getClientAddress()}:${username.toLowerCase()}`;
+		const limit = checkRateLimit(rateKey, VERIFY_MAX_ATTEMPTS, VERIFY_WINDOW_MS);
+
+		if (!limit.allowed) {
+			return fail(429, {
+				error: `Too many attempts. Try again in ${formatRetryAfter(limit.retryAfterSeconds)}.`,
 				username
 			});
 		}
@@ -112,6 +141,7 @@ export const actions: Actions = {
 				.where(eq(users.id, user.id));
 
 			await destroySession(user.id);
+			resetRateLimit(rateKey);
 
 			return {
 				success: 'Password updated successfully. You can now sign in with your new password.'

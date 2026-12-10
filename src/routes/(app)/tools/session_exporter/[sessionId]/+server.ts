@@ -3,7 +3,11 @@ import { db } from '$lib/server/db/index';
 import { sensorData } from '$lib/server/db/schema';
 import { eq } from 'drizzle-orm';
 
-export const GET: RequestHandler = async ({ params }) => {
+export const GET: RequestHandler = async ({ locals, params }) => {
+	if (!locals.user) {
+		return new Response('Sign in to export this session.', { status: 401 });
+	}
+
 	const { sessionId } = params;
 
 	// Fetch all records for the requested session

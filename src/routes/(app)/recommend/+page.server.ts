@@ -3,6 +3,7 @@ import type { Actions } from './$types';
 import { db } from '$lib/server/db';
 import { images } from '$lib/server/db/schema';
 import { evaluateScgPathways, type CvDetection } from '$lib/server/ruleEngine';
+import { classifyScg } from '$lib/server/classification';
 import { createRecommendation, type SavedResult } from '$lib/server/recommendations';
 
 function parseJsonArray<T>(raw: FormDataEntryValue | null, fallback: T[]): T[] {
@@ -66,6 +67,15 @@ export const actions: Actions = {
 			detections
 		});
 
+		const classification = classifyScg({
+			moistureCondition,
+			dryingCondition,
+			processingState,
+			compostingStatus,
+			contamination,
+			detections
+		});
+
 		return {
 			evaluated: {
 				batch: `${coffeeBlend} · ${scgAmount}g`,
@@ -73,6 +83,7 @@ export const actions: Actions = {
 				topRuleId: evaluated.topRuleId,
 				matchedRules: evaluated.matchedRules,
 				results: evaluated.results,
+				classification,
 				form: {
 					intendedApp,
 					coffeeBlend,
@@ -119,6 +130,28 @@ export const actions: Actions = {
 			return fail(400, { saveError: 'No recommendation results to save.' });
 		}
 
+		const detections = parseJsonArray<CvDetection>(formData.get('cvDetections'), []);
+		const classification = classifyScg({
+			moistureCondition:
+				typeof parsedForm.moistureCondition === 'string'
+					? parsedForm.moistureCondition
+					: undefined,
+			dryingCondition:
+				typeof parsedForm.dryingCondition === 'string' ? parsedForm.dryingCondition : undefined,
+			processingState:
+				typeof parsedForm.processingState === 'string'
+					? parsedForm.processingState
+					: undefined,
+			compostingStatus:
+				typeof parsedForm.compostingStatus === 'string'
+					? parsedForm.compostingStatus
+					: undefined,
+			contamination: Array.isArray(parsedForm.contamination)
+				? parsedForm.contamination.map(String)
+				: [],
+			detections
+		});
+
 		// Save thumbnail image to `images` table if present
 		let imageId: string | null = null;
 		const dataUrlMatch = imageDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
@@ -141,7 +174,8 @@ export const actions: Actions = {
 			note,
 			imageId,
 			form: parsedForm,
-			results: parsedResults
+			results: parsedResults,
+			classification
 		});
 
 		const shouldRedirect = formData.get('redirectToHistory') === 'true';

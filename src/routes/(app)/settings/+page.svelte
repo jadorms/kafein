@@ -169,6 +169,70 @@
 					</div>
 				</form>
 			</div>
+
+			<!-- Security Question -->
+			<div class="border-t border-[#6e4833]/70 pt-6">
+				<h3 class="text-xl font-semibold text-caramel">Security Question</h3>
+				<p class="mt-1 text-sm text-cream/70">
+					Used to reset your password if you forget it. Accounts made before this feature need to set one
+					here.
+				</p>
+
+				<p class="mt-3 rounded-lg border border-[#6e4833] bg-[#362016]/70 p-3 text-sm text-cream/80">
+					{#if data.profile.securityQuestionConfigured}
+						Current question: <strong class="text-cream">{data.profile.securityQuestion}</strong>
+					{:else}
+						No security question is set yet. Add one below to enable password reset.
+					{/if}
+				</p>
+
+				{#if actionData?.intent === 'security' && actionData?.error}
+					<p class="mt-3 rounded-lg border-2 border-[#8c3b32] bg-[#5e251f] p-3 text-sm text-cream" role="alert">
+						{actionData.error}
+					</p>
+				{/if}
+				{#if actionData?.intent === 'security' && actionData?.success}
+					<p class="mt-3 rounded-lg border-2 border-[#4a7c59] bg-[#34593f] p-3 text-sm text-cream" role="status">
+						{actionData.success}
+					</p>
+				{/if}
+
+				<form
+					method="POST"
+					action="?/changeSecurityQuestion"
+					class="mt-4 flex flex-col gap-4"
+					use:enhance
+				>
+					<FormInput
+						id="securityQuestion"
+						name="securityQuestion"
+						label="Security Question"
+						value={data.profile.securityQuestion ?? ''}
+						minlength={5}
+						maxlength={160}
+						required
+					/>
+					<FormInput
+						id="securityAnswer"
+						name="securityAnswer"
+						type="password"
+						label="Security Answer"
+						autocomplete="off"
+						required
+					/>
+					<FormInput
+						id="securityCurrentPassword"
+						name="currentPassword"
+						type="password"
+						label="Current Password"
+						autocomplete="current-password"
+						required
+					/>
+					<div>
+						<BasicButton type="submit">Save Security Question</BasicButton>
+					</div>
+				</form>
+			</div>
 		</div>
 	</section>
 

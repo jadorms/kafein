@@ -46,6 +46,9 @@ export const recommendations = sqliteTable('recommendations', {
 	resultsJson: text('resultsJson').notNull(),
 	topRuleId: text('topRuleId'),
 	matchedRulesJson: text('matchedRulesJson'),
+	classification: text('classification'),
+	classificationConfidence: real('classificationConfidence'),
+	classificationSource: text('classificationSource'),
 	createdAt: text('createdAt')
 		.notNull()
 		.$defaultFn(() => new Date().toISOString())

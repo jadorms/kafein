@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { untrack } from 'svelte';
 
 	import FormInput from '$lib/components/interactables/FormInput.svelte';
 	import BaseButton from '$lib/components/interactables/BaseButton.svelte';
@@ -17,16 +18,20 @@
 	let { form } = $props();
 
 	let selectedQuestion = $state(
-		form?.securityQuestion && SECURITY_QUESTIONS.includes(form.securityQuestion)
-			? form.securityQuestion
-			: form?.securityQuestion
-				? '__custom__'
-				: SECURITY_QUESTIONS[0]
+		untrack(() =>
+			form?.securityQuestion && SECURITY_QUESTIONS.includes(form.securityQuestion)
+				? form.securityQuestion
+				: form?.securityQuestion
+					? '__custom__'
+					: SECURITY_QUESTIONS[0]
+		)
 	);
 	let customQuestion = $state(
-		form?.securityQuestion && !SECURITY_QUESTIONS.includes(form.securityQuestion)
-			? form.securityQuestion
-			: ''
+		untrack(() =>
+			form?.securityQuestion && !SECURITY_QUESTIONS.includes(form.securityQuestion)
+				? form.securityQuestion
+				: ''
+		)
 	);
 
 	const effectiveQuestion = $derived(

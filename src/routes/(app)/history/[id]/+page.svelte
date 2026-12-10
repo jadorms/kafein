@@ -24,6 +24,87 @@
 
 	let deleting = $state(false);
 
+	const classBadge: Record<string, string> = {
+		'Wet SCG': 'bg-[#2f5670] text-cream',
+		'Dry SCG': 'bg-[#34593f] text-cream',
+		Mold: 'bg-[#6e2b25] text-cream'
+	};
+
+	const classSourceLabel: Record<string, string> = {
+		'photo-model': 'Photo model',
+		'form-estimate': 'Estimated from details',
+		combined: 'Photo + details'
+	};
+
+	function escapeCsvCell(value: unknown): string {
+		let str = value == null ? '' : String(value);
+		if (/^[=+\-@\t\r]/.test(str)) {
+			str = `'${str}`;
+		}
+		if (/[",\n\r]/.test(str)) {
+			return `"${str.replace(/"/g, '""')}"`;
+		}
+		return str;
+	}
+
+	function triggerDownload(content: string, filename: string, mimeType: string) {
+		const blob = new Blob([content], { type: mimeType });
+		const url = URL.createObjectURL(blob);
+		const link = document.createElement('a');
+		link.href = url;
+		link.download = filename;
+		document.body.appendChild(link);
+		link.click();
+		link.remove();
+		URL.revokeObjectURL(url);
+	}
+
+	function buildCsv(): string {
+		const rows: unknown[][] = [
+			['KafeIn Recommendation Export'],
+			['ID', record.id],
+			['Batch', record.batch],
+			['Created At', record.createdAt],
+			['Note', record.note ?? ''],
+			['SCG Classification', record.classification?.label ?? ''],
+			[
+				'Classification Confidence (%)',
+				record.classification ? Math.round(record.classification.confidence * 100) : ''
+			],
+			['Classification Source', record.classification?.source ?? ''],
+			[],
+			['Pathway', 'Score (%)', 'Level', 'Preparation', 'Supporting', 'Limiting', 'Remediation', 'Citation'],
+			...rankedResults.map((item) => [
+				item.title,
+				item.score,
+				item.level,
+				item.recipe ?? '',
+				(item.supporting ?? []).join(' | '),
+				(item.limiting ?? []).join(' | '),
+				item.remediation ?? '',
+				item.citation ?? ''
+			])
+		];
+
+		return rows.map((row) => row.map(escapeCsvCell).join(',')).join('\r\n');
+	}
+
+	function downloadCsv() {
+		triggerDownload(buildCsv(), `kafein-${record.id}.csv`, 'text/csv;charset=utf-8');
+	}
+
+	function downloadJson() {
+		triggerDownload(
+			JSON.stringify(record, null, 2),
+			`kafein-${record.id}.json`,
+			'application/json;charset=utf-8'
+		);
+	}
+
+	function printRecord() {
+		window.print();
+	}
+
 	async function deleteRecord() {
 		if (!confirm('Do you want to delete this recommendation?')) return;
 
@@ -43,6 +124,29 @@
 		}
 	}
 </script>
+
+<svelte:head>
+	<style>
+		@media print {
+			nav,
+			.no-print {
+				display: none !important;
+			}
+			main,
+			body {
+				margin: 0 !important;
+				padding: 0 !important;
+				background: #ffffff !important;
+				color: #000000 !important;
+			}
+			main * {
+				color: #000000 !important;
+				background-color: transparent !important;
+				border-color: #bbbbbb !important;
+			}
+		}
+	</style>
+</svelte:head>
 
 {#snippet checklist(title: string, options: string[], selected: string[])}
 	<div>
@@ -92,9 +196,14 @@
 {/snippet}
 
 <PageHeader pageTitle="Record {record.id}" description="View your previous recommendation">
-	<BaseButton palette="berry" onclick={deleteRecord} disabled={deleting}>
-		{deleting ? 'Deleting…' : 'Delete Record'}
-	</BaseButton>
+	<div class="no-print flex flex-wrap items-center gap-2">
+		<BaseButton palette="caramel" onclick={downloadCsv}>Download CSV</BaseButton>
+		<BaseButton palette="navy" onclick={downloadJson}>Download JSON</BaseButton>
+		<BaseButton palette="matcha" onclick={printRecord}>Print / PDF</BaseButton>
+		<BaseButton palette="berry" onclick={deleteRecord} disabled={deleting}>
+			{deleting ? 'Deleting…' : 'Delete Record'}
+		</BaseButton>
+	</div>
 </PageHeader>
 
 {#if results.length === 0}
@@ -117,6 +226,25 @@
 			{/if}
 			{#if record.note}
 				<p class="mt-2 rounded bg-black/10 p-2 text-sm"><strong>Note:</strong> {record.note}</p>
+			{/if}
+
+			{#if record.classification}
+				<div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+					<span class="opacity-70">SCG classification</span>
+					<span
+						class="rounded px-2.5 py-1 text-sm font-bold {classBadge[
+							record.classification.label
+						] ?? 'bg-[#6e4833] text-cream'}"
+					>
+						{record.classification.label}
+					</span>
+					<span class="font-mono text-xs">
+						{Math.round(record.classification.confidence * 100)}%
+					</span>
+					<span class="text-xs opacity-60">
+						· {classSourceLabel[record.classification.source] ?? record.classification.source}
+					</span>
+				</div>
 			{/if}
 		</div>
 

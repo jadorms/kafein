@@ -1,10 +1,35 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
+import { desc, eq, sql } from 'drizzle-orm';
 
 import { db } from '$lib/server/db';
 import { images } from '$lib/server/db/schema';
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+export const GET: RequestHandler = async ({ locals }) => {
+	if (!locals.user) error(401, 'Sign in to view your images.');
+
+	const rows = await db
+		.select({
+			id: images.id,
+			mimeType: images.mimeType,
+			createdAt: images.createdAt,
+			dataLength: sql<number>`length(${images.data})`
+		})
+		.from(images)
+		.where(eq(images.userId, locals.user.id))
+		.orderBy(desc(images.createdAt));
+
+	return json({
+		images: rows.map((row) => ({
+			id: row.id,
+			mimeType: row.mimeType,
+			createdAt: row.createdAt,
+			sizeBytes: Math.round((Number(row.dataLength) * 3) / 4)
+		}))
+	});
+};
 
 export const POST: RequestHandler = async ({ locals, request }) => {
 	if (!locals.user) error(401, 'Sign in to upload an image.');

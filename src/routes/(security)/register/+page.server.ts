@@ -6,8 +6,11 @@ import { encryptPassword } from '$lib/functions/security/encryptPassword';
 import { createSession, setSessionCookie } from '$lib/server/auth';
 import { db } from '$lib/server/db';
 import { users } from '$lib/server/db/schema';
+import { checkRateLimit, formatRetryAfter } from '$lib/server/rateLimit';
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,32}$/;
+const REGISTER_WINDOW_MS = 60 * 60 * 1000;
+const REGISTER_MAX_ATTEMPTS = 5;
 
 function normalizeAnswer(value: string) {
 	return value.trim().toLowerCase().replace(/\s+/g, ' ');
@@ -19,8 +22,22 @@ export const load: PageServerLoad = ({ locals }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, cookies }) => {
+	default: async ({ request, cookies, getClientAddress }) => {
 		const data = await request.formData();
+
+		const limit = checkRateLimit(
+			`register:${getClientAddress()}`,
+			REGISTER_MAX_ATTEMPTS,
+			REGISTER_WINDOW_MS
+		);
+
+		if (!limit.allowed) {
+			return fail(429, {
+				error: `Too many accounts created from this network. Try again in ${formatRetryAfter(limit.retryAfterSeconds)}.`,
+				username: '',
+				securityQuestion: ''
+			});
+		}
 
 		const username = String(data.get('username') ?? '').trim();
 		const password = String(data.get('password') ?? '');

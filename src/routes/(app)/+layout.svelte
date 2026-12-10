@@ -7,9 +7,12 @@
 
 	// Tab Icons
 	import HomeIcon from '@iconify-svelte/mdi/home';
+	import DashboardIcon from '@iconify-svelte/mdi/view-dashboard';
 	import SparklesIcon from '@iconify-svelte/mdi/sparkles';
 	import HistoryIcon from '@iconify-svelte/mdi/history';
+	import ImageIcon from '@iconify-svelte/mdi/image-multiple';
 	import HelpIcon from '@iconify-svelte/mdi/help';
+	import InformationIcon from '@iconify-svelte/mdi/information';
 	import CogIcon from '@iconify-svelte/mdi/cog';
 
 	// Minimize Bar Icons
@@ -53,9 +56,12 @@
 		</h1>
 
 		<!-- Tabs -->
-		<div class="flex flex-col justify-start gap-4 text-2xl  text-cream">
+		<div class="flex min-h-0 flex-col justify-start gap-4 overflow-y-auto text-2xl text-cream">
 			<NavigationTab href={resolve("/(app)")} label="Home" {navCollapsed}
 				><HomeIcon class="h-8 text-almond" /></NavigationTab
+			>
+			<NavigationTab href={resolve("/(app)/dashboard")} label="Dashboard" {navCollapsed}
+				><DashboardIcon class="h-8 text-almond" /></NavigationTab
 			>
 			<NavigationTab href={resolve("/(app)/recommend")} label="Recommend" {navCollapsed}
 				><SparklesIcon class="h-8 text-almond" /></NavigationTab
@@ -63,8 +69,14 @@
 			<NavigationTab href={resolve("/(app)/history")} label="History" {navCollapsed}
 				><HistoryIcon class="h-8 text-almond" /></NavigationTab
 			>
+			<NavigationTab href={resolve("/(app)/images")} label="Images" {navCollapsed}
+				><ImageIcon class="h-8 text-almond" /></NavigationTab
+			>
 			<NavigationTab href={resolve("/(app)/help")} label="Help" {navCollapsed}
 				><HelpIcon class="h-8 text-almond" /></NavigationTab
+			>
+			<NavigationTab href={resolve("/(app)/about")} label="About" {navCollapsed}
+				><InformationIcon class="h-8 text-almond" /></NavigationTab
 			>
 			<NavigationTab href={resolve("/(app)/settings")} label="Settings" {navCollapsed}
 				><CogIcon class="h-8 text-almond" /></NavigationTab

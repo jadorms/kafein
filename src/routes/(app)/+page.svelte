@@ -15,6 +15,23 @@
 
 <PageHeader pageTitle="Home"></PageHeader>
 
+<section class="mt-8 px-12">
+	<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5">
+			<p class="text-xs tracking-wide text-cream/60 uppercase">Saved recommendations</p>
+			<p class="mt-2 text-3xl font-bold text-caramel">{data.stats.recommendations}</p>
+		</div>
+		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5">
+			<p class="text-xs tracking-wide text-cream/60 uppercase">Batch photos</p>
+			<p class="mt-2 text-3xl font-bold text-caramel">{data.stats.images}</p>
+		</div>
+		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5">
+			<p class="text-xs tracking-wide text-cream/60 uppercase">Average top fit</p>
+			<p class="mt-2 text-3xl font-bold text-caramel">{data.stats.avgScore}%</p>
+		</div>
+	</div>
+</section>
+
 <section class="mt-8 px-12 pb-12">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<h2 class="text-2xl font-semibold text-caramel">Recent Recommendations</h2>

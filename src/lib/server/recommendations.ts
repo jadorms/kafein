@@ -39,12 +39,19 @@ export type SavedForm = {
 	[k: string]: unknown;
 };
 
+export type SavedClassification = {
+	label: string;
+	confidence: number;
+	source: string;
+};
+
 export type CreateRecommendationInput = {
 	batch: string;
 	note?: string | null;
 	imageId?: string | null;
 	form: Record<string, unknown>;
 	results: SavedResult[];
+	classification?: SavedClassification | null;
 };
 
 export type RecommendationRecord = {
@@ -57,6 +64,7 @@ export type RecommendationRecord = {
 	form: SavedForm;
 	results: SavedResult[];
 	top: { title: string; score: number; level: string } | null;
+	classification: SavedClassification | null;
 };
 
 function parseJson<T>(value: string, fallback: T): T {
@@ -97,7 +105,14 @@ export function formatRecommendationRecord(row: typeof recommendations.$inferSel
 		imageUrl: row.imageId ? `/api/images/${row.imageId}` : null,
 		form: parseJson<SavedForm>(row.formJson, {}),
 		results,
-		top: pickTop(results)
+		top: pickTop(results),
+		classification: row.classification
+			? {
+					label: row.classification,
+					confidence: Number(row.classificationConfidence ?? 0),
+					source: String(row.classificationSource ?? 'form-estimate')
+				}
+			: null
 	};
 }
 
@@ -124,6 +139,11 @@ export async function createRecommendation(
 		topLevel: top?.level ?? null,
 		topRuleId: top?.ruleId ?? null,
 		matchedRulesJson: JSON.stringify(top?.matchedConditions ?? []),
+		classification: input.classification?.label ?? null,
+		classificationConfidence: input.classification
+			? Math.round(input.classification.confidence * 100) / 100
+			: null,
+		classificationSource: input.classification?.source ?? null,
 		formJson: JSON.stringify(input.form),
 		resultsJson: JSON.stringify(input.results)
 	};

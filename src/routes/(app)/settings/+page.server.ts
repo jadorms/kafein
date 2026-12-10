@@ -17,6 +17,10 @@ import { listRecommendations } from '$lib/server/recommendations';
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_.-]{3,32}$/;
 
+function normalizeAnswer(value: string): string {
+	return value.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
 function escapeCsvCell(value: unknown): string {
 	let str = value == null ? '' : String(value);
 	if (/^[=+\-@\t\r]/.test(str)) {
@@ -30,7 +34,12 @@ function escapeCsvCell(value: unknown): string {
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const [user] = await db
-		.select({ username: users.username, createdAt: users.createdAt })
+		.select({
+			username: users.username,
+			createdAt: users.createdAt,
+			securityQuestion: users.securityQuestion,
+			securityAnswerHash: users.securityAnswerHash
+		})
 		.from(users)
 		.where(eq(users.id, locals.user!.id))
 		.limit(1);
@@ -45,7 +54,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return {
 		profile: {
 			username: user.username,
-			memberSince: formatDate(new Date(user.createdAt ?? Date.now()))
+			memberSince: formatDate(new Date(user.createdAt ?? Date.now())),
+			securityQuestion: user.securityQuestion,
+			securityQuestionConfigured: Boolean(user.securityQuestion && user.securityAnswerHash)
 		},
 		historyCount
 	};
@@ -143,6 +154,57 @@ export const actions: Actions = {
 		};
 	},
 
+	changeSecurityQuestion: async ({ locals, request }) => {
+		const data = await request.formData();
+		const currentPassword = String(data.get('currentPassword') ?? '');
+		const securityQuestion = String(data.get('securityQuestion') ?? '').trim();
+		const normalizedAnswer = normalizeAnswer(String(data.get('securityAnswer') ?? ''));
+
+		if (!currentPassword || !securityQuestion || !normalizedAnswer) {
+			return fail(400, {
+				intent: 'security',
+				error: 'Please fill in all required fields.'
+			});
+		}
+
+		if (securityQuestion.length < 5 || securityQuestion.length > 160) {
+			return fail(400, {
+				intent: 'security',
+				error: 'Security question must be between 5 and 160 characters.'
+			});
+		}
+
+		if (normalizedAnswer.length < 2) {
+			return fail(400, {
+				intent: 'security',
+				error: 'Security answer must be at least 2 characters long.'
+			});
+		}
+
+		const [user] = await db
+			.select({ id: users.id, password: users.password })
+			.from(users)
+			.where(eq(users.id, locals.user!.id))
+			.limit(1);
+
+		if (!user || !(await verifyPassword(currentPassword, user.password))) {
+			return fail(400, { intent: 'security', error: 'Your current password is incorrect.' });
+		}
+
+		await db
+			.update(users)
+			.set({
+				securityQuestion,
+				securityAnswerHash: await encryptPassword(normalizedAnswer)
+			})
+			.where(eq(users.id, user.id));
+
+		return {
+			intent: 'security',
+			success: 'Your security question has been saved. You can now use it to reset your password.'
+		};
+	},
+
 	exportCsv: async ({ locals }) => {
 		const records = await listRecommendations(locals.user!.id);
 		const dateStamp = new Date().toISOString().slice(0, 10);
@@ -154,12 +216,18 @@ export const actions: Actions = {
 			'Top Recommendation',
 			'Top Score (%)',
 			'Top Level',
+			'SCG Classification',
+			'Classification Confidence (%)',
+			'Classification Source',
 			'Top Rule ID',
 			'Note'
 		];
 
 		const rows = records.map((rec) => {
-			const top = rec.results?.[0];
+			const top = rec.top;
+			const firstResult = rec.results?.[0];
+			const ruleId = typeof firstResult?.ruleId === 'string' ? firstResult.ruleId : '';
+
 			return [
 				rec.id,
 				rec.batch,
@@ -167,7 +235,10 @@ export const actions: Actions = {
 				top?.title ?? '',
 				top?.score ?? '',
 				top?.level ?? '',
-				top?.ruleId ?? '',
+				rec.classification?.label ?? '',
+				rec.classification ? Math.round(rec.classification.confidence * 100) : '',
+				rec.classification?.source ?? '',
+				ruleId,
 				rec.note ?? ''
 			]
 				.map(escapeCsvCell)

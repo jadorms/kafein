@@ -70,7 +70,7 @@
 						/>
 						<div class="text-right">
 							<a
-								href={resolve('/(security)/forgot-password')}
+								href={resolve('/forgot-password')}
 								class="text-xs font-semibold text-mocha underline hover:text-espresso"
 							>
 								Forgot password?

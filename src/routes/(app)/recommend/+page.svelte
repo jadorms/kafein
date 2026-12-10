@@ -39,6 +39,28 @@
 		isInfo?: boolean;
 	}
 
+	type ClassificationLabel = 'Wet SCG' | 'Dry SCG' | 'Mold';
+	type ClassificationSource = 'photo-model' | 'form-estimate' | 'combined';
+
+	interface Classification {
+		label: ClassificationLabel;
+		confidence: number;
+		source: ClassificationSource;
+		reasons?: string[];
+	}
+
+	const classificationBadge: Record<ClassificationLabel, string> = {
+		'Wet SCG': 'bg-[#2f5670] text-cream',
+		'Dry SCG': 'bg-[#34593f] text-cream',
+		Mold: 'bg-[#6e2b25] text-cream'
+	};
+
+	const classificationSourceLabel: Record<ClassificationSource, string> = {
+		'photo-model': 'Photo model',
+		'form-estimate': 'Estimated from details',
+		combined: 'Photo + details'
+	};
+
 	const NO_CONTAMINATION = 'No Contamination';
 
 	const intendedApplications = [
@@ -91,6 +113,7 @@
 
 	let form = $state(defaults());
 	let results = $state<PathwayResult[] | null>(null);
+	let classification = $state<Classification | null>(null);
 
 	// Photo upload
 	const MAX_PHOTO_MB = 10;
@@ -175,6 +198,7 @@
 		detections: CvDetection[];
 		properties?: { mold?: boolean; foreignMaterials?: string[]; coffeeGrounds?: boolean };
 		suggestions?: { contamination?: string[]; materials?: string[] };
+		classification?: Classification | null;
 		reason?: string;
 	};
 
@@ -300,6 +324,7 @@
 		if (results && !saved && !confirm('This recommendation is not saved. Reset anyway?')) return;
 		form = defaults();
 		results = null;
+		classification = null;
 		saved = false;
 		saveError = '';
 		note = '';
@@ -477,6 +502,21 @@
 									<p class="mt-3 text-xs tracking-wide text-cream/60 uppercase">
 										{cvAnalysis.model} · {cvAnalysis.detections.length} detection(s)
 									</p>
+									{#if cvAnalysis.classification}
+										<div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-cream">
+											<span>Photo classification</span>
+											<span
+												class="rounded px-2 py-0.5 text-xs font-bold {classificationBadge[
+													cvAnalysis.classification.label
+												]}"
+											>
+												{cvAnalysis.classification.label}
+											</span>
+											<span class="font-mono text-xs text-caramel">
+												{Math.round(cvAnalysis.classification.confidence * 100)}%
+											</span>
+										</div>
+									{/if}
 									{#if cvAnalysis.detections.length > 0}
 										<ul class="mt-1 space-y-1 text-sm text-cream">
 											{#each cvAnalysis.detections as detection (detection)}
@@ -545,8 +585,12 @@
 			return async ({ result, update }) => {
 				evaluating = false;
 				if (result.type === 'success' && result.data?.evaluated) {
-					const ev = result.data.evaluated as { results: PathwayResult[] };
+					const ev = result.data.evaluated as {
+						results: PathwayResult[];
+						classification?: Classification | null;
+					};
 					results = ev.results;
+					classification = ev.classification ?? null;
 					saved = false;
 					saveError = '';
 					note = '';
@@ -752,6 +796,24 @@
 				Evaluated for <strong>{form.scgAmount}g</strong> of <strong>{form.coffeeBlend}</strong> SCG ({form.moistureCondition},
 				{form.processingState})
 			</p>
+
+			{#if classification}
+				<div class="mt-4 flex flex-wrap items-center gap-2 text-sm text-cream">
+					<span class="text-cream/70">SCG classification</span>
+					<span class="rounded px-2.5 py-1 text-sm font-bold {classificationBadge[classification.label]}">
+						{classification.label}
+					</span>
+					<span class="font-mono text-xs text-caramel">
+						{Math.round(classification.confidence * 100)}%
+					</span>
+					<span class="text-xs text-cream/50">
+						· {classificationSourceLabel[classification.source]}
+					</span>
+				</div>
+				{#if classification.reasons?.length}
+					<p class="mt-1 text-xs text-cream/60">{classification.reasons[0]}</p>
+				{/if}
+			{/if}
 		</div>
 
 		{#if summaryStats}
@@ -981,6 +1043,7 @@
 		>
 			<input type="hidden" name="batch" value="{form.coffeeBlend} · {form.scgAmount}g" />
 			<input type="hidden" name="imageDataUrl" value={photoDataUrl ?? ''} />
+			<input type="hidden" name="cvDetections" value={cvDetectionsJson} />
 			<input type="hidden" name="formJson" value={JSON.stringify($state.snapshot(form))} />
 			<input type="hidden" name="resultsJson" value={JSON.stringify($state.snapshot(results))} />
 			<input type="hidden" name="redirectToHistory" value={redirectAfterSave ? 'true' : 'false'} />

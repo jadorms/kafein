@@ -11,7 +11,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 			batch: record.batch,
 			note: record.note,
 			start: record.start,
-			top: record.top
+			createdAt: record.createdAt,
+			top: record.top,
+			classification: record.classification
 		}))
 	};
 };

@@ -5,6 +5,22 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
 import { images } from '$lib/server/db/schema';
 
+export const DELETE: RequestHandler = async ({ locals, params }) => {
+	if (!locals.user) error(401, 'Sign in to delete this image.');
+
+	const [image] = await db
+		.select({ id: images.id })
+		.from(images)
+		.where(and(eq(images.id, params.id), eq(images.userId, locals.user.id)))
+		.limit(1);
+
+	if (!image) error(404, 'Image not found.');
+
+	await db.delete(images).where(eq(images.id, image.id));
+
+	return new Response(null, { status: 204 });
+};
+
 export const GET: RequestHandler = async ({ locals, params }) => {
 	if (!locals.user) error(401, 'Sign in to view this image.');
 

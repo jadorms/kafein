@@ -1,6 +1,7 @@
 import { error, json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 
+import { classifyFromDetections } from '$lib/server/classification';
 import { analyzeScgImage, getCvStatus } from '$lib/server/cv';
 
 const MAX_IMAGE_CHARS = 8_000_000;
@@ -28,5 +29,10 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 		error(413, 'The image is too large to analyze. Please use a smaller photo.');
 	}
 
-	return json(await analyzeScgImage(image));
+	const analysis = await analyzeScgImage(image);
+
+	return json({
+		...analysis,
+		classification: classifyFromDetections(analysis.detections)
+	});
 };
