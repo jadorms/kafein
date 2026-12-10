@@ -3,7 +3,6 @@ import { and, desc, eq } from 'drizzle-orm';
 import { formatDate } from '$lib/functions/formatters/formatDate';
 import { db } from '$lib/server/db';
 import { images, recommendations } from '$lib/server/db/schema';
-import type { RecommendationResult } from './ruleEngine';
 
 export type SavedResult = {
 	id: string;
@@ -134,31 +133,6 @@ export async function createRecommendation(
 	const created = await getRecommendation(userId, id);
 	if (!created) throw new Error('The recommendation could not be saved.');
 	return created;
-}
-
-
-export function ruleResultToSavedResult(
-	result: RecommendationResult,
-	matchedConditions: string[] = []
-): SavedResult {
-	
-	const level: SavedResult['level'] =
-		result.status === 'ready' ? 'High' : result.status === 'needs_drying' ? 'Moderate' : 'Low';
-	const score =
-		result.status === 'ready' ? 90 : result.status === 'needs_drying' ? 60 : 25;
-		
-	return {
-		id: result.ruleId,
-		title: result.ruleTitle,
-		score,
-		level,
-		ruleId: result.ruleId,
-		status: result.status,
-		summary: result.summary,
-		remediation: result.advice,
-		matchedConditions
-	};
-	
 }
 
 export async function getRecommendation(

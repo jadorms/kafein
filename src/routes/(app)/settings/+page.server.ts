@@ -163,7 +163,7 @@ export const actions: Actions = {
 			return [
 				rec.id,
 				rec.batch,
-				rec.createdAt instanceof Date ? rec.createdAt.toISOString() : rec.createdAt,
+				rec.createdAt,
 				top?.title ?? '',
 				top?.score ?? '',
 				top?.level ?? '',
