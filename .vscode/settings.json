@@ -1,5 +1,29 @@
 {
 	"files.associations": {
 		"*.css": "tailwindcss"
+	},
+	"terminal.integrated.profiles.windows": {
+		"PowerShell (KafeIn)": {
+			"source": "PowerShell",
+			"args": ["-NoExit", "-ExecutionPolicy", "Bypass"]
+		}
+	},
+	"terminal.integrated.defaultProfile.windows": "PowerShell (KafeIn)",
+	"files.exclude": {
+		"**/.svelte-kit": true,
+		"**/build": true
+	},
+	"search.exclude": {
+		"**/node_modules": true,
+		"**/.svelte-kit": true,
+		"**/build": true,
+		"**/pnpm-lock.yaml": true
+	},
+	"editor.formatOnSave": false,
+	"[svelte]": {
+		"editor.defaultFormatter": "svelte.svelte-vscode"
+	},
+	"[typescript]": {
+		"editor.defaultFormatter": "esbenp.prettier-vscode"
 	}
 }

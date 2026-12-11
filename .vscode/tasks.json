@@ -2,29 +2,62 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "KafeIn: dev server",
+			"label": "KafeIn: dev",
 			"type": "shell",
 			"command": "pnpm dev --port 5173",
+			"isBackground": true,
+			"problemMatcher": [],
 			"group": {
 				"kind": "build",
 				"isDefault": true
 			},
-			"problemMatcher": [],
-			"detail": "Start SvelteKit at http://localhost:5173 (Ctrl+Shift+B)"
-		},
-		{
-			"label": "KafeIn: db:push",
-			"type": "shell",
-			"command": "pnpm db:push --force",
-			"problemMatcher": [],
-			"detail": "Create/update the SQLite tables in local.db"
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated",
+				"clear": true
+			}
 		},
 		{
 			"label": "KafeIn: check",
 			"type": "shell",
 			"command": "pnpm check",
 			"problemMatcher": [],
-			"detail": "Run svelte-check (types + a11y)"
+			"group": "test",
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		},
+		{
+			"label": "KafeIn: build",
+			"type": "shell",
+			"command": "pnpm build",
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		},
+		{
+			"label": "KafeIn: db:push",
+			"type": "shell",
+			"command": "pnpm db:push",
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
+		},
+		{
+			"label": "KafeIn: db studio",
+			"type": "shell",
+			"command": "pnpm db:studio",
+			"isBackground": true,
+			"problemMatcher": [],
+			"presentation": {
+				"reveal": "always",
+				"panel": "dedicated"
+			}
 		}
 	]
 }
