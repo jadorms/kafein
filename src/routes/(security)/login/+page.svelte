@@ -4,13 +4,9 @@
 
 	import FormInput from '$lib/components/interactables/FormInput.svelte';
 	import BaseButton from '$lib/components/interactables/BaseButton.svelte';
-	import EyeIcon from '@iconify-svelte/mdi/eye';
-	import EyeOffIcon from '@iconify-svelte/mdi/eye-off';
 	import scgLogin from '$lib/assets/scg-login.jpg';
 
 	let { form } = $props();
-
-	let showPassword = $state(false);
 </script>
 
 <div class="flex min-h-dvh items-center justify-center bg-espresso p-6 font-sans text-ground">
@@ -64,30 +60,14 @@
 					/>
 
 					<div class="flex flex-col gap-1.5">
-						<div class="relative">
-							<FormInput
-								id="password"
-								type={showPassword ? 'text' : 'password'}
-								label="Password"
-								bgClass="bg-[#e7eae5]"
-								autocomplete="current-password"
-								required
-							/>
-							<button
-								type="button"
-								onclick={() => (showPassword = !showPassword)}
-								aria-label={showPassword ? 'Hide password' : 'Show password'}
-								aria-pressed={showPassword}
-								class="cursor-pointer rounded p-1.5 text-mocha transition-colors hover:bg-espresso/10 hover:text-espresso focus:outline-none focus-visible:ring-2 focus-visible:ring-caramel"
-								style="position: absolute; right: 0.5rem; bottom: 0.45rem;"
-							>
-								{#if showPassword}
-									<EyeOffIcon class="h-5 w-5" />
-								{:else}
-									<EyeIcon class="h-5 w-5" />
-								{/if}
-							</button>
-						</div>
+						<FormInput
+							id="password"
+							type="password"
+							label="Password"
+							bgClass="bg-[#e7eae5]"
+							autocomplete="current-password"
+							required
+						/>
 
 						<div class="text-right">
 							<a

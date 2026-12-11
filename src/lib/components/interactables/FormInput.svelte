@@ -1,6 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLInputTypeAttribute } from 'svelte/elements';
+	import EyeIcon from '@iconify-svelte/mdi/eye';
+	import EyeOffIcon from '@iconify-svelte/mdi/eye-off';
 
 	let {
 		id,
@@ -120,11 +122,11 @@
 					showPassword = !showPassword;
 				}}
 			>
-				<span
-					class="inline-block text-xl"
-					class:icon-[mdi--eye-off]={showPassword}
-					class:icon-[mdi--eye]={!showPassword}
-				></span>
+				{#if showPassword}
+					<EyeOffIcon class="h-5 w-5" />
+				{:else}
+					<EyeIcon class="h-5 w-5" />
+				{/if}
 			</button>
 		</div>
 	{/if}
