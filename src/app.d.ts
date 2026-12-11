@@ -3,7 +3,7 @@
 declare global {
 	namespace App {
 		interface Locals {
-			user: { id: string; username: string } | null;
+			user: { id: string; username: string; role: 'admin' | 'user' } | null;
 		}
 		// interface Error {}
 		// interface PageData {}

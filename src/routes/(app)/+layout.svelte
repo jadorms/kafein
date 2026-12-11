@@ -13,6 +13,9 @@
 	import HelpIcon from '@iconify-svelte/mdi/help';
 	import InformationIcon from '@iconify-svelte/mdi/information';
 	import CogIcon from '@iconify-svelte/mdi/cog';
+	import DatabaseIcon from '@iconify-svelte/mdi/database';
+	import DatasetIcon from '@iconify-svelte/mdi/folder-multiple-image';
+	import ShieldAccountIcon from '@iconify-svelte/mdi/shield-account';
 
 	// Minimize Bar Icons
 	import ArrowCollapseLeftIcon from '@iconify-svelte/mdi/arrow-collapse-left';
@@ -77,6 +80,23 @@
 			<NavigationTab href={resolve("/(app)/settings")} label="Settings" {navCollapsed}
 				><CogIcon class="h-7 text-almond" /></NavigationTab
 			>
+
+			{#if data.user.role === 'admin'}
+				<div
+					class="mt-2 flex items-center gap-2 border-t border-mocha/60 pt-3 text-[0.65rem] font-semibold tracking-[0.18em] text-cream/50 uppercase"
+				>
+					{#if !navCollapsed}
+						<ShieldAccountIcon class="h-4" />
+						<span transition:fade>Administration</span>
+					{/if}
+				</div>
+				<NavigationTab href={resolve("/(app)/database")} label="Database" {navCollapsed}
+					><DatabaseIcon class="h-7 text-almond" /></NavigationTab
+				>
+				<NavigationTab href={resolve("/(app)/dataset")} label="Dataset" {navCollapsed}
+					><DatasetIcon class="h-7 text-almond" /></NavigationTab
+				>
+			{/if}
 			<!-- <NavigationTab href={resolve("/(app)/users")} label="Users" {navCollapsed}
 				><UsersIcon class="h-8 text-almond" /></NavigationTab
 			>
@@ -91,10 +111,18 @@
 		<!-- Minimize Bar -->
 		<div class={['mt-auto flex justify-between gap-4', navCollapsed && 'flex-col items-center']}>
 			<!-- Log Out Button -->
-			<div class="flex items-center gap-1 rounded-full" title={data.user.username}>
+			<div class="flex items-center gap-1 rounded-full" title={`${data.user.username} (${data.user.role})`}>
 				<UserCircleIcon class="h-5" />
 			{#if !navCollapsed}
 				<span transition:fade class="truncate">{data.user.username}</span>
+				<span
+					class="shrink-0 rounded-full px-2 py-0.5 text-[0.6rem] font-bold tracking-wide uppercase {data.user
+						.role === 'admin'
+						? 'bg-matcha text-milk'
+						: 'bg-mocha text-cream/70'}"
+				>
+					{data.user.role === 'admin' ? 'Admin' : 'User'}
+				</span>
 			{/if}
 		</div>
 

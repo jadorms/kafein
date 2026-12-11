@@ -11,7 +11,7 @@ pnpm db:push              # create the SQLite tables
 pnpm dev
 ```
 
-The first time you open the app you will be asked to log in. Create an account from the login screen.
+The first time you open the app you will be asked to log in. Create an account from the login screen. The first account becomes the administrator; on an existing database, the oldest account is promoted automatically if no administrator exists.
 
 ### Environment
 
@@ -25,11 +25,13 @@ The first time you open the app you will be asked to log in. Create an account f
 
 ## Features
 
-- **Accounts** — register, log in, change username/password, delete account, log out. Passwords are hashed with bcrypt; sessions are stored as hashed tokens in an httpOnly cookie.
+- **Accounts** — register, log in, change username/password, delete account, log out. Passwords are hashed with bcrypt; sessions are stored as hashed tokens in an httpOnly cookie. Accounts are either regular users or administrators.
 - **Recommend** — three-step flow (photo → details → results) with the SCG reuse scoring engine. Photos are resized in the browser before upload.
 - **Photo analysis** — optional YOLO endpoint integration that pre-fills contamination and material fields. Results are cached per image.
 - **Image database & recommendation database** — photos and recommendation payloads are persisted in SQLite per account.
 - **History** — search, open and delete saved recommendations; each record replays its inputs, scores and attached photo.
+- **Dataset management (admin)** — curate saved photos as Wet SCG / Dry SCG / Mold, assign train/validation/test splits, and export a CSV or JSON training manifest. Roboflow import is intentionally not connected yet.
+- **Database management (admin)** — inspect row counts and file size, change account roles, run a SQLite integrity check, and export per-table CSV snapshots without password hashes or image payloads.
 - **Help** — workflow guide, regression/fuzzy explainer, glossary, FAQ and troubleshooting.
 
 ### CV service contract

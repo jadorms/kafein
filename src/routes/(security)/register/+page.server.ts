@@ -1,5 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { eq } from 'drizzle-orm';
+import { count, eq } from 'drizzle-orm';
 import type { Actions, PageServerLoad } from './$types';
 
 import { encryptPassword } from '$lib/functions/security/encryptPassword';
@@ -121,6 +121,10 @@ export const actions: Actions = {
 			const hashedAnswer = await encryptPassword(normalizedAnswer);
 			createdId = crypto.randomUUID();
 
+			// The first account bootstraps the system as administrator.
+			// Every later sign-up starts as a regular user.
+			const [{ value: userCount }] = await db.select({ value: count() }).from(users);
+
 			await db.insert(users).values({
 				id: createdId,
 				username,
@@ -128,6 +132,7 @@ export const actions: Actions = {
 				securityQuestion,
 				securityAnswerHash: hashedAnswer,
 				totpSecret: '',
+				role: userCount === 0 ? 'admin' : 'user',
 				sessionToken: null
 			});
 

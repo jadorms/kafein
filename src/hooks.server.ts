@@ -1,6 +1,20 @@
 import type { Handle } from '@sveltejs/kit';
 
 import { clearSessionCookie, findUserBySessionToken, SESSION_COOKIE } from '$lib/server/auth';
+import { ensureAdminRole } from '$lib/server/bootstrap';
+
+// Run the role bootstrap once per server process instead of on every request.
+let roleBootstrap: Promise<void> | null = null;
+
+function ensureRolesOnce(): Promise<void> {
+	if (!roleBootstrap) {
+		roleBootstrap = ensureAdminRole().then((ok) => {
+			// Retry on the next request if the check failed (for example before a migration).
+			if (!ok) roleBootstrap = null;
+		});
+	}
+	return roleBootstrap;
+}
 
 const SECURITY_HEADERS: Record<string, string> = {
 	'X-Content-Type-Options': 'nosniff',
@@ -12,6 +26,8 @@ const SECURITY_HEADERS: Record<string, string> = {
 };
 
 export const handle: Handle = async ({ event, resolve }) => {
+	await ensureRolesOnce();
+
 	event.locals.user = null;
 
 	const token = event.cookies.get(SESSION_COOKIE);

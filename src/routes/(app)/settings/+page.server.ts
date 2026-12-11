@@ -395,13 +395,28 @@ export const actions: Actions = {
 		}
 
 		const [user] = await db
-			.select({ id: users.id, password: users.password })
+			.select({ id: users.id, password: users.password, role: users.role })
 			.from(users)
 			.where(eq(users.id, locals.user!.id))
 			.limit(1);
 
 		if (!user || !(await verifyPassword(password, user.password))) {
 			return fail(400, { intent: 'delete', error: 'Your password is incorrect.' });
+		}
+
+		if (user.role === 'admin') {
+			const [{ value: adminCount }] = await db
+				.select({ value: count() })
+				.from(users)
+				.where(eq(users.role, 'admin'));
+
+			if (Number(adminCount) <= 1) {
+				return fail(400, {
+					intent: 'delete',
+					error:
+						'You are the last administrator. Promote another account before deleting this one.'
+				});
+			}
 		}
 
 		await db.delete(recommendations).where(eq(recommendations.userId, user.id));

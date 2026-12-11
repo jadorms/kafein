@@ -9,6 +9,7 @@ export const users = sqliteTable('users', {
 	securityQuestion: text('securityQuestion'),
 	securityAnswerHash: text('securityAnswerHash'),
 	totpSecret: text('totpSecret').notNull(),
+	role: text('role').notNull().default('user'),
 	sessionExpiresAt: integer('sessionExpiresAt', { mode: 'timestamp' }),
 	sessionToken: text('sessionToken'),
 	createdAt: text('createdAt')
@@ -27,6 +28,9 @@ export const images = sqliteTable('images', {
 		.references(() => users.id, { onDelete: 'cascade' }),
 	mimeType: text('mimeType').notNull(),
 	data: text('data').notNull(),
+	// Admin-managed dataset metadata for CV training samples.
+	datasetLabel: text('datasetLabel'),
+	datasetSplit: text('datasetSplit'),
 	createdAt: text('createdAt')
 		.notNull()
 		.$defaultFn(() => new Date().toISOString())

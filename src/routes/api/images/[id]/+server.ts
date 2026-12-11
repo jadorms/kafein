@@ -24,11 +24,13 @@ export const DELETE: RequestHandler = async ({ locals, params }) => {
 export const GET: RequestHandler = async ({ locals, params }) => {
 	if (!locals.user) error(401, 'Sign in to view this image.');
 
-	const [image] = await db
-		.select()
-		.from(images)
-		.where(and(eq(images.id, params.id), eq(images.userId, locals.user.id)))
-		.limit(1);
+	// Administrators may inspect any image while curating the CV dataset.
+	const where =
+		locals.user.role === 'admin'
+			? eq(images.id, params.id)
+			: and(eq(images.id, params.id), eq(images.userId, locals.user.id));
+
+	const [image] = await db.select().from(images).where(where).limit(1);
 
 	if (!image) error(404, 'Image not found.');
 

@@ -1,7 +1,7 @@
-import { createHash, randomBytes } from 'node:crypto';
 import type { Cookies } from '@sveltejs/kit';
-import { dev } from '$app/environment';
 import { eq } from 'drizzle-orm';
+import { createHash, randomBytes } from 'node:crypto';
+import { dev } from '$app/environment';
 
 import { db } from '$lib/server/db';
 import { users } from '$lib/server/db/schema';
@@ -9,13 +9,20 @@ import { users } from '$lib/server/db/schema';
 export const SESSION_COOKIE = 'session_token';
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 1 week
 
+export type UserRole = 'admin' | 'user';
+
 export type SessionUser = {
 	id: string;
 	username: string;
+	role: UserRole;
 };
 
 function hashToken(token: string): string {
 	return createHash('sha256').update(token).digest('hex');
+}
+
+function normalizeRole(value: string | null | undefined): UserRole {
+	return value === 'admin' ? 'admin' : 'user';
 }
 
 /**
@@ -42,6 +49,7 @@ export async function findUserBySessionToken(token: string): Promise<SessionUser
 		.select({
 			id: users.id,
 			username: users.username,
+			role: users.role,
 			sessionExpiresAt: users.sessionExpiresAt
 		})
 		.from(users)
@@ -55,7 +63,7 @@ export async function findUserBySessionToken(token: string): Promise<SessionUser
 		return null;
 	}
 
-	return { id: user.id, username: user.username };
+	return { id: user.id, username: user.username, role: normalizeRole(user.role) };
 }
 
 export async function destroySession(userId: string): Promise<void> {
