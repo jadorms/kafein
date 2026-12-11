@@ -92,7 +92,7 @@
 		<div class={['mt-auto flex justify-between gap-4', navCollapsed && 'flex-col items-center']}>
 			<!-- Log Out Button -->
 			<div class="flex items-center gap-1 rounded-full" title={data.user.username}>
-				<UserCircleIcon class="h-6" />
+				<UserCircleIcon class="h-5" />
 			{#if !navCollapsed}
 				<span transition:fade class="truncate">{data.user.username}</span>
 			{/if}
