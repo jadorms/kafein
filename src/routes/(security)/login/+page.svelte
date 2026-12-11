@@ -98,6 +98,7 @@
 							</a>
 						</div>
 					</div>
+				</div>
 
 				<BaseButton type="submit" palette="mocha" class="mt-2 w-full">
 					<span class="w-full text-lg font-medium">Sign In</span>
