@@ -24,20 +24,38 @@ function hashToken(token: string): string {
  */
 export async function createSession(userId: string): Promise<string> {
 	const token = randomBytes(32).toString('hex');
+	const expiresAt = new Date(Date.now() + SESSION_MAX_AGE * 1000);
 
-	await db.update(users).set({ sessionToken: hashToken(token) }).where(eq(users.id, userId));
+	await db
+		.update(users)
+		.set({
+			sessionToken: hashToken(token),
+			sessionExpiresAt: expiresAt
+		})
+		.where(eq(users.id, userId));
 
 	return token;
 }
 
 export async function findUserBySessionToken(token: string): Promise<SessionUser | null> {
 	const [user] = await db
-		.select({ id: users.id, username: users.username })
+		.select({
+			id: users.id,
+			username: users.username,
+			sessionExpiresAt: users.sessionExpiresAt
+		})
 		.from(users)
 		.where(eq(users.sessionToken, hashToken(token)))
 		.limit(1);
 
-	return user ?? null;
+	if (!user) return null;
+
+	if (user.sessionExpiresAt && new Date(user.sessionExpiresAt).getTime() <= Date.now()) {
+		await destroySession(user.id);
+		return null;
+	}
+
+	return { id: user.id, username: user.username };
 }
 
 export async function destroySession(userId: string): Promise<void> {
