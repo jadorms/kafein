@@ -153,6 +153,7 @@
 		photoFile = file;
 		setPreview(file);
 		photoDataUrl = null;
+		clearCvAnalysis();
 		try {
 			photoDataUrl = await fileToThumbnail(file);
 		} catch {
@@ -160,8 +161,18 @@
 		}
 	}
 
-	function continueWithPhoto() {
-		if (photoFile) photoStatus = 'added';
+	async function continueWithPhoto() {
+		if (!photoFile || !photoDataUrl || cvLoading) return;
+
+		const analysis = cvAnalysis ?? (await analyzePhoto());
+		if (!analysis?.available) {
+			cvError =
+				'Could not verify this photo. Try again or skip the photo to enter details manually.';
+			return;
+		}
+		if (!analysis.properties?.coffeeGrounds) return;
+
+		photoStatus = 'added';
 	}
 
 	function skipPhoto() {
@@ -207,8 +218,8 @@
 	let cvError = $state('');
 	let cvDetectionsJson = $derived(JSON.stringify(cvAnalysis?.detections ?? []));
 
-	async function analyzePhoto() {
-		if (!photoDataUrl || cvLoading) return;
+	async function analyzePhoto(): Promise<CvAnalysis | null> {
+		if (!photoDataUrl || cvLoading) return null;
 
 		cvLoading = true;
 		cvError = '';
@@ -237,8 +248,10 @@
 			if (cvAnalysis.available && suggestedMaterials?.length) {
 				form.materials = Array.from(new Set([...form.materials, ...suggestedMaterials]));
 			}
+			return cvAnalysis;
 		} catch (error) {
 			cvError = error instanceof Error ? error.message : 'Photo analysis failed.';
+			return null;
 		} finally {
 			cvLoading = false;
 		}
@@ -470,7 +483,16 @@
 					/>
 
 					<BasicButton type="button" onclick={() => uploadInput?.click()}>Upload Photo</BasicButton>
-					<BasicButton type="button" onclick={continueWithPhoto} disabled={!photoFile || !photoDataUrl}>
+					<BasicButton
+						type="button"
+						onclick={continueWithPhoto}
+						disabled={!photoFile ||
+							!photoDataUrl ||
+							cvLoading ||
+							Boolean(
+								cvAnalysis && (!cvAnalysis.available || !cvAnalysis.properties?.coffeeGrounds)
+							)}
+					>
 						Continue
 					</BasicButton>
 
@@ -529,7 +551,12 @@
 											{/each}
 										</ul>
 									{/if}
-									{#if cvAnalysis.properties?.mold}
+									{#if !cvAnalysis.properties?.coffeeGrounds}
+										<p class="mt-2 text-sm font-semibold text-[#f29b94]" role="alert">
+											Invalid photo — no spent coffee grounds detected. Upload another photo or skip
+											the photo.
+										</p>
+									{:else if cvAnalysis.properties?.mold}
 										<p class="mt-2 text-sm text-[#f29b94]">
 											Mold detected — Visible Contamination was pre-filled.
 										</p>
