@@ -4,11 +4,8 @@ export const EXPLORE_ALL = 'Explore All Applications';
 export const intendedApplications = [
   EXPLORE_ALL,
   'Compost & Soil Amendment',
-  'Bio-Briquette Fuel',
-  'Mushroom Cultivation',
-  'Paper-Based Composite',
-  'Natural Dye Extraction',
-  'Bio-Based Desiccant'
+  'Adsorbent Applications',
+  'Gardening'
 ];
 
 export const coffeeBlends = ['Arabica', 'Robusta', 'Mixed', 'Unknown'];
@@ -24,11 +21,16 @@ export const storageDurations = [
 ];
 export const processingStates = ['Raw', 'Dried', 'Composted', 'Thermally Processed'];
 export const dryingConditions = ['Not Dried', 'Air-Dried', 'Oven-Dried'];
-export const compostingStatuses = ['Not Composted', 'Currently Composting', 'Fully Composted'];
+export const compostingStatuses = [
+  'Not Composted',
+  'Currently Composting',
+  'Composting',
+  'Fully Composted'
+];
 
 export const contaminationOptions = [NO_CONTAMINATION, 'Mold', 'Foreign Materials', 'Unsure'];
 export const materialOptions = ['Soil', 'Peat Moss', 'Manure', 'Paper Pulp', 'Sawdust'];
-export const equipmentOptions = ['Oven', 'Sunlight', 'Grinder', 'Blender'];
+export const equipmentOptions = ['Oven', 'Grinder', 'Blender'];
 
 export const defaultForm = () => ({
   intendedApp: intendedApplications[0],
@@ -45,5 +47,6 @@ export const defaultForm = () => ({
   compostingStatus: compostingStatuses[0],
   contamination: [] as string[],
   materials: [] as string[],
-  equipment: [] as string[]
+  equipment: [] as string[],
+  autoFilled: [] as string[]
 });

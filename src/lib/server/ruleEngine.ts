@@ -1,4 +1,10 @@
 import type { SavedResult } from './recommendations';
+import {
+	AMOUNT_DEFAULTS,
+	DETECTION_THRESHOLDS,
+	SUITABILITY_BANDS,
+	levelFromScore
+} from '$lib/recommend/thresholds';
 
 export type CvDetection = {
 	label: string;
@@ -12,7 +18,8 @@ export type PathwayRuleInput = {
 	brewingMethod: string;
 	groundSize: string;
 	moistureCondition: string;
-	scgAmount: number;
+	/** Optional. When missing, recipes are scaled to a typical batch. */
+	scgAmount?: number | null;
 	storageDuration: string;
 	processingState: string;
 	dryingCondition: string;
@@ -29,32 +36,30 @@ export type RuleEvaluationOutput = {
 	results: SavedResult[];
 };
 
-function levelFromScore(score: number): 'High' | 'Moderate' | 'Low' {
-	if (score >= 75) return 'High';
-	if (score >= 45) return 'Moderate';
-	return 'Low';
-}
-
 export function evaluateScgPathways(input: PathwayRuleInput): RuleEvaluationOutput {
-	const amount = Math.max(1, Number(input.scgAmount) || 0);
+	const rawAmount = Number(input.scgAmount);
+	const hasAmount = Number.isFinite(rawAmount) && rawAmount >= AMOUNT_DEFAULTS.minGrams;
+	const amount = hasAmount ? Math.round(rawAmount) : AMOUNT_DEFAULTS.fallbackGrams;
+
 	const topDetection = [...input.detections].sort((a, b) => b.confidence - a.confidence)[0];
 	const topLabel = topDetection?.label.toLowerCase() ?? '';
 	const topConf = topDetection?.confidence ?? 0;
+	const confident = topConf >= DETECTION_THRESHOLDS.signalConfidence;
 
 	const hasMold =
-		input.contamination.includes('Mold') || (topLabel.includes('mold') && topConf >= 0.4);
+		input.contamination.includes('Mold') || (topLabel.includes('mold') && confident);
 	const hasForeign =
 		input.contamination.includes('Foreign Materials') ||
-		(topLabel.includes('foreign') && topConf >= 0.4);
+		(topLabel.includes('foreign') && confident);
 	const isDry =
 		input.moistureCondition === 'Dry' ||
 		input.dryingCondition !== 'Not Dried' ||
-		(topLabel.includes('dry') && topConf >= 0.4);
+		(topLabel.includes('dry') && confident);
 	const isWetOrDamp =
 		input.moistureCondition === 'Wet' ||
 		input.moistureCondition === 'Damp' ||
-		topLabel.includes('wet') ||
-		topLabel.includes('damp');
+		(topLabel.includes('wet') && confident) ||
+		(topLabel.includes('damp') && confident);
 	const isComposted =
 		input.compostingStatus === 'Fully Composted' || input.processingState === 'Composted';
 	const isActivelyComposting =
@@ -65,11 +70,17 @@ export function evaluateScgPathways(input: PathwayRuleInput): RuleEvaluationOutp
 		input.materials.includes('Manure') ||
 		input.materials.includes('Sawdust');
 
+	// Plain-language batch size used in recipes and usage steps.
+	const batch = (verb: string, rest: string) =>
+		hasAmount
+			? `${verb} ${amount} g ${rest}`
+			: `${verb} ${amount} g ${rest} (a typical batch size)`;
+
 	const matchedRules: string[] = [];
 	const pathways: SavedResult[] = [];
 
 	// =========================================================
-	// compost and soild amendment recommendation
+	// Compost and soil amendment recommendation
 	// =========================================================
 	{
 		let ruleId = 'COMP_R3_RAW_NEEDS_CURING';
@@ -81,32 +92,33 @@ export function evaluateScgPathways(input: PathwayRuleInput): RuleEvaluationOutp
 		if (hasForeign) {
 			ruleId = 'COMP_R1_FOREIGN_CONTAMINATION';
 			score = 20;
-			limiting.push('Foreign materials detected; must be sieved out before composting or soil mixing.');
-			remediation = 'Manually sort and sieve out non-organic debris before adding to compost.';
+			limiting.push('Plastic, paper or other debris was found. It has to be removed before composting.');
+			remediation = 'Pick out and sieve away anything that is not coffee grounds or plant material.';
 		} else if (isComposted && hasSoilBulking) {
 			ruleId = 'COMP_R2_FULLY_COMPOSTED_BLENDED';
 			score = 92;
-			supporting.push('Fully composted SCG has stabilized C:N ratio and reduced caffeine/tannins.');
-			supporting.push('Bulking materials (soil, manure, peat moss, or sawdust) are available for immediate blending.');
+			supporting.push('The grounds are already composted, so they are safe to add to soil.');
+			supporting.push('You have soil, manure or another dry material ready to mix in.');
 		} else if (isComposted) {
 			ruleId = 'COMP_R2B_FULLY_COMPOSTED';
 			score = 84;
-			supporting.push('Fully composted SCG is safe for soil incorporation without nitrogen lock-up.');
-			limiting.push('Mix with topsoil or peat moss (10–20% SCG ratio) for best aeration.');
+			supporting.push('The grounds are already composted, so they will not take nitrogen from the soil.');
+			limiting.push('Mix in some soil or dry leaves so the compost stays loose and airy.');
 		} else if (isActivelyComposting || hasSoilBulking) {
 			ruleId = 'COMP_R3_ACTIVE_COMPOST_READY';
 			score = 68;
-			supporting.push('Moisture and organic matter support microbial breakdown in active compost piles.');
-			limiting.push('Raw SCG still contains residual polyphenols; finish curing before planting sensitive crops.');
-			remediation = 'Turn compost pile weekly for 4–6 weeks until dark, earthy, and crumbly.';
+			supporting.push('The grounds are already composting, or you have dry material to mix in.');
+			limiting.push('Fresh grounds still need time to break down before they go near young plants.');
+			remediation = 'Turn the pile every week for 4–6 weeks, until it is dark, loose and smells earthy.';
 		} else {
 			score = 48;
-			limiting.push('Raw, uncomposted SCG lacks carbon-rich bulking materials (sawdust, dry leaves, soil).');
-			remediation = 'Combine with 3–4 parts brown carbon material and compost for 4–6 weeks before soil use.';
+			limiting.push('Fresh grounds need dry, carbon-rich material to break down properly.');
+			remediation =
+				'Mix in 3–4 parts dry leaves or sawdust for every part of grounds, then compost for 4–6 weeks.';
 		}
 
 		if (hasMold) {
-			supporting.push('Minor surface mold is acceptable in hot aerobic composting (unlike indoor use).');
+			supporting.push('A little surface mold is usually fine in a hot compost pile, but not for indoor use.');
 		}
 
 		matchedRules.push(ruleId);
@@ -116,21 +128,42 @@ export function evaluateScgPathways(input: PathwayRuleInput): RuleEvaluationOutp
 			score,
 			level: levelFromScore(score),
 			ruleId,
-			matchedConditions: [ruleId, `composting=${input.compostingStatus}`, `moisture=${input.moistureCondition}`],
-			predictionLabel: 'Compost Readiness & Soil Safety',
-			predictionValue: isComposted ? 'Ready for Soil Incorporation' : 'Requires 4–6 Weeks Curing',
+			matchedConditions: [
+				ruleId,
+				`composting=${input.compostingStatus}`,
+				`moisture=${input.moistureCondition}`
+			],
+			predictionLabel: 'What this means',
+			predictionValue: isComposted
+				? 'Ready to mix into soil'
+				: 'Needs 4–6 weeks of composting first',
 			recipe: isComposted
-				? `Blend ${amount}g of composted SCG with ${amount * 4}g of garden soil or peat moss (20% SCG ratio).`
-				: `Layer ${amount}g of raw SCG with ${amount * 3}g of sawdust/dry leaves and ${amount}g of soil or manure.`,
+				? batch('Mix', 'of finished compost with 4 times as much garden soil or potting mix.')
+				: batch('Mix', 'with 3 times as much dry leaves or sawdust, plus an equal amount of soil.'),
 			supporting,
 			limiting,
 			remediation,
+			usage: {
+				purpose: 'Turn the grounds into compost or a soil improver for gardens and potted plants.',
+				steps: isComposted
+					? [
+							`Mix ${amount} g of composted grounds with ${amount * 4} g of garden soil or potting mix.`,
+							'Spread the mix around trees, shrubs or garden beds.',
+							'Water lightly so the soil settles.'
+						]
+					: [
+							`Mix ${amount} g of grounds with ${amount * 3} g of dry leaves or sawdust.`,
+							'Add the same amount of soil or finished compost and dampen the pile.',
+							'Turn the pile every week for 4–6 weeks before using it.'
+						],
+				caution: 'Keep fresh, uncomposted grounds away from seedlings and newly planted roots.'
+			},
 			citation: 'Pérez-Burillo et al. (2022); Angeloni et al. (2024)'
 		});
 	}
 
 	// =========================================================
-	// Bio based dessicant recommendation
+	// Desiccant and odour absorber recommendation
 	// =========================================================
 	{
 		let ruleId = 'ADS_R4_FALLBACK_CHECK';
@@ -142,49 +175,67 @@ export function evaluateScgPathways(input: PathwayRuleInput): RuleEvaluationOutp
 		if (hasMold || hasForeign) {
 			ruleId = 'ADS_R1_CONTAMINATED_UNSUITABLE';
 			score = 15;
-			limiting.push('Mold or foreign contaminants disqualify SCG from enclosed desiccant/adsorbent sachets.');
-			remediation = 'Discard moldy grounds; only clean, freshly dried SCG should be used as an adsorbent.';
+			limiting.push('Mold or debris makes the grounds unsuitable for pouches used near food, clothes or rooms.');
+			remediation = 'Throw away moldy grounds. Use only clean grounds that have been fully dried.';
 		} else if (isWetOrDamp && input.dryingCondition === 'Not Dried') {
 			ruleId = 'ADS_R2_MOIST_NEEDS_DRYING';
 			score = 32;
-			limiting.push(`Grounds are currently ${input.moistureCondition} (${input.dryingCondition}); pores are saturated with water.`);
+			limiting.push(
+				`The grounds are still ${input.moistureCondition.toLowerCase()}, so they cannot soak up more moisture yet.`
+			);
 			remediation = input.equipment.includes('Oven')
-				? 'Oven-dry at 105°C for 2–3 hours until loose and crumbly before sealing in sachets.'
-				: 'Spread thinly on a tray to air-dry completely (or dehydrate) before packing.';
+				? 'Dry them in an oven at about 105°C for 2–3 hours, until they are loose and crumbly.'
+				: 'Spread them thinly on a tray and let them air-dry completely before bagging them.';
 		} else if (isDry && !isComposted) {
 			ruleId = 'ADS_R3_DRY_READY_ADSORBENT';
 			score = 90;
-			supporting.push('Low moisture and uncomposted porous carbon structure maximize water vapor and odor adsorption.');
+			supporting.push('Dry grounds are full of tiny pores that soak up moisture and smells.');
 			if (input.groundSize === 'Fine' || input.groundSize === 'Medium') {
-				supporting.push(`${input.groundSize} particle size offers high surface area for moisture capture.`);
+				supporting.push('The smaller grind gives more surface area, so it works faster.');
 			}
 		} else {
 			ruleId = 'ADS_R4_MODERATE_CONDITION';
 			score = 52;
-			limiting.push('Composted or partially dried grounds have reduced pore capacity compared to freshly dried SCG.');
-			remediation = 'Ensure grounds are bone-dry before sealing in breathable pouches.';
+			limiting.push('Composted or partly dried grounds hold less moisture than freshly dried grounds.');
+			remediation = 'Make sure the grounds are completely dry before sealing them in pouches.';
 		}
 
 		matchedRules.push(ruleId);
 		pathways.push({
 			id: 'Adsorbent Applications',
-			title: 'Adsorbent Applications (Desiccant & Odor)',
+			title: 'Desiccant & Odour Absorber',
 			score,
 			level: levelFromScore(score),
 			ruleId,
-			matchedConditions: [ruleId, `moisture=${input.moistureCondition}`, `drying=${input.dryingCondition}`],
-			predictionLabel: 'Adsorbent Readiness Status',
-			predictionValue: score >= 75 ? 'Ready for Breathable Pouches' : 'Drying Required Before Sealing',
-			recipe: `Pack ${amount}g of bone-dry SCG into breathable non-woven pouches (${Math.max(1, Math.floor(amount / 25))} sachets × 25g each).`,
+			matchedConditions: [
+				ruleId,
+				`moisture=${input.moistureCondition}`,
+				`drying=${input.dryingCondition}`
+			],
+			predictionLabel: 'What this means',
+			predictionValue:
+				score >= SUITABILITY_BANDS.highMin
+					? 'Ready for breathable pouches'
+					: 'Dry the grounds before bagging them',
+			recipe: batch('Fill', 'of dry grounds into breathable pouches, about 25 g per pouch.'),
 			supporting,
 			limiting,
 			remediation,
+			usage: {
+				purpose: 'Use dry grounds as a natural moisture and smell absorber in small spaces.',
+				steps: [
+					`Fill breathable bags with about 25 g each (${Math.max(1, Math.floor(amount / 25))} bags for ${amount} g).`,
+					'Put the bags in shoes, cupboards, drawers or the fridge.',
+					'Replace them every 3–4 weeks, or sooner if they feel damp.'
+				],
+				caution: 'Use only clean, fully dry grounds. Never use moldy grounds in pouches.'
+			},
 			citation: 'Moussa et al. (2022)'
 		});
 	}
 
 	// =========================================================
-	// gardening recommendation
+	// Gardening recommendation
 	// =========================================================
 	{
 		let ruleId = 'GARD_R3_DILUTED_MULCH';
@@ -196,27 +247,27 @@ export function evaluateScgPathways(input: PathwayRuleInput): RuleEvaluationOutp
 		if (hasMold || hasForeign) {
 			ruleId = 'GARD_R1_CONTAMINATED_HOLD';
 			score = 18;
-			limiting.push('Visible mold or foreign debris can harm potted plants and garden beds.');
-			remediation = 'Remove debris and hot-compost the batch instead of applying directly around plants.';
+			limiting.push('Mold or debris can harm potted plants and garden beds.');
+			remediation = 'Remove the debris and compost the batch instead of putting it straight on plants.';
 		} else if (isComposted) {
 			ruleId = 'GARD_R2_COMPOSTED_GARDEN_READY';
 			score = 88;
-			supporting.push('Composted SCG improves soil water retention and tilth without inhibiting seed germination.');
+			supporting.push('Composted grounds hold water in the soil and help seeds sprout normally.');
 			if (hasSoilBulking) {
-				supporting.push('Can be mixed directly with available soil or peat moss for potting beds.');
+				supporting.push('They can be mixed straight into the soil or potting mix you already have.');
 			}
 		} else if (input.brewingCycles !== '1 Time' && hasSoilBulking) {
 			ruleId = 'GARD_R3_WASHED_DILUTED_GARDEN';
 			score = 66;
-			supporting.push(`Multiple brewing cycles (${input.brewingCycles}) reduced residual caffeine levels.`);
-			supporting.push('Mixing with soil/peat moss buffers acidity around acid-loving garden plants.');
-			limiting.push('Apply as a thin top-dressing (<1 cm) to prevent hydrophobic crusting.');
+			supporting.push(`Brewing the grounds ${input.brewingCycles.toLowerCase()} washed out much of the caffeine.`);
+			supporting.push('Mixing them with soil or peat moss softens their effect on plants.');
+			limiting.push('Use only a thin layer (under 1 cm) so the soil does not dry out on top.');
 		} else {
 			ruleId = 'GARD_R4_RAW_CAUTION_GARDEN';
 			score = 42;
-			limiting.push('Fresh single-brew uncomposted SCG retains caffeine and chlorogenic acids that can stunt seedlings.');
-			limiting.push('Fine wet grounds can compact and block water infiltration if applied thickly.');
-			remediation = 'Dilute to ≤10% by volume with garden soil or compost first; avoid germinating seeds.';
+			limiting.push('Fresh grounds from a single brew still contain caffeine that can slow seedling growth.');
+			limiting.push('Wet, fine grounds can pack down and stop water from reaching the roots.');
+			remediation = 'Mix them with at least 9 parts garden soil first, and keep them away from seeds.';
 		}
 
 		matchedRules.push(ruleId);
@@ -226,20 +277,41 @@ export function evaluateScgPathways(input: PathwayRuleInput): RuleEvaluationOutp
 			score,
 			level: levelFromScore(score),
 			ruleId,
-			matchedConditions: [ruleId, `cycles=${input.brewingCycles}`, `composting=${input.compostingStatus}`],
-			predictionLabel: 'Direct Garden Application Fit',
-			predictionValue: isComposted ? 'Safe for Beds & Pots (20% Mix)' : 'Thin Top-Dress Only (≤10% Mix)',
+			matchedConditions: [
+				ruleId,
+				`cycles=${input.brewingCycles}`,
+				`composting=${input.compostingStatus}`
+			],
+			predictionLabel: 'What this means',
+			predictionValue: isComposted
+				? 'Safe to mix into garden soil'
+				: 'Use only as a thin top layer',
 			recipe: isComposted
-				? `Mix ${amount}g of composted SCG with ${amount * 4}g of potting soil for acid-loving plants.`
-				: `Spread ${amount}g thinly (under 1 cm) and scratch into ${amount * 9}g of topsoil away from seedlings.`,
+				? batch('Mix', 'of composted grounds with 4 times as much potting soil.')
+				: batch('Spread', 'thinly (under 1 cm) and rake it into the topsoil.'),
 			supporting,
 			limiting,
 			remediation,
+			usage: {
+				purpose: 'Use the grounds as mulch or as part of a potting mix around garden plants.',
+				steps: isComposted
+					? [
+							`Mix ${amount} g of composted grounds with ${amount * 4} g of potting soil.`,
+							'Use the mix for acid-loving plants such as hydrangeas, blueberries or ferns.',
+							'Water after planting and keep the mix slightly damp.'
+						]
+					: [
+							`Spread ${amount} g in a layer under 1 cm thick around established plants.`,
+							'Keep the layer a few centimetres away from stems and seedlings.',
+							'Rake it lightly into the topsoil and water it in.'
+						],
+				caution: 'Do not pile fresh grounds around stems or mix them into seed trays.'
+			},
 			citation: 'Hardgrove & Livesley (2016); Cervera-Mata et al. (2021)'
 		});
 	}
 
-	// Sort of recommendation with scores unless modified by the intended application field.
+	// Sort recommendations by score, but keep the user's intended use first.
 	const ranked = [...pathways].sort((a, b) => {
 		if (input.intendedApp && input.intendedApp !== 'Explore All Applications') {
 			if (a.id === input.intendedApp) return -1;

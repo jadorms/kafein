@@ -54,7 +54,7 @@
 						type="text"
 						label="Username"
 						value={form?.username ?? ''}
-						bgClass="bg-[#e7eae5]"
+						bgClass="bg-milk"
 						autocomplete="username"
 						required
 					/>
@@ -64,7 +64,7 @@
 							id="password"
 							type="password"
 							label="Password"
-							bgClass="bg-[#e7eae5]"
+							bgClass="bg-milk"
 							autocomplete="current-password"
 							required
 						/>

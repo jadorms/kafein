@@ -17,23 +17,23 @@
 	const maxPathway = $derived(Math.max(1, ...data.pathways.map((entry) => entry.value)));
 
 	const classColors: Record<string, string> = {
-		'Wet SCG': 'bg-[#2f5670]',
-		'Dry SCG': 'bg-[#34593f]',
-		Mold: 'bg-[#6e2b25]',
-		Unclassified: 'bg-[#6e4833]'
+		'Wet SCG': 'bg-wet',
+		'Dry SCG': 'bg-success',
+		Mold: 'bg-danger',
+		Unclassified: 'bg-line'
 	};
 
 	const levelColors: Record<string, string> = {
-		High: 'bg-[#34593f]',
-		Moderate: 'bg-[#8a6229]',
-		Low: 'bg-[#6e2b25]',
-		Unknown: 'bg-[#6e4833]'
+		High: 'bg-success',
+		Moderate: 'bg-warning',
+		Low: 'bg-danger',
+		Unknown: 'bg-line'
 	};
 
 	const levelBadge: Record<string, string> = {
-		High: 'bg-[#34593f] text-cream',
-		Moderate: 'bg-[#8a6229] text-cream',
-		Low: 'bg-[#6e2b25] text-cream'
+		High: 'bg-success text-cream',
+		Moderate: 'bg-warning text-cream',
+		Low: 'bg-danger text-cream'
 	};
 
 	const statCards = $derived([
@@ -70,7 +70,7 @@
 <section class="mt-8 px-12 pb-12">
 	<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 		{#each statCards as card (card.label)}
-			<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5">
+			<div class="rounded-xl border-2 border-line bg-surface p-5">
 				<p class="text-xs tracking-wide text-cream/60 uppercase">{card.label}</p>
 				<p class="mt-2 text-3xl font-bold text-caramel">{card.value}</p>
 				<p class="mt-1 text-xs text-cream/50">{card.hint}</p>
@@ -86,7 +86,7 @@
 			theme="caramel"
 		/>
 
-		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5">
+		<div class="rounded-xl border-2 border-line bg-surface p-5">
 			<div class="flex items-center justify-between">
 				<h2 class="text-xl font-semibold text-caramel">SCG classification</h2>
 				<span class="text-xs text-cream/50">Photo model + batch details</span>
@@ -102,9 +102,9 @@
 								<span class="text-cream">{entry.label}</span>
 								<span class="font-mono text-cream/70">{entry.value}</span>
 							</div>
-							<div class="mt-1 h-2.5 overflow-hidden rounded-full bg-[#362016]">
+							<div class="mt-1 h-2.5 overflow-hidden rounded-full bg-surface-sunken">
 								<div
-									class="h-full rounded-full {classColors[entry.label] ?? 'bg-[#d4a373]'}"
+									class="h-full rounded-full {classColors[entry.label] ?? 'bg-caramel'}"
 									style="width: {(entry.value / maxClass) * 100}%"
 								></div>
 							</div>
@@ -116,7 +116,7 @@
 	</div>
 
 	<div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
-		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5">
+		<div class="rounded-xl border-2 border-line bg-surface p-5">
 			<h2 class="text-xl font-semibold text-caramel">Suitability levels</h2>
 			{#if data.levels.length === 0}
 				<p class="mt-4 text-sm text-cream/60">No recommendations yet.</p>
@@ -128,9 +128,9 @@
 								<span class="text-cream">{entry.level}</span>
 								<span class="font-mono text-cream/70">{entry.value}</span>
 							</div>
-							<div class="mt-1 h-2.5 overflow-hidden rounded-full bg-[#362016]">
+							<div class="mt-1 h-2.5 overflow-hidden rounded-full bg-surface-sunken">
 								<div
-									class="h-full rounded-full {levelColors[entry.level] ?? 'bg-[#d4a373]'}"
+									class="h-full rounded-full {levelColors[entry.level] ?? 'bg-caramel'}"
 									style="width: {(entry.value / maxLevel) * 100}%"
 								></div>
 							</div>
@@ -140,7 +140,7 @@
 			{/if}
 		</div>
 
-		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5 xl:col-span-2">
+		<div class="rounded-xl border-2 border-line bg-surface p-5 xl:col-span-2">
 			<h2 class="text-xl font-semibold text-caramel">Top pathways</h2>
 			{#if data.pathways.length === 0}
 				<p class="mt-4 text-sm text-cream/60">No pathways scored yet.</p>
@@ -155,7 +155,7 @@
 										{entry.value}× · avg {entry.avgScore}%
 									</span>
 								</div>
-								<div class="mt-1 h-2.5 overflow-hidden rounded-full bg-[#362016]">
+								<div class="mt-1 h-2.5 overflow-hidden rounded-full bg-surface-sunken">
 									<div
 										class="h-full rounded-full bg-caramel"
 										style="width: {(entry.value / maxPathway) * 100}%"
@@ -177,7 +177,7 @@
 					View all
 				</a>
 				<a
-					class="rounded-lg bg-caramel px-4 py-2 font-semibold text-[#2b1810] hover:opacity-90"
+					class="rounded-lg bg-caramel px-4 py-2 font-semibold text-surface-deep hover:opacity-90"
 					href={resolve('/(app)/recommend')}
 				>
 					New recommendation
@@ -187,7 +187,7 @@
 
 		{#if recent.length === 0}
 			<p
-				class="mt-6 rounded-xl border-2 border-dashed border-[#6e4833] p-8 text-center text-cream/70"
+				class="mt-6 rounded-xl border-2 border-dashed border-line p-8 text-center text-cream/70"
 			>
 				No recommendations yet. Picture your SCG to get your first one.
 			</p>
@@ -196,7 +196,7 @@
 				{#each recent as rec (rec.id)}
 					<a
 						href={resolve('/(app)/history/[id]', { id: rec.id })}
-						class="group block overflow-hidden rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] transition-colors hover:border-caramel"
+						class="group block overflow-hidden rounded-xl border-2 border-line bg-surface transition-colors hover:border-caramel"
 					>
 						{#if rec.imageUrl}
 							<img
@@ -207,7 +207,7 @@
 							/>
 						{:else}
 							<div
-								class="flex h-48 w-full items-center justify-center bg-[#362016] text-sm text-cream/50"
+								class="flex h-48 w-full items-center justify-center bg-surface-sunken text-sm text-cream/50"
 							>
 								No photo available
 							</div>
@@ -224,7 +224,7 @@
 									<span class="truncate text-cream">Best match: {rec.top.title}</span>
 									<span
 										class="shrink-0 rounded px-2 py-0.5 text-xs font-bold {levelBadge[rec.top.level] ??
-											'bg-[#6e2b25] text-cream'}"
+											'bg-danger text-cream'}"
 									>
 										{rec.top.score}% {rec.top.level}
 									</span>
@@ -235,10 +235,10 @@
 								<span
 									class="mt-2 inline-block rounded px-2 py-0.5 text-xs font-semibold {rec
 										.classification.label === 'Mold'
-										? 'bg-[#6e2b25] text-cream'
+										? 'bg-danger text-cream'
 										: rec.classification.label === 'Wet SCG'
-											? 'bg-[#2f5670] text-cream'
-											: 'bg-[#34593f] text-cream'}"
+											? 'bg-wet text-cream'
+											: 'bg-success text-cream'}"
 								>
 									{rec.classification.label}
 								</span>

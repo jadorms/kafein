@@ -36,6 +36,11 @@
 		limiting?: string[];
 		remediation?: string;
 		citation?: string;
+		usage?: {
+			purpose: string;
+			steps: string[];
+			caution?: string;
+		};
 		isInfo?: boolean;
 	}
 
@@ -50,9 +55,9 @@
 	}
 
 	const classificationBadge: Record<ClassificationLabel, string> = {
-		'Wet SCG': 'bg-[#2f5670] text-cream',
-		'Dry SCG': 'bg-[#34593f] text-cream',
-		Mold: 'bg-[#6e2b25] text-cream'
+		'Wet SCG': 'bg-wet text-cream',
+		'Dry SCG': 'bg-success text-cream',
+		Mold: 'bg-danger text-cream'
 	};
 
 	const classificationSourceLabel: Record<ClassificationSource, string> = {
@@ -108,7 +113,8 @@
 		compostingStatus: compostingStatuses[0],
 		contamination: [] as string[],
 		materials: [] as string[],
-		equipment: [] as string[]
+		equipment: [] as string[],
+		autoFilled: [] as string[]
 	});
 
 	let form = $state(defaults());
@@ -207,6 +213,11 @@
 	let cvError = $state('');
 	let cvDetectionsJson = $derived(JSON.stringify(cvAnalysis?.detections ?? []));
 
+	function markAutoFilled(group: 'contamination' | 'materials' | 'equipment', options: string[]) {
+		const keys = options.map((option) => `${group}:${option}`);
+		form.autoFilled = Array.from(new Set([...form.autoFilled, ...keys]));
+	}
+
 	async function analyzePhoto() {
 		if (!photoDataUrl || cvLoading) return;
 
@@ -233,9 +244,13 @@
 
 			if (cvAnalysis.available && suggestedContamination?.length) {
 				form.contamination = [...suggestedContamination];
+				form.autoFilled = form.autoFilled.filter((key) => !key.startsWith('contamination:'));
+				markAutoFilled('contamination', suggestedContamination);
 			}
 			if (cvAnalysis.available && suggestedMaterials?.length) {
 				form.materials = Array.from(new Set([...form.materials, ...suggestedMaterials]));
+				form.autoFilled = form.autoFilled.filter((key) => !key.startsWith('materials:'));
+				markAutoFilled('materials', suggestedMaterials);
 			}
 		} catch (error) {
 			cvError = error instanceof Error ? error.message : 'Photo analysis failed.';
@@ -253,7 +268,7 @@
 
 	const pathwayColors: Record<string, string> = {
 		'Compost & Soil Amendment': '#5c996e',
-		'Adsorbent Applications': '#e0b45c',
+		'Adsorbent Applications': '#d8a15c',
 		Gardening: '#7c9eb2'
 	};
 
@@ -272,8 +287,8 @@
 			return {
 				...item,
 				sharePercent: Math.round(sharePercent),
-				color: pathwayColors[item.id] ?? '#d4a373',
-				gradientStop: `${pathwayColors[item.id] ?? '#d4a373'} ${startAngle.toFixed(1)}deg ${endAngle.toFixed(1)}deg`
+				color: pathwayColors[item.id] ?? '#d8a15c',
+				gradientStop: `${pathwayColors[item.id] ?? '#d8a15c'} ${startAngle.toFixed(1)}deg ${endAngle.toFixed(1)}deg`
 			};
 		});
 
@@ -284,7 +299,7 @@
 
 		const highDeg = (highCount / totalCount) * 360;
 		const modDeg = highDeg + (modCount / totalCount) * 360;
-		const tierGradient = `conic-gradient(#5c996e 0deg ${highDeg.toFixed(1)}deg, #d4a373 ${highDeg.toFixed(1)}deg ${modDeg.toFixed(1)}deg, #b84a39 ${modDeg.toFixed(1)}deg 360deg)`;
+		const tierGradient = `conic-gradient(#5c996e 0deg ${highDeg.toFixed(1)}deg, #d8a15c ${highDeg.toFixed(1)}deg ${modDeg.toFixed(1)}deg, #b84a39 ${modDeg.toFixed(1)}deg 360deg)`;
 
 		const avgScore = Math.round(totalScore / totalCount);
 
@@ -314,11 +329,17 @@
 			: [...form[group], option];
 
 		form[group] = group === 'contamination' ? resolveContamination(selected, option) : selected;
+
+		// Once the user edits an option it is no longer "from photo".
+		form.autoFilled = form.autoFilled.filter((key) => key !== `${group}:${option}`);
 	}
 
-	let isFormValid = $derived(
-		!evaluating && Number(form.scgAmount) > 0 && form.contamination.length > 0
+	let autoFilledCount = $derived(form.autoFilled.length);
+	let batchLabel = $derived(
+		`${form.coffeeBlend}${Number(form.scgAmount) > 0 ? ' · ' + form.scgAmount + ' g' : ''}`
 	);
+
+	let isFormValid = $derived(!evaluating && form.contamination.length > 0);
 
 	function resetForm() {
 		if (results && !saved && !confirm('This recommendation is not saved. Reset anyway?')) return;
@@ -383,6 +404,14 @@
 							onchange={() => toggleOption(group, option)}
 						/>
 						{option}
+						{#if form.autoFilled.includes(`${group}:${option}`)}
+							<span
+								class="rounded bg-wet/70 px-1.5 py-0.5 text-[0.65rem] font-semibold tracking-wide text-cream uppercase"
+								title="This option was pre-filled by photo analysis"
+							>
+								From photo
+							</span>
+						{/if}
 					</label>
 				{/each}
 			</div>
@@ -400,15 +429,15 @@
 			<li class="flex items-center gap-2">
 				<span
 					class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold {currentStep === n
-						? 'bg-caramel text-[#2b1810]'
+						? 'bg-caramel text-surface-deep'
 						: currentStep > n
-							? 'bg-[#34593f] text-cream'
-							: 'bg-[#362016] text-cream/60'}"
+							? 'bg-success text-cream'
+							: 'bg-surface-sunken text-cream/60'}"
 				>
 					{currentStep > n ? '✓' : n}
 				</span>
 				<span class={currentStep === n ? 'font-semibold text-caramel' : 'text-cream/70'}>{label}</span>
-				{#if n < 3}<span class="mx-5 h-px w-8 bg-[#6e4833]"></span>{/if}
+				{#if n < 3}<span class="mx-5 h-px w-8 bg-line"></span>{/if}
 			</li>
 		{/each}
 	</ol>
@@ -417,7 +446,7 @@
 <!-- Step 1: photo -->
 <section class="coffee-form mt-6 px-12 {formVisible ? 'pb-0' : 'pb-12'}">
 	<div
-		class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] {formVisible
+		class="rounded-xl border-2 border-line bg-surface {formVisible
 			? 'p-6'
 			: 'flex min-h-[70vh] flex-col p-8 md:p-10'}"
 	>
@@ -429,12 +458,12 @@
 			</p>
 
 			{#if photoError}
-				<p class="mt-4 rounded bg-[#6e2b25] p-3 text-base text-cream" role="alert">{photoError}</p>
+				<p class="mt-4 rounded bg-danger p-3 text-base text-cream" role="alert">{photoError}</p>
 			{/if}
 
 			<div class="mt-8 flex grow flex-col gap-8 lg:flex-row">
 				<div
-					class="flex min-h-80 grow items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-[#875940] bg-[#362016]"
+					class="flex min-h-80 grow items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-line-strong bg-surface-sunken"
 				>
 					{#if previewUrl}
 						<img
@@ -483,7 +512,7 @@
 					</button>
 
 					{#if photoDataUrl}
-						<div class="border-t border-[#6e4833] pt-4 text-left">
+						<div class="border-t border-line pt-4 text-left">
 							<BasicButton
 								type="button"
 								variant="secondary"
@@ -494,7 +523,7 @@
 							</BasicButton>
 
 							{#if cvError}
-								<p class="mt-2 text-sm text-[#f29b94]" role="alert">{cvError}</p>
+								<p class="mt-2 text-sm text-danger-soft" role="alert">{cvError}</p>
 							{/if}
 
 							{#if cvAnalysis}
@@ -530,11 +559,11 @@
 										</ul>
 									{/if}
 									{#if cvAnalysis.properties?.mold}
-										<p class="mt-2 text-sm text-[#f29b94]">
+										<p class="mt-2 text-sm text-danger-soft">
 											Mold detected — Visible Contamination was pre-filled.
 										</p>
 									{:else if cvAnalysis.suggestions?.contamination?.length}
-										<p class="mt-2 text-sm text-[#f29b94]">
+										<p class="mt-2 text-sm text-danger-soft">
 											Possible contamination found — check the pre-filled options.
 										</p>
 									{:else}
@@ -555,7 +584,7 @@
 						<img
 							src={previewUrl}
 							alt="Spent coffee grounds"
-							class="h-16 w-16 rounded-md border border-[#875940] object-cover"
+							class="h-16 w-16 rounded-md border border-line-strong object-cover"
 						/>
 					{/if}
 					<div>
@@ -607,7 +636,7 @@
 		<input type="hidden" name="imageDataUrl" value={photoDataUrl ?? ''} />
 
 		{#if actionData?.message}
-			<div class="mb-6 rounded-lg border-2 border-[#8c3b32] bg-[#5e251f] p-4 text-sm text-cream" role="alert">
+			<div class="mb-6 rounded-lg border-2 border-danger-line bg-danger-deep p-4 text-sm text-cream" role="alert">
 				{actionData.message}
 			</div>
 		{/if}
@@ -618,6 +647,20 @@
 				<p class="mt-1 text-sm text-cream/80">
 					Describe the batch in the photo. Every field can be filled in or changed.
 				</p>
+				{#if autoFilledCount > 0}
+					<p
+						class="mt-3 rounded-lg border border-wet/60 bg-wet/20 p-3 text-sm text-cream"
+						role="status"
+					>
+						<span
+							class="mr-2 rounded bg-wet/70 px-1.5 py-0.5 text-[0.65rem] font-semibold tracking-wide uppercase"
+						>
+							From photo
+						</span>
+						Some options were pre-filled by photo analysis. They are marked in the lists below, and
+						you can change any of them.
+					</p>
+				{/if}
 			</div>
 
 			<div class="md:col-span-2">
@@ -699,27 +742,31 @@
 				{/each}
 			</InputField>
 
-			<InputField
-				id="scg_amount"
-				name="scgAmount"
-				type="number"
-				inputmode="numeric"
-				label="SCG Amount (grams)"
-				required
-				min={1}
-				placeholder="Enter amount in grams (e.g. 250)"
-				bind:value={form.scgAmount}
-				onkeydown={(e) => {
-					if (['e', 'E', '+', '-'].includes(e.key)) {
-						e.preventDefault();
-					}
-				}}
-				oninput={(e) => {
-					const target = e.currentTarget as HTMLInputElement;
-					target.value = target.value.replace(/[^0-9.]/g, '');
-					form.scgAmount = target.value;
-				}}
-			/>
+			<div>
+				<InputField
+					id="scg_amount"
+					name="scgAmount"
+					type="number"
+					inputmode="numeric"
+					label="SCG Amount (grams, optional)"
+					min={1}
+					placeholder="e.g. 250"
+					bind:value={form.scgAmount}
+					onkeydown={(e) => {
+						if (['e', 'E', '+', '-'].includes(e.key)) {
+							e.preventDefault();
+						}
+					}}
+					oninput={(e) => {
+						const target = e.currentTarget as HTMLInputElement;
+						target.value = target.value.replace(/[^0-9.]/g, '');
+						form.scgAmount = target.value;
+					}}
+				/>
+				<p class="mt-1.5 text-xs text-cream/60">
+					Leave blank if you do not know the weight. Recipes will be shown for a typical 250 g batch.
+				</p>
+			</div>
 
 			<InputField
 				id="storage_duration"
@@ -790,16 +837,20 @@
 <!-- Step 3: Recommendation results (limited to 3 pathways) -->
 {#if results}
 	<section id="results-section" class="mt-4 px-12 pb-20 font-serif">
-		<div class="mb-8 border-t-2 border-[#6e4833] pt-8">
-			<h2 class="text-3xl font-bold text-caramel">Assessment & Application Recommendations</h2>
+		<div class="mb-8 border-t-2 border-line pt-8">
+			<h2 class="text-3xl font-bold text-caramel">What You Can Do With These Grounds</h2>
 			<p class="mt-1 text-cream/80">
-				Evaluated for <strong>{form.scgAmount}g</strong> of <strong>{form.coffeeBlend}</strong> SCG ({form.moistureCondition},
-				{form.processingState})
+				{#if Number(form.scgAmount) > 0}
+					Based on <strong>{form.scgAmount} g</strong> of <strong>{form.coffeeBlend}</strong> SCG
+				{:else}
+					Based on <strong>{form.coffeeBlend}</strong> SCG (weight not provided)
+				{/if}
+				({form.moistureCondition.toLowerCase()}, {form.processingState.toLowerCase()})
 			</p>
 
 			{#if classification}
 				<div class="mt-4 flex flex-wrap items-center gap-2 text-sm text-cream">
-					<span class="text-cream/70">SCG classification</span>
+					<span class="text-cream/70">Grounds type</span>
 					<span class="rounded px-2.5 py-1 text-sm font-bold {classificationBadge[classification.label]}">
 						{classification.label}
 					</span>
@@ -816,9 +867,15 @@
 			{/if}
 		</div>
 
+		<p class="mb-6 rounded-lg border border-line/60 bg-surface-sunken/50 p-3 text-sm text-cream/80">
+			<strong class="text-caramel">How to read this:</strong> each score is an estimate from your answers,
+			not a laboratory result. Use the "How to use it" steps and the safety note on each card as practical
+			guidance.
+		</p>
+
 		{#if summaryStats}
 			<div
-				class="mb-8 grid grid-cols-1 gap-8 rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-6 lg:grid-cols-12"
+				class="mb-8 grid grid-cols-1 gap-8 rounded-xl border-2 border-line bg-surface p-6 lg:grid-cols-12"
 			>
 				<!-- Left: Pathway Share Donut Chart -->
 				<div class="flex flex-col items-center justify-center gap-6 sm:flex-row lg:col-span-7">
@@ -827,22 +884,22 @@
 						style="background: {summaryStats.pathwayGradient}"
 					>
 						<div
-							class="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-[#362016] text-center shadow-inner"
+							class="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-surface-sunken text-center shadow-inner"
 						>
-							<span class="text-[0.65rem] tracking-wider text-cream/60 uppercase">Top Score</span>
+							<span class="text-[0.65rem] tracking-wider text-cream/70 uppercase">Best score</span>
 							<span class="text-xl font-bold text-caramel">{summaryStats.topMatch.score}%</span>
 						</div>
 					</div>
 
 					<div class="w-full space-y-2">
-						<h3 class="text-lg font-bold text-caramel">Application Suitability Share</h3>
+						<h3 class="text-lg font-bold text-caramel">How the options compare</h3>
 						<p class="text-xs text-cream/70">
-							Relative suitability distribution across all {summaryStats.total} evaluated pathways:
+							Each slice is one option. A bigger slice means a higher score for this batch.
 						</p>
 						<div class="mt-2 grid grid-cols-1 gap-1.5">
 							{#each summaryStats.pathwaySlices as slice (slice.id)}
 								<div
-									class="flex items-center justify-between gap-2 rounded bg-[#362016]/60 px-2.5 py-1 text-xs"
+									class="flex items-center justify-between gap-2 rounded bg-surface-sunken/60 px-2.5 py-1 text-xs"
 								>
 									<div class="flex items-center gap-2 truncate">
 										<span
@@ -862,47 +919,47 @@
 
 				<!-- Right: High / Moderate / Low Tier Donut Chart -->
 				<div
-					class="flex flex-col items-center justify-center gap-6 border-t border-[#6e4833]/60 pt-6 sm:flex-row lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
+					class="flex flex-col items-center justify-center gap-6 border-t border-line/60 pt-6 sm:flex-row lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
 				>
 					<div
 						class="relative flex h-36 w-36 shrink-0 items-center justify-center rounded-full shadow-md"
 						style="background: {summaryStats.tierGradient}"
 					>
 						<div
-							class="flex h-20 w-20 flex-col items-center justify-center rounded-full bg-[#362016] text-center shadow-inner"
+							class="flex h-20 w-20 flex-col items-center justify-center rounded-full bg-surface-sunken text-center shadow-inner"
 						>
-							<span class="text-[0.6rem] tracking-wider text-cream/60 uppercase">Avg Fit</span>
+							<span class="text-[0.6rem] tracking-wider text-cream/70 uppercase">Average</span>
 							<span class="text-lg font-bold text-cream">{summaryStats.avgScore}%</span>
 						</div>
 					</div>
 
 					<div class="w-full space-y-2">
-						<h3 class="text-lg font-bold text-caramel">Suitability Breakdown</h3>
+						<h3 class="text-lg font-bold text-caramel">Score guide</h3>
 						<div class="space-y-1.5 text-xs">
-							<div class="flex items-center justify-between rounded bg-[#362016]/60 px-3 py-1.5">
+							<div class="flex items-center justify-between rounded bg-surface-sunken/60 px-3 py-1.5">
 								<span class="flex items-center gap-2 text-cream">
-									<span class="h-3 w-3 rounded-full bg-[#5c996e]"></span>
-									High Suitability (≥75%)
+									<span class="h-3 w-3 rounded-full bg-success-bright"></span>
+									High (75% and above)
 								</span>
-								<span class="font-bold text-[#9be0af]">
+								<span class="font-bold text-success-soft">
 									{summaryStats.highCount} / {summaryStats.total}
 								</span>
 							</div>
-							<div class="flex items-center justify-between rounded bg-[#362016]/60 px-3 py-1.5">
+							<div class="flex items-center justify-between rounded bg-surface-sunken/60 px-3 py-1.5">
 								<span class="flex items-center gap-2 text-cream">
-									<span class="h-3 w-3 rounded-full bg-[#d4a373]"></span>
+									<span class="h-3 w-3 rounded-full bg-caramel"></span>
 									Moderate (45–74%)
 								</span>
 								<span class="font-bold text-caramel">
 									{summaryStats.modCount} / {summaryStats.total}
 								</span>
 							</div>
-							<div class="flex items-center justify-between rounded bg-[#362016]/60 px-3 py-1.5">
+							<div class="flex items-center justify-between rounded bg-surface-sunken/60 px-3 py-1.5">
 								<span class="flex items-center gap-2 text-cream">
-									<span class="h-3 w-3 rounded-full bg-[#b84a39]"></span>
-									Low Suitability (&lt;45%)
+									<span class="h-3 w-3 rounded-full bg-danger-bright"></span>
+									Low (below 45%)
 								</span>
-								<span class="font-bold text-[#f29b94]">
+								<span class="font-bold text-danger-soft">
 									{summaryStats.lowCount} / {summaryStats.total}
 								</span>
 							</div>
@@ -918,21 +975,21 @@
 				{@const isIntended = form.intendedApp === item.id}
 				<div
 					class="flex flex-col justify-between rounded-xl border-2 p-6 transition-all {isIntended
-						? 'border-caramel bg-[#523322] lg:col-span-2'
-						: 'border-[#6e4833] bg-[#4a2e20]'}"
+						? 'border-caramel bg-surface-raised lg:col-span-2'
+						: 'border-line bg-surface'}"
 				>
 					<div>
 						<div class="flex flex-wrap items-start justify-between gap-4">
 							<div>
 								{#if isIntended}
 									<span
-										class="mb-1 inline-block rounded bg-caramel px-2.5 py-0.5 text-xs font-bold text-[#2b1810] uppercase"
+										class="mb-1 inline-block rounded bg-caramel px-2.5 py-0.5 text-xs font-bold text-surface-deep uppercase"
 									>
 										Your Intended Application
 									</span>
 								{:else if index === 0 || (form.intendedApp !== 'Explore All Applications' && index === 1)}
 									<span
-										class="mb-1 inline-block rounded bg-[#34593f] px-2.5 py-0.5 text-xs font-semibold text-cream"
+										class="mb-1 inline-block rounded bg-success px-2.5 py-0.5 text-xs font-semibold text-cream"
 									>
 										Top Recommended Match
 									</span>
@@ -943,10 +1000,10 @@
 							<div class="text-right">
 								<span
 									class="inline-block rounded-lg px-3 py-1 text-sm font-bold {item.level === 'High'
-										? 'bg-[#34593f] text-cream'
+										? 'bg-success text-cream'
 										: item.level === 'Moderate'
-											? 'bg-[#8a6229] text-cream'
-											: 'bg-[#6e2b25] text-cream'}"
+											? 'bg-warning text-cream'
+											: 'bg-danger text-cream'}"
 								>
 									{item.score}% — {item.level} Suitability
 								</span>
@@ -954,14 +1011,14 @@
 						</div>
 
 						{#if item.predictionLabel && item.predictionValue}
-							<div class="mt-5 rounded-lg border border-[#875940] bg-[#362016]/80 p-4">
+							<div class="mt-5 rounded-lg border border-line-strong bg-surface-sunken/80 p-4">
 								<div class="flex flex-wrap items-baseline justify-between gap-2">
 									<div>
 										<div class="text-xs text-cream/70">{item.predictionLabel}</div>
 										<div class="text-2xl font-bold text-cream">{item.predictionValue}</div>
 									</div>
 									{#if item.ruleId}
-										<code class="rounded bg-[#2b1810] px-2 py-0.5 font-mono text-xs text-caramel">
+										<code class="rounded bg-surface-deep px-2 py-0.5 font-mono text-xs text-caramel">
 											{item.ruleId}
 										</code>
 									{/if}
@@ -970,21 +1027,48 @@
 						{/if}
 
 						{#if item.recipe}
-							<div class="mt-4 rounded-lg bg-[#3d2519] p-3 text-sm text-cream/95">
-								<strong class="text-caramel">Preparation & Ratio Guide:</strong>
+							<div class="mt-4 rounded-lg bg-surface-deep p-3 text-sm text-cream/95">
+								<strong class="text-caramel">How to prepare it:</strong>
 								{item.recipe}
+							</div>
+						{/if}
+
+						{#if item.usage}
+							<div class="mt-4 rounded-lg border border-line/70 bg-surface-sunken/60 p-4">
+								<h4 class="text-sm font-bold tracking-wide text-caramel uppercase">
+									How to use it
+								</h4>
+								<p class="mt-2 text-sm text-cream">{item.usage.purpose}</p>
+								<ol class="mt-3 space-y-1.5 text-sm text-cream/90">
+									{#each item.usage.steps as step, stepIndex (step)}
+										<li class="flex items-start gap-2">
+											<span
+												class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-caramel/20 text-xs font-bold text-caramel"
+											>
+												{stepIndex + 1}
+											</span>
+											<span>{step}</span>
+										</li>
+									{/each}
+								</ol>
+								{#if item.usage.caution}
+									<p class="mt-3 rounded bg-danger/20 p-2 text-sm text-danger-soft">
+										<strong>Keep in mind:</strong>
+										{item.usage.caution}
+									</p>
+								{/if}
 							</div>
 						{/if}
 
 						<div class="mt-4 space-y-2 text-sm">
 							{#each item.supporting ?? [] as reason (reason)}
-								<div class="flex items-start gap-2 text-[#9be0af]">
+								<div class="flex items-start gap-2 text-success-soft">
 									<span>✓</span>
 									<span>{reason}</span>
 								</div>
 							{/each}
 							{#each item.limiting ?? [] as reason (reason)}
-								<div class="flex items-start gap-2 text-[#f29b94]">
+								<div class="flex items-start gap-2 text-danger-soft">
 									<span>✕</span>
 									<span>{reason}</span>
 								</div>
@@ -995,15 +1079,15 @@
 							<div
 								class="mt-4 rounded-lg border border-caramel/40 bg-caramel/10 p-3 text-sm text-cream"
 							>
-								<strong class="text-caramel">How to Improve Suitability:</strong>
+								<strong class="text-caramel">To get a better result:</strong>
 								{item.remediation}
 							</div>
 						{/if}
 					</div>
 
 					{#if item.citation}
-						<div class="mt-5 border-t border-[#6e4833]/60 pt-2.5 text-xs text-cream/60">
-							Reference Basis: {item.citation}
+						<div class="mt-5 border-t border-line/60 pt-2.5 text-xs text-cream/60">
+							Based on research by {item.citation}
 						</div>
 					{/if}
 				</div>
@@ -1039,9 +1123,9 @@
 					await update({ reset: false });
 				};
 			}}
-			class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5"
+			class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-line bg-surface p-5"
 		>
-			<input type="hidden" name="batch" value="{form.coffeeBlend} · {form.scgAmount}g" />
+			<input type="hidden" name="batch" value={batchLabel} />
 			<input type="hidden" name="imageDataUrl" value={photoDataUrl ?? ''} />
 			<input type="hidden" name="cvDetections" value={cvDetectionsJson} />
 			<input type="hidden" name="formJson" value={JSON.stringify($state.snapshot(form))} />
@@ -1058,7 +1142,7 @@
 						: 'Save it to your history so you can view it later.'}
 				</p>
 				{#if saveError}
-					<p class="mt-2 rounded border-2 border-[#8c3b32] bg-[#5e251f] p-2 text-sm" role="alert">
+					<p class="mt-2 rounded border-2 border-danger-line bg-danger-deep p-2 text-sm" role="alert">
 						{saveError}
 					</p>
 				{/if}
@@ -1076,7 +1160,7 @@
 						bind:value={note}
 						maxlength={280}
 						placeholder="e.g. Cafeteria batch, Monday morning"
-						class="w-full rounded-lg border-2 border-[#6e4833] bg-[#362016] p-2.5 text-cream placeholder:text-cream/40 focus:border-caramel focus:outline-none"
+						class="w-full rounded-lg border-2 border-line bg-surface-sunken p-2.5 text-cream placeholder:text-cream/40 focus:border-caramel focus:outline-none"
 					/>
 				{/if}
 				<div class="flex items-center justify-end gap-3">
@@ -1103,7 +1187,7 @@
 		aria-modal="true"
 		aria-labelledby="leave-title"
 	>
-		<div class="w-full max-w-md rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-6">
+		<div class="w-full max-w-md rounded-xl border-2 border-line bg-surface p-6">
 			<h3 id="leave-title" class="text-xl font-bold text-caramel">Leave without saving?</h3>
 			<p class="mt-2 text-sm text-cream/80">
 				This recommendation hasn't been saved to your history. If you leave now, it will be lost.
@@ -1125,20 +1209,20 @@
 	}
 
 	.coffee-fieldset {
-		background-color: #4a2e20;
-		border: 2px solid #6e4833;
+		background-color: var(--color-surface);
+		border: 2px solid var(--color-line);
 		transition:
 			border-color 0.2s ease,
 			box-shadow 0.2s ease;
 	}
 
 	.coffee-fieldset:hover {
-		border-color: #875940;
+		border-color: var(--color-line-strong);
 	}
 
 	.coffee-fieldset:focus-within {
-		border-color: #d4a373;
-		box-shadow: 0 0 0 2px rgba(212, 163, 115, 0.2);
+		border-color: var(--color-caramel);
+		box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-caramel) 22%, transparent);
 	}
 
 	.coffee-check-label {
@@ -1151,8 +1235,8 @@
 		-webkit-appearance: none;
 		width: 1.15rem;
 		height: 1.15rem;
-		background-color: #5c3a28;
-		border: 1.5px solid #8c6249;
+		background-color: var(--color-surface-raised);
+		border: 1.5px solid var(--color-line-soft);
 		border-radius: 0.25rem;
 		cursor: pointer;
 		display: inline-grid;
@@ -1161,13 +1245,13 @@
 	}
 
 	.coffee-checkbox:hover {
-		border-color: #d4a373;
-		background-color: #69432f;
+		border-color: var(--color-caramel);
+		background-color: var(--color-line);
 	}
 
 	.coffee-checkbox:checked {
-		background-color: #d4a373;
-		border-color: #d4a373;
+		background-color: var(--color-caramel);
+		border-color: var(--color-caramel);
 	}
 
 	.coffee-checkbox:checked::before {
@@ -1175,7 +1259,7 @@
 		width: 0.65rem;
 		height: 0.65rem;
 		transform: scale(1);
-		background-color: #362016;
+		background-color: var(--color-surface-sunken);
 		clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
 	}
 </style>

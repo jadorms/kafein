@@ -23,6 +23,11 @@
 	const top = $derived(record.top ?? rankedResults[0] ?? null);
 	const chartData = $derived(rankedResults.map((r) => ({ label: r.title, value: r.score })));
 
+	const autoFor = (group: 'contamination' | 'materials' | 'equipment') =>
+		(form.autoFilled ?? [])
+			.filter((key) => key.startsWith(`${group}:`))
+			.map((key) => key.slice(group.length + 1));
+
 	let deleting = $state(false);
 	let reportRoot = $state<HTMLElement | undefined>(undefined);
 
@@ -81,15 +86,24 @@
 				record.classification ? Math.round(record.classification.confidence * 100) : ''
 			],
 			['Classification Source', record.classification?.source ?? ''],
+			['SCG Amount (g)', Number(form.scgAmount) > 0 ? form.scgAmount : 'Not provided'],
 			['Note', record.note ?? '']
 		];
 
 		for (const [key, value] of Object.entries(form)) {
+			if (key === 'scgAmount' || key === 'autoFilled') continue;
 			rows.push([`Input: ${key}`, Array.isArray(value) ? value.join('; ') : (value ?? '')]);
 		}
 
 		for (const item of results) {
 			rows.push([`Result: ${item.title}`, `${item.score}% (${item.level})`]);
+			if (item.usage) {
+				rows.push([`Usage: ${item.title}`, item.usage.purpose]);
+				item.usage.steps.forEach((step, index) => {
+					rows.push([`Usage step ${index + 1}: ${item.title}`, step]);
+				});
+				if (item.usage.caution) rows.push([`Usage caution: ${item.title}`, item.usage.caution]);
+			}
 		}
 
 		const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
@@ -121,7 +135,7 @@
 	}
 </script>
 
-{#snippet checklist(title: string, options: string[], selected: string[])}
+{#snippet checklist(title: string, options: string[], selected: string[], autoFilled: string[] = [])}
 	<div>
 		<h3 class="mb-2 text-xs font-medium tracking-wider text-almond uppercase print:text-neutral-600">
 			{title}
@@ -129,8 +143,15 @@
 		<ul class="space-y-1.5 text-sm text-cream print:text-neutral-900">
 			{#each options as option (option)}
 				{#if selected.includes(option)}
-					<li class="flex items-center gap-1.5 font-medium">
+					<li class="flex flex-wrap items-center gap-1.5 font-medium">
 						<CheckIcon class="h-4" />{option}
+						{#if autoFilled.includes(option)}
+							<span
+								class="rounded bg-wet/60 px-1.5 py-0.5 text-[0.6rem] tracking-wide text-cream uppercase print:border print:border-neutral-400 print:bg-neutral-100 print:text-neutral-700"
+							>
+								From photo
+							</span>
+						{/if}
 					</li>
 				{:else}
 					<li class="opacity-40 print:opacity-50">{option}</li>
@@ -152,24 +173,37 @@
 {#snippet resultDetails(item: (typeof results)[number])}
 	<div class="mt-3 space-y-2 text-sm text-cream/90 print:text-neutral-800">
 		<p>
-			<strong>{item.predictionLabel}:</strong>
+			<strong>{item.predictionLabel ?? 'What this means'}:</strong>
 			{item.predictionValue}
 		</p>
-		<p class="font-mono text-xs opacity-70 print:text-neutral-600 print:opacity-100">
-			{item.regressionFormula} · {item.regressionInputs}
-		</p>
-		<p><strong>Preparation:</strong> {item.recipe}</p>
+		<p><strong>How to prepare it:</strong> {item.recipe}</p>
+		{#if item.usage}
+			<div class="rounded border border-line/50 bg-surface-sunken/50 p-3 print:border-neutral-300 print:bg-neutral-50">
+				<p class="font-semibold text-caramel print:text-neutral-900">How to use it</p>
+				<p class="mt-1">{item.usage.purpose}</p>
+				<ol class="mt-2 list-decimal space-y-1 pl-5">
+					{#each item.usage.steps as step (step)}
+						<li>{step}</li>
+					{/each}
+				</ol>
+				{#if item.usage.caution}
+					<p class="mt-2 text-danger-soft print:text-red-700">
+						<strong>Keep in mind:</strong> {item.usage.caution}
+					</p>
+				{/if}
+			</div>
+		{/if}
 		{#each (item.supporting ?? []) as reason (reason)}
-			<p class="text-[#9be0af] print:text-emerald-800">✓ {reason}</p>
+			<p class="text-success-soft print:text-emerald-800">✓ {reason}</p>
 		{/each}
 		{#each (item.limiting ?? []) as reason (reason)}
-			<p class="text-[#f29b94] print:text-red-700">✕ {reason}</p>
+			<p class="text-danger-soft print:text-red-700">✕ {reason}</p>
 		{/each}
 		{#if item.remediation}
-			<p><strong>To improve:</strong> {item.remediation}</p>
+			<p><strong>To get a better result:</strong> {item.remediation}</p>
 		{/if}
 		<p class="text-xs opacity-60 print:text-neutral-500 print:opacity-100">
-			Reference: {item.citation}
+			Based on research by {item.citation}
 		</p>
 	</div>
 {/snippet}
@@ -178,7 +212,7 @@
 <div class="hidden border-b-2 border-neutral-800 pb-3 mb-4 print:block">
 	<div class="flex items-baseline justify-between">
 		<span class="text-xl font-bold tracking-tight text-neutral-900">
-			KafeIn — SCG Evaluation Report
+			KafeIn — SCG Reuse Report
 		</span>
 		<span class="font-mono text-xs text-neutral-600">Record ID: {record.id}</span>
 	</div>
@@ -218,10 +252,9 @@
 	{:else}
 		<div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] print:grid-cols-[1fr_14rem]">
 			<div class="print-card rounded-lg border border-almond bg-matcha/50 p-4">
-				<h2 class="text-xl font-semibold">Recommendation</h2>
+				<h2 class="text-xl font-semibold">Best option for this batch</h2>
 				<p class="mt-1">
-					The SCG batch is best suited for <u>{top?.title}</u>
-					({top?.score}% – {top?.level} suitability).
+					<u>{top?.title}</u> scored <strong>{top?.score}%</strong> ({top?.level} suitability).
 				</p>
 				{#if form.intendedApp && form.intendedApp !== 'Explore All Applications'}
 					<p class="mt-1 text-sm opacity-80">Your intended application: {form.intendedApp}</p>
@@ -231,7 +264,7 @@
 						<span
 							class="rounded bg-black/20 px-2 py-0.5 font-semibold print:border print:border-neutral-400 print:bg-neutral-100"
 						>
-							SCG class: {record.classification.label}
+							Grounds type: {record.classification.label}
 						</span>
 						<span class="ml-2 text-xs opacity-70 print:opacity-100">
 							{Math.round(record.classification.confidence * 100)}% · {record.classification
@@ -262,7 +295,7 @@
 
 		<div class="print-card mt-4 space-y-6 rounded-lg border border-almond bg-caramel/40 p-6">
 			<h2 class="border-b border-almond/30 pb-3 text-xl font-semibold text-cream print:border-neutral-300 print:text-neutral-900">
-				Input Details
+				Your Batch Details
 			</h2>
 
 			<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3">
@@ -276,21 +309,21 @@
 				{@render field('Ground Size', String(form.groundSize ?? '—'))}
 				{@render field(
 					'Amount & Storage',
-					`${String(form.scgAmount ?? '—')} Grams (${String(form.storageDuration ?? '—')})`
+					`${Number(form.scgAmount) > 0 ? `${form.scgAmount} g` : 'Not provided'} (${String(form.storageDuration ?? '—')})`
 				)}
 				{@render field('Drying Condition', String(form.dryingCondition ?? '—'))}
 				{@render field('Composting Status', String(form.compostingStatus ?? '—'))}
 			</div>
 
 			<div class="grid grid-cols-1 gap-6 border-t border-almond/30 pt-4 md:grid-cols-3 print:grid-cols-3 print:border-neutral-300">
-				{@render checklist('Visible Contamination', contaminationOptions, form.contamination ?? [])}
-				{@render checklist('Materials Mixed In', materialOptions, form.materials ?? [])}
-				{@render checklist('Available Equipment', equipmentOptions, form.equipment ?? [])}
+				{@render checklist('Visible Contamination', contaminationOptions, form.contamination ?? [], autoFor('contamination'))}
+				{@render checklist('Materials Mixed In', materialOptions, form.materials ?? [], autoFor('materials'))}
+				{@render checklist('Available Equipment', equipmentOptions, form.equipment ?? [], autoFor('equipment'))}
 			</div>
 		</div>
 
 		<div class="print-card mt-4 rounded-lg border border-almond bg-navy/50 p-4">
-			<h2 class="text-xl font-semibold">System Interpretation</h2>
+			<h2 class="text-xl font-semibold">Scores & Practical Guidance</h2>
 
 			<div class="print-chart">
 				<Plot marginLeft={180} x={{ domain: [0, 100] }}>
@@ -315,10 +348,10 @@
 			{#if infoResults.length > 0}
 				<div class="mt-6 border-t border-almond/30 pt-4 print:border-neutral-300">
 					<h3 class="text-lg font-semibold text-cream print:text-neutral-900">
-						Additional Information
+						Other uses (for reference)
 					</h3>
 					<p class="mt-1 text-sm text-cream/70 print:text-neutral-600">
-						For reference only. These pathways are not scored or ranked as recommendations.
+						These options are shown for reference only. They are not scored or ranked.
 					</p>
 					<div class="mt-3 space-y-3">
 						{#each infoResults as item (item.id)}

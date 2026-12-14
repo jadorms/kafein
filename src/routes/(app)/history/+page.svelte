@@ -22,9 +22,9 @@
 	const PAGE_SIZE = 10;
 
 	const classBadge: Record<string, string> = {
-		'Wet SCG': 'bg-[#2f5670] text-cream',
-		'Dry SCG': 'bg-[#34593f] text-cream',
-		Mold: 'bg-[#6e2b25] text-cream'
+		'Wet SCG': 'bg-wet text-cream',
+		'Dry SCG': 'bg-success text-cream',
+		Mold: 'bg-danger text-cream'
 	};
 
 	function toggleSort(column: SortColumn) {
@@ -259,7 +259,7 @@
 								<span
 									class="rounded px-2 py-0.5 text-xs font-bold {classBadge[
 										recommendation.classification.label
-									] ?? 'bg-[#6e4833] text-cream'}"
+									] ?? 'bg-line text-cream'}"
 								>
 									{recommendation.classification.label}
 								</span>

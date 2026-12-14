@@ -4,12 +4,22 @@ import { formatDate } from '$lib/functions/formatters/formatDate';
 import { db } from '$lib/server/db';
 import { images, recommendations } from '$lib/server/db/schema';
 
+export type SavedUsage = {
+	/** What the grounds are used for, in plain language. */
+	purpose: string;
+	/** Practical step-by-step usage instructions. */
+	steps: string[];
+	/** One important safety or quality note. */
+	caution?: string;
+};
+
 export type SavedResult = {
 	id: string;
 	title: string;
 	score: number;
 	level: 'High' | 'Moderate' | 'Low';
 	isInfo?: boolean;
+	predictionLabel?: string;
 	predictionValue?: string;
 	matchedConditions?: string[];
 	recipe?: string;
@@ -17,6 +27,7 @@ export type SavedResult = {
 	limiting?: string[];
 	remediation?: string;
 	citation?: string;
+	usage?: SavedUsage;
 	[k: string]: unknown;
 };
 
@@ -35,6 +46,8 @@ export type SavedForm = {
 	contamination?: string[];
 	materials?: string[];
 	equipment?: string[];
+	/** Options that were pre-filled by photo analysis, stored as `group:option`. */
+	autoFilled?: string[];
 	image?: string | null;
 	[k: string]: unknown;
 };

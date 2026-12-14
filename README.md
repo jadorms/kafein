@@ -1,6 +1,6 @@
 # KafeIn
 
-A decision-support app for spent coffee grounds (SCG). Photograph a batch, describe it, and get ranked reuse recommendations across five pathways, backed by regression estimates, Mamdani fuzzy scoring and published references. Recommendations, photos and accounts are stored in SQLite through Drizzle ORM.
+A decision-support app for spent coffee grounds (SCG). Photograph a batch, describe it, and get ranked reuse recommendations across three scored pathways, backed by a transparent rule-based scoring engine and published references. Recommendations, photos and accounts are stored in SQLite through Drizzle ORM.
 
 ## Setup
 
@@ -26,13 +26,23 @@ The first time you open the app you will be asked to log in. Create an account f
 ## Features
 
 - **Accounts** — register, log in, change username/password, delete account, log out. Passwords are hashed with bcrypt; sessions are stored as hashed tokens in an httpOnly cookie. Accounts are either regular users or administrators.
-- **Recommend** — three-step flow (photo → details → results) with the SCG reuse scoring engine. Photos are resized in the browser before upload.
-- **Photo analysis** — optional YOLO endpoint integration that pre-fills contamination and material fields. Results are cached per image.
+- **Recommend** — three-step flow (photo → details → results) with the SCG reuse scoring engine. Photos are resized in the browser before upload. The SCG amount is optional; when it is blank, recipes and usage steps use a 250 g reference batch.
+- **Photo analysis** — optional YOLO endpoint integration that pre-fills contamination and material fields. Pre-filled options are marked **From photo** and can always be changed. Results are cached per image.
 - **Image database & recommendation database** — photos and recommendation payloads are persisted in SQLite per account.
-- **History** — search, open and delete saved recommendations; each record replays its inputs, scores and attached photo.
+- **History** — search, open and delete saved recommendations; each record replays its inputs, scores and attached photo, and reports include practical usage steps.
 - **Dataset management (admin)** — curate saved photos as Wet SCG / Dry SCG / Mold, assign train/validation/test splits, and export a CSV or JSON training manifest. Roboflow import is intentionally not connected yet.
 - **Database management (admin)** — inspect row counts and file size, change account roles, run a SQLite integrity check, and export per-table CSV snapshots without password hashes or image payloads.
-- **Help** — workflow guide, regression/fuzzy explainer, glossary, FAQ and troubleshooting.
+- **Help & user guide** — Help covers the workflow, plain-language result explainer, field reference, glossary, FAQ and troubleshooting. The printable **Guide** (`/guide`) collects the same instructions, thresholds and safety rules into a print/PDF-friendly page.
+
+### Scoring thresholds
+
+Thresholds live in `src/lib/recommend/thresholds.ts` so the engine, classifier and UI stay consistent:
+
+- **High** suitability: score ≥ 75.
+- **Moderate** suitability: 45–74.
+- **Low** suitability: below 45.
+- A photo class is accepted at ≥ 35% confidence and only affects scoring at ≥ 40%.
+- A blank SCG amount falls back to a 250 g reference batch for recipes and labels.
 
 ### CV service contract
 

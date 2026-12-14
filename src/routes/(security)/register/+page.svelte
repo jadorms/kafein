@@ -66,14 +66,18 @@
 				</p>
 			{/if}
 
-			<form method="POST" class="mt-6 flex w-full flex-col gap-4" use:enhance>
+			<form
+				method="POST"
+				class="mt-6 flex w-full flex-col gap-4 [&_label]:mb-2 [&_label]:text-sm [&_label]:font-medium [&_label]:text-ground [&_input]:text-ground [&_input]:placeholder:text-mocha/50"
+				use:enhance
+			>
 				<div class="flex flex-col gap-5">
 					<FormInput
 						id="username"
 						type="text"
 						label="Username"
 						value={form?.username ?? ''}
-						bgClass="bg-[#e7eae5]"
+						bgClass="bg-milk"
 						autocomplete="username"
 						required
 					/>
@@ -82,7 +86,7 @@
 						id="password"
 						type="password"
 						label="Password"
-						bgClass="bg-[#e7eae5]"
+						bgClass="bg-milk"
 						autocomplete="new-password"
 						required
 					/>
@@ -91,7 +95,7 @@
 						id="confirmPassword"
 						type="password"
 						label="Confirm Password"
-						bgClass="bg-[#e7eae5]"
+						bgClass="bg-milk"
 						autocomplete="new-password"
 						required
 					/>
@@ -104,7 +108,7 @@
 						<select
 							id="securityQuestionSelect"
 							bind:value={selectedQuestion}
-							class="w-full rounded-lg border border-mocha/30 bg-[#e7eae5] px-3.5 py-2.5 text-sm text-ground focus:border-espresso focus:outline-none"
+							class="w-full rounded-lg border border-mocha/30 bg-milk px-3.5 py-2.5 text-sm text-ground focus:border-espresso focus:outline-none"
 						>
 							{#each SECURITY_QUESTIONS as question (question)}
 								<option value={question}>{question}</option>
@@ -121,7 +125,7 @@
 									type="text"
 									label="Custom Security Question"
 									bind:value={customQuestion}
-									bgClass="bg-[#e7eae5]"
+									bgClass="bg-milk"
 									required
 								/>
 							</div>
@@ -132,7 +136,7 @@
 						id="securityAnswer"
 						type="text"
 						label="Security Answer"
-						bgClass="bg-[#e7eae5]"
+						bgClass="bg-milk"
 						autocomplete="off"
 						required
 					/>

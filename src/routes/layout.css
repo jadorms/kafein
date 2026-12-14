@@ -3,25 +3,79 @@
 
 @theme {
 	/* Dark Colors (Dark > Light) */
-	--color-ground: #2b1e1a;
-	--color-espresso: #3e2b25;
-	--color-hazelnut: #533c33;
+	--color-ground: #241a15;
+	--color-espresso: #3a2822;
+	--color-hazelnut: #4d372e;
 	--color-mocha: #6f4e37;
 
 	/* Light Colors (Light > Dark) */
-	--color-milk: #F7F2EB;
-	--color-cream: #F2EAE1;
-	--color-oat: #DFD1C2;
-	--color-almond: #D2BFAB;
+	--color-milk: #faf5ee;
+	--color-cream: #f3ebdf;
+	--color-oat: #e2d5c6;
+	--color-almond: #cfbba7;
 
 	/* Neutral Colors */
-	--color-slate: #938b86;
+	--color-slate: #9a918a;
 
-	/* Accents (Rainbow) */
-	--color-berry: #8b263e;
-	--color-spice: #9e472a;
-	--color-caramel: #c87d43;
-	--color-matcha: #5b7053;
-	--color-navy: #2B4162;
-	--color-lavender: #9a8c9e;
+	/* Accents */
+	--color-berry: #9c2b45;
+	--color-spice: #a84f2d;
+	--color-caramel: #d8a15c;
+	--color-caramel-soft: #e0b489;
+	--color-matcha: #5f7d55;
+	--color-navy: #2f4a70;
+	--color-lavender: #a294a8;
+
+	/* Surfaces used by cards, panels and inputs */
+	--color-surface: #4a2e20;
+	--color-surface-raised: #573726;
+	--color-surface-sunken: #362016;
+	--color-surface-deep: #2b1810;
+
+	/* Borders and dividers */
+	--color-line: #6e4833;
+	--color-line-strong: #875940;
+	--color-line-soft: #8c6249;
+	--color-line-muted: #5c3d2e;
+
+	/* Status colors: suitability, contamination and messages */
+	--color-success: #34593f;
+	--color-success-line: #4a7c59;
+	--color-success-raised: #406e4e;
+	--color-success-bright: #5c996e;
+	--color-success-soft: #9be0af;
+
+	--color-warning: #8a6229;
+
+	--color-danger: #6e2b25;
+	--color-danger-line: #8c3b32;
+	--color-danger-line-bright: #a84a40;
+	--color-danger-deep: #5e251f;
+	--color-danger-raised: #752e27;
+	--color-danger-bright: #b84a39;
+	--color-danger-soft: #f29b94;
+
+	/* Wet SCG photo class */
+	--color-wet: #2f5670;
+}
+
+@layer base {
+	:root {
+		color-scheme: dark;
+	}
+
+	body {
+		background-color: var(--color-hazelnut);
+		color: var(--color-milk);
+	}
+
+	::selection {
+		background-color: color-mix(in srgb, var(--color-caramel) 55%, transparent);
+		color: var(--color-ground);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--color-caramel);
+		outline-offset: 2px;
+	}
 }

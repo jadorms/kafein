@@ -23,7 +23,7 @@
 	const steps = [
 		{
 			title: 'Create a Recommendation',
-			body: 'Sign in, open Recommend, then take or upload a clear photo of the grounds (or skip the photo). Next, fill in every field: Intended Application, Coffee Blend, Brewing Cycle, Brewing Method, Ground Size, Moisture Condition, SCG Amount (grams), Storage Duration, Processing State, Drying Condition and Composting Status. Then tick at least one Visible Contamination option, and optionally the Materials Mixed In and Available Equipment. Click "Get Recommendation".'
+			body: 'Sign in, open Recommend, then take or upload a clear photo of the grounds (or skip the photo). Next, fill in every field: Intended Application, Coffee Blend, Brewing Cycle, Brewing Method, Ground Size, Moisture Condition, SCG Amount in grams (optional), Storage Duration, Processing State, Drying Condition and Composting Status. Then tick at least one Visible Contamination option, and optionally the Materials Mixed In and Available Equipment. Click "Get Recommendation".'
 		},
 		{
 			title: 'Review the Results',
@@ -42,54 +42,54 @@
 	// How recommendations work
 	const howItWorks = [
 		{
-			title: 'Step 1: Linear Regression predicts a real value (Ŷ)',
-			body: 'For each pathway, a simple regression formula uses your inputs (such as moisture or composting status) to predict a measurable outcome, for example the Germination Index (%) for compost or the Tensile Index (Nm/g) for paper composites.'
+			title: 'Step 1: Your answers pick a starting rule',
+			body: 'Each option has a set of rules. For example, fully composted grounds start with a high compost score, while wet grounds start with a low desiccant score.'
 		},
 		{
-			title: 'Step 2: Mamdani Fuzzy Logic turns it into a score',
-			body: 'The predicted value and your other inputs are checked against fuzzy rules (Low, Moderate, High). The rule weights are combined into a single suitability score from 0 to 100%.'
+			title: 'Step 2: Good and bad factors adjust the score',
+			body: 'Helpful factors raise the score and limiting factors lower it. Mold, debris, moisture, composting and the materials you have all change the result.'
 		},
 		{
-			title: 'Step 3: Pathways are ranked',
-			body: 'Pathways are sorted by score. If you chose an Intended Application, it is pinned to the top so you can always see how it performs, followed by the others for comparison.'
+			title: 'Step 3: Options are ranked',
+			body: 'Options are sorted by score. If you chose an Intended Application, it is pinned to the top so you can always see how it performs, followed by the others for comparison.'
 		}
 	];
 
 	const tiers = [
-		{ name: 'High', range: '75% and above', cls: 'bg-[#34593f] text-cream' },
-		{ name: 'Moderate', range: '45% to 74%', cls: 'bg-[#8a6229] text-cream' },
-		{ name: 'Low', range: 'Below 45%', cls: 'bg-[#6e2b25] text-cream' }
+		{ name: 'High', range: '75% and above', cls: 'bg-success text-cream' },
+		{ name: 'Moderate', range: '45% to 74%', cls: 'bg-warning text-cream' },
+		{ name: 'Low', range: 'Below 45%', cls: 'bg-danger text-cream' }
 	];
 
 	// Reading results
 	const resultParts = [
 		{
-			term: 'Application Suitability Share',
-			def: 'The left donut chart. It shows how each pathway\'s score compares with the others. "Top Score" in the center is the highest single score.'
+			term: 'How the options compare',
+			def: 'The left donut chart. Each slice is one option. A bigger slice means a higher score for this batch. "Best score" in the centre is the highest single score.'
 		},
 		{
-			term: 'Suitability Breakdown',
-			def: 'The right donut chart. It counts how many pathways fall into High, Moderate and Low. "Avg Fit" is the average score across all ranked pathways.'
+			term: 'Score guide',
+			def: 'The right donut chart. It counts how many options fall into High, Moderate and Low. "Average" is the average score across all ranked options.'
 		},
 		{
-			term: 'Linear Regression Model Output',
-			def: 'The formula used, the inputs plugged into it, and the predicted value (Ŷ) for that pathway.'
+			term: 'What this means',
+			def: 'A one-line summary of what the score means for that option, such as “Ready to mix into soil” or “Dry the grounds first”.'
 		},
 		{
-			term: 'Fuzzy rule weights',
-			def: 'The small line under each score (w_Low, w_Mod, w_High) shows how strongly each fuzzy rule fired. They are shown for transparency.'
+			term: 'How to prepare it',
+			def: 'A suggested mix or preparation, scaled to the grams of SCG you entered.'
 		},
 		{
-			term: 'Preparation & Ratio Guide',
-			def: 'A suggested mix or procedure scaled to the grams of SCG you entered.'
+			term: 'How to use it',
+			def: 'The intended use plus numbered practical steps, and one safety or quality note.'
 		},
 		{
 			term: '✓ and ✕ lists',
-			def: 'Green ✓ lines are factors that help the pathway. Red ✕ lines are factors that limit it.'
+			def: 'Green ✓ lines are factors that help the option. Red ✕ lines are factors that limit it.'
 		},
 		{
-			term: 'How to Improve Suitability',
-			def: 'Shown when a fix is available, such as composting first, drying in an oven or grinding finer. Some tips depend on the equipment you ticked.'
+			term: 'To get a better result',
+			def: 'Shown when a fix is available, such as composting first, drying in an oven or mixing in dry material.'
 		},
 		{
 			term: 'Your Intended Application',
@@ -101,39 +101,21 @@
 	const pathways = [
 		{
 			name: 'Compost & Soil Amendment',
-			predicts: 'Germination Index (%)',
+			predicts: 'How ready the grounds are for soil',
 			best: 'Fully composted SCG mixed with soil, manure or peat moss, with no foreign materials.',
 			avoid: 'Raw SCG applied directly to plants. Caffeine and tannins can stunt growth.'
 		},
 		{
-			name: 'Mushroom Cultivation',
-			predicts: 'Mycelial Growth Rate (mm/day)',
-			best: 'Clean, fresh grounds (collected within a few hours) at about 60% moisture, supplemented with sawdust.',
-			avoid: 'Any visible mold or contamination, and long storage without sterilizing.'
-		},
-		{
-			name: 'Paper-Based Composite',
-			predicts: 'Tensile Index (Nm/g)',
-			best: 'Fine or medium grounds blended with paper pulp.',
-			avoid: 'Coarse particles and no paper pulp.'
-		},
-		{
-			name: 'Natural Dye Extraction',
-			predicts: 'Dye Yield (%)',
-			best: 'Grounds brewed only once and not composted.',
-			avoid: 'Many brewing cycles and composted SCG, which have already lost their pigments.'
-		},
-		{
-			name: 'Bio-Based Desiccant',
-			predicts: 'Moisture Sorption Capacity (g/g)',
-			best: 'Dry, air-dried or oven-dried grounds with no mold.',
+			name: 'Desiccant & Odour Absorber',
+			predicts: 'How well the grounds can soak up moisture and smells',
+			best: 'Clean, fully dry grounds packed into breathable pouches.',
 			avoid: 'Wet or damp grounds and moldy SCG.'
 		},
 		{
-			name: 'Bio-Briquette Fuel (information only)',
-			predicts: 'Calorific Value (MJ/kg)',
-			best: 'Low moisture grounds mixed with sawdust as a binder.',
-			avoid: 'High moisture. This pathway is shown under Additional Information and is not scored or ranked.'
+			name: 'Gardening (Mulch & Potting Mix)',
+			predicts: 'How safe the grounds are around garden plants',
+			best: 'Composted grounds mixed into potting soil, or a thin layer of washed grounds around established plants.',
+			avoid: 'Thick layers of wet, fine grounds and fresh grounds in seed trays.'
 		}
 	];
 
@@ -164,8 +146,8 @@
 			help: 'Describe what has already been done to the grounds. Composting matters most for compost use, and drying matters most for desiccants.'
 		},
 		{
-			field: 'SCG Amount (grams)',
-			help: 'Required and must be above 0. Recipes and ratios are scaled to this amount.'
+			field: 'SCG Amount (grams) — optional',
+			help: 'Leave it blank if you do not know the weight. When blank, recipes and usage steps are scaled to a typical 250 g batch.'
 		},
 		{
 			field: 'Visible Contamination (required)',
@@ -186,33 +168,29 @@
 		{ title: 'Do not use moldy SCG', body: 'Mold lowers or zeroes several pathway scores and can be a health risk. Discard visibly moldy grounds.' },
 		{ title: 'Remove foreign materials', body: 'Sieve out filters, paper, plastic or other debris before soil application or processing.' },
 		{ title: 'Protect yourself when drying or grinding', body: 'Wear a dust mask when grinding or handling dry grounds, and keep ovens attended while drying.' },
-		{ title: 'Pasteurize for mushrooms', body: 'If the grounds are not freshly collected, pasteurize or steam-sterilize the substrate before inoculation.' },
-		{ title: 'Use fresh grounds when you can', body: 'Fresh grounds score better for mushrooms. If you cannot use them right away, dry them before storing.' },
+		{ title: 'Dry grounds before storing', body: 'Damp grounds grow mold quickly. Dry them fully, or freeze them, if you cannot use them right away.' },
+		{ title: 'Keep fresh grounds away from seedlings', body: 'Use fresh grounds as a thin layer around established plants, never mixed into seed trays.' },
 		{ title: 'Be accurate with your inputs', body: 'The score is only as good as what you enter, so use your real brewing count, moisture and amount.' }
 	];
 
 	const glossary = [
 		{ term: 'SCG', def: 'Spent coffee grounds, the leftover grounds after brewing.' },
-		{ term: 'Linear Regression', def: 'A simple formula (Ŷ = b₀ + b₁X₁ + ...) that predicts a measurable result from your inputs.' },
-		{ term: 'Mamdani Fuzzy Logic', def: 'A rule-based method that blends Low, Moderate and High conditions into one smooth score instead of a hard yes or no.' },
-		{ term: 'Rule Firing Weight', def: 'How strongly a fuzzy rule applies (w_Low, w_Mod, w_High). The final score is a weighted average of the rule outputs.' },
-		{ term: 'Suitability Level', def: 'The label for a score: High (75% and above), Moderate (45 to 74%) or Low (below 45%).' },
-		{ term: 'Predicted Value (Ŷ)', def: 'The outcome the regression model predicts for a pathway, such as germination, tensile strength or yield.' },
-		{ term: 'Germination Index', def: 'A percentage that shows how well seeds sprout in a material. Higher means safer for plants.' },
-		{ term: 'Mycelial Growth Rate', def: 'How fast mushroom mycelium spreads through a substrate, in millimeters per day.' },
-		{ term: 'Tensile Index', def: 'The strength of a paper composite, in Nm/g. Higher means stronger sheets.' },
-		{ term: 'Calorific Value', def: 'The heat energy released when a fuel burns, in MJ/kg. Higher burns hotter.' },
-		{ term: 'Sorption Capacity', def: 'How many grams of water vapor each gram of material can adsorb (g/g).' },
-		{ term: 'C:N Ratio', def: 'The balance of carbon to nitrogen in a mix. SCG is nitrogen-rich, so it is balanced with carbon-rich materials.' },
-		{ term: 'Phytotoxic', def: 'Harmful to plants. Raw SCG contains compounds such as caffeine and tannins that can be phytotoxic.' },
-		{ term: 'Composting', def: 'Biological breakdown of organic matter, which reduces phytotoxic compounds in SCG.' },
-		{ term: 'Pasteurization', def: 'Heat treatment that reduces competing microbes without fully sterilizing the substrate.' }
+		{ term: 'Suitability score', def: 'A 0–100 score that shows how well an option fits this batch. Higher is better.' },
+		{ term: 'Suitability level', def: 'The label for a score: High (75% and above), Moderate (45 to 74%) or Low (below 45%).' },
+		{ term: 'From photo', def: 'An option that was pre-filled by photo analysis. It is only a suggestion and can be changed.' },
+		{ term: 'Manual field', def: 'A field that you type or choose yourself. It is not filled in by the photo model.' },
+		{ term: 'Composting', def: 'Letting organic matter break down into dark, earthy compost. This reduces caffeine and tannins in SCG.' },
+		{ term: 'Mulch', def: 'A thin layer spread on top of the soil to hold moisture and protect the surface.' },
+		{ term: 'Desiccant', def: 'A material that absorbs moisture from the air, such as a pouch of dry coffee grounds.' },
+		{ term: 'C:N ratio', def: 'The balance of carbon-rich “browns” (leaves, sawdust) to nitrogen-rich “greens” (coffee grounds).' },
+		{ term: 'Phytotoxic', def: 'Harmful to plants. Fresh SCG contains caffeine and tannins that can slow growth.' },
+		{ term: 'Mold', def: 'Visible fungal growth. Moldy grounds should not be reused for soil, pouches or indoor use.' }
 	];
 
 	const faqs = [
 		{
 			q: 'Why is the Get Recommendation button disabled?',
-			a: 'SCG amount must be above 0 and at least one Visible Contamination option must be ticked.'
+			a: 'At least one Visible Contamination option must be ticked. SCG amount is optional, but if you type an amount it must be above 0.'
 		},
 		{
 			q: 'What does "Explore All Applications" do?',
@@ -231,12 +209,12 @@
 			a: 'No. Mold lowers or zeroes the score for mushroom cultivation, desiccants and compost, and is not recommended for any pathway.'
 		},
 		{
-			q: 'Why is Bio-Briquette not ranked?',
-			a: 'It is shown under Additional Information for reference only. It is not scored against or ranked with the main pathways.'
+			q: 'Which fields are filled in automatically?',
+			a: 'When photo analysis is available, it can suggest Visible Contamination and Materials Mixed In. Those options are marked “From photo”. Everything can still be edited, and the mark disappears once you change that option.'
 		},
 		{
-			q: 'Are the predictions real?',
-			a: 'They are prototype estimates from simplified regression formulas and fuzzy rules, based on published research. Treat them as guidance and not as lab-validated results.'
+			q: 'Are the scores real measurements?',
+			a: 'No. They are prototype estimates from rule-based scoring, based on published research. Treat them as guidance and not as lab-validated results.'
 		},
 		{
 			q: 'What happens if I leave without saving?',
@@ -263,7 +241,7 @@
 	const troubleshooting = [
 		{
 			issue: 'The Get Recommendation button stays disabled',
-			fix: 'Enter an SCG amount above 0 and tick at least one option under Visible Contamination (choose "No Contamination" if the grounds look clean).'
+			fix: 'Tick at least one option under Visible Contamination (choose "No Contamination" if the grounds look clean). The SCG amount is optional; if you type one, it must be above 0.'
 		},
 		{
 			issue: 'Results did not scroll into view',
@@ -323,11 +301,16 @@
 </script>
 
 <div class="mx-auto w-full max-w-5xl p-8 text-milk">
-	<div class="mb-6">
-		<h1 class="mb-1 text-3xl font-semibold">Help</h1>
-		<p class="text-cream">
-			Guides, definitions and troubleshooting for getting SCG reuse recommendations.
-		</p>
+	<div class="mb-6 flex flex-wrap items-start justify-between gap-3">
+		<div>
+			<h1 class="mb-1 text-3xl font-semibold">Help</h1>
+			<p class="text-cream">
+				Guides, definitions and troubleshooting for getting SCG reuse recommendations.
+			</p>
+		</div>
+		<BaseButton palette="navy" onclick={() => goto(resolve('/(app)/guide'))}>
+			Printable user guide
+		</BaseButton>
 	</div>
 
 	<!-- Disclaimer -->
@@ -426,8 +409,8 @@
 					<div class="rounded-md bg-ground/50 p-4">
 						<p class="font-semibold text-caramel">{p.name}</p>
 						<p class="mt-1 text-xs text-milk/60">Predicts: {p.predicts}</p>
-						<p class="mt-2 text-sm text-[#9be0af]">✓ {p.best}</p>
-						<p class="mt-1 text-sm text-[#f29b94]">✕ {p.avoid}</p>
+						<p class="mt-2 text-sm text-success-soft">✓ {p.best}</p>
+						<p class="mt-1 text-sm text-danger-soft">✕ {p.avoid}</p>
 					</div>
 				{/each}
 			</div>
@@ -514,7 +497,7 @@
 		<section id="references" class="scroll-mt-6 rounded-lg border border-milk/20 bg-espresso/50 p-5">
 			<h2 class="mb-4 text-2xl font-semibold text-caramel">References</h2>
 			<p class="mb-3 text-sm text-milk/75">
-				The regression formulas and recipes are based on the following studies:
+				The scoring rules and preparation steps are based on the following studies:
 			</p>
 			<ul class="list-disc space-y-1 pl-5 text-sm text-milk/75 marker:text-caramel">
 				{#each references as r (r)}

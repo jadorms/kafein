@@ -30,7 +30,7 @@
 		autocomplete = 'off',
 		disabled = false,
 		required = false,
-		bgClass = 'bg-[#4a2e20]',
+		bgClass = 'bg-surface',
 		class: className = '',
 		pdfMode = false,
 		inputClass = '',
@@ -49,8 +49,8 @@
 		'coffee-input w-full rounded-lg border-2 text-[1.05rem] p-3 outline-none transition-all duration-200',
 		'placeholder:text-cream/40',
 		disabled
-			? 'border-[#5c3d2e]/50 bg-[#3d2519] text-cream/40 cursor-not-allowed'
-			: `border-[#6e4833] text-cream hover:border-[#875940] focus:border-caramel focus:ring-2 focus:ring-caramel/20 ${bgClass}`,
+			? 'border-line-soft/50 bg-surface-sunken text-cream/40 cursor-not-allowed'
+			: `border-line text-cream hover:border-line-strong focus:border-caramel focus:ring-2 focus:ring-caramel/20 ${bgClass}`,
 		isPassword && 'pr-12',
 		isSelect && 'pr-10',
 		inputClass
@@ -78,7 +78,7 @@
 		{#if pdfMode}
 			<div
 				class={[
-					'flex min-h-[3.25rem] w-full items-center rounded-lg border-2 border-[#6e4833] p-3 text-[1.05rem] text-cream',
+					'flex min-h-[3.25rem] w-full items-center rounded-lg border-2 border-line p-3 text-[1.05rem] text-cream',
 					bgClass,
 					inputClass
 				]}
@@ -162,7 +162,7 @@
 	}
 
 	.coffee-input :global(option) {
-		background-color: #4a2e20;
-		color: #f5ebe6;
+		background-color: var(--color-surface);
+		color: var(--color-cream);
 	}
 </style>

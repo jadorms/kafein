@@ -19,9 +19,9 @@
 	});
 </script>
 
-<div class="flex min-h-dvh items-center justify-center bg-[#2b1810] px-4 py-8 text-cream">
-	<div class="w-full max-w-lg overflow-hidden rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] shadow-2xl">
-		<div class="border-b-2 border-[#6e4833] bg-[#362016] px-6 py-4 text-center">
+<div class="flex min-h-dvh items-center justify-center bg-surface-deep px-4 py-8 text-cream">
+	<div class="w-full max-w-lg overflow-hidden rounded-xl border-2 border-line bg-surface shadow-2xl">
+		<div class="border-b-2 border-line bg-surface-sunken px-6 py-4 text-center">
 			<div class="font-serif text-3xl font-bold text-caramel">KafeIn</div>
 		</div>
 
@@ -64,7 +64,7 @@
 
 			{#if currentForm?.security_question}
 				<div transition:slide class="flex w-full flex-col gap-4">
-					<div class="w-full rounded-lg border border-[#6e4833] bg-[#362016]/80 p-4">
+					<div class="w-full rounded-lg border border-line bg-surface-sunken/80 p-4">
 						<div class="text-xs font-semibold tracking-wider text-caramel uppercase">
 							Security Question
 						</div>
@@ -119,7 +119,7 @@
 
 			{#if currentForm?.error}
 				<div
-					class="w-full rounded-lg border-2 border-[#8c3b32] bg-[#5e251f] px-4 py-3 text-center text-sm text-cream"
+					class="w-full rounded-lg border-2 border-danger-line bg-danger-deep px-4 py-3 text-center text-sm text-cream"
 					role="alert"
 				>
 					{currentForm.error}
@@ -128,7 +128,7 @@
 
 			{#if currentForm?.success}
 				<div
-					class="w-full rounded-lg border-2 border-[#4a7c59] bg-[#34593f] px-4 py-3 text-center text-sm text-cream"
+					class="w-full rounded-lg border-2 border-success-line bg-success px-4 py-3 text-center text-sm text-cream"
 					role="status"
 				>
 					{currentForm.success}

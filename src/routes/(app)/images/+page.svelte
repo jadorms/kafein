@@ -44,9 +44,9 @@
 	}
 
 	const classBadge: Record<string, string> = {
-		'Wet SCG': 'bg-[#2f5670] text-cream',
-		'Dry SCG': 'bg-[#34593f] text-cream',
-		Mold: 'bg-[#6e2b25] text-cream'
+		'Wet SCG': 'bg-wet text-cream',
+		'Dry SCG': 'bg-success text-cream',
+		Mold: 'bg-danger text-cream'
 	};
 
 	async function deleteImage(id: string) {
@@ -78,7 +78,7 @@
 />
 
 <section class="mt-8 px-12 pb-12">
-	<div class="flex flex-wrap items-end justify-between gap-4 rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5">
+	<div class="flex flex-wrap items-end justify-between gap-4 rounded-xl border-2 border-line bg-surface p-5">
 		<div class="min-w-64 flex-1">
 			<label class="mb-1 block text-sm font-medium text-cream/70" for="imageSearch">
 				Search photos
@@ -92,7 +92,7 @@
 					type="text"
 					bind:value={searchQuery}
 					placeholder="Search by batch, note, or classification"
-					class="block w-full rounded-md border border-[#6e4833] bg-[#362016] py-2 pr-3 pl-10 text-sm text-cream placeholder-cream/40 focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
+					class="block w-full rounded-md border border-line bg-surface-sunken py-2 pr-3 pl-10 text-sm text-cream placeholder-cream/40 focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
 				/>
 			</div>
 		</div>
@@ -100,7 +100,7 @@
 	</div>
 
 	{#if data.images.length === 0}
-		<div class="mt-6 rounded-xl border-2 border-dashed border-[#6e4833] p-10 text-center text-cream/70">
+		<div class="mt-6 rounded-xl border-2 border-dashed border-line p-10 text-center text-cream/70">
 			<p class="text-lg">No photos saved yet.</p>
 			<p class="mt-1 text-sm">
 				Photos you attach when creating a recommendation appear here.
@@ -108,15 +108,15 @@
 			</p>
 		</div>
 	{:else if filtered.length === 0}
-		<div class="mt-6 rounded-xl border-2 border-dashed border-[#6e4833] p-10 text-center text-cream/70">
+		<div class="mt-6 rounded-xl border-2 border-dashed border-line p-10 text-center text-cream/70">
 			No photos match “{searchQuery}”.
 		</div>
 	{:else}
 		<div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
 			{#each filtered as image (image.id)}
-				<article class="flex flex-col overflow-hidden rounded-xl border-2 border-[#6e4833] bg-[#4a2e20]">
+				<article class="flex flex-col overflow-hidden rounded-xl border-2 border-line bg-surface">
 					<a
-						class="block aspect-4/3 overflow-hidden bg-[#362016]"
+						class="block aspect-4/3 overflow-hidden bg-surface-sunken"
 						href={image.recommendation
 							? resolve('/(app)/history/[id]', { id: image.recommendation.id })
 							: image.url}
@@ -137,12 +137,12 @@
 								<span
 									class="rounded px-2 py-0.5 text-xs font-bold {classBadge[
 										image.recommendation.classification
-									] ?? 'bg-[#6e4833] text-cream'}"
+									] ?? 'bg-line text-cream'}"
 								>
 									{image.recommendation.classification}
 								</span>
 							{:else}
-								<span class="rounded bg-[#6e4833] px-2 py-0.5 text-xs text-cream/70">
+								<span class="rounded bg-line px-2 py-0.5 text-xs text-cream/70">
 									Unclassified
 								</span>
 							{/if}

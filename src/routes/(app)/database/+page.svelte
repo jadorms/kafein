@@ -71,7 +71,7 @@
 	<section class="space-y-6 2xl:col-span-2">
 		<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
 			{#each statCards as card (card.label)}
-				<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-4">
+				<div class="rounded-xl border-2 border-line bg-surface p-4">
 					<card.icon class="h-6 text-caramel" />
 					<p class="mt-3 text-3xl font-semibold text-cream">{card.value}</p>
 					<p class="text-xs tracking-wide text-cream/60 uppercase">{card.label}</p>
@@ -80,7 +80,7 @@
 		</div>
 
 		<div
-			class="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5"
+			class="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-line bg-surface p-5"
 		>
 			<div class="flex items-center gap-3">
 				<DatabaseIcon class="h-8 text-caramel" />
@@ -93,7 +93,7 @@
 		</div>
 
 		<!-- Table exports -->
-		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5">
+		<div class="rounded-xl border-2 border-line bg-surface p-5">
 			<div class="flex items-center gap-2">
 				<DownloadIcon class="h-6 text-caramel" />
 				<h2 class="text-xl font-semibold text-caramel">Export tables</h2>
@@ -105,7 +105,7 @@
 
 			{#if actionData?.intent === 'export' && actionData?.error}
 				<p
-					class="mt-3 rounded-lg border-2 border-[#8c3b32] bg-[#5e251f] p-3 text-sm text-cream"
+					class="mt-3 rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream"
 					role="alert"
 				>
 					{actionData.error}
@@ -113,7 +113,7 @@
 			{/if}
 			{#if actionData?.intent === 'export' && actionData?.success}
 				<p
-					class="mt-3 rounded-lg border-2 border-[#4a7c59] bg-[#34593f] p-3 text-sm text-cream"
+					class="mt-3 rounded-lg border-2 border-success-line bg-success p-3 text-sm text-cream"
 					role="status"
 				>
 					{actionData.success}
@@ -125,7 +125,7 @@
 					<form
 						method="POST"
 						action="?/exportTable"
-						class="flex items-center justify-between gap-3 rounded-lg border border-[#6e4833] bg-[#362016]/70 p-3"
+						class="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface-sunken/70 p-3"
 						use:enhance={() => {
 							return async ({ result, update }) => {
 								await update();
@@ -152,7 +152,7 @@
 		</div>
 
 		<!-- Users & roles -->
-		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5">
+		<div class="rounded-xl border-2 border-line bg-surface p-5">
 			<div class="flex items-center gap-2">
 				<ShieldCheckIcon class="h-6 text-caramel" />
 				<h2 class="text-xl font-semibold text-caramel">Users & roles</h2>
@@ -164,7 +164,7 @@
 
 			{#if actionData?.intent === 'role' && actionData?.error}
 				<p
-					class="mt-3 rounded-lg border-2 border-[#8c3b32] bg-[#5e251f] p-3 text-sm text-cream"
+					class="mt-3 rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream"
 					role="alert"
 				>
 					{actionData.error}
@@ -172,7 +172,7 @@
 			{/if}
 			{#if actionData?.intent === 'role' && actionData?.success}
 				<p
-					class="mt-3 rounded-lg border-2 border-[#4a7c59] bg-[#34593f] p-3 text-sm text-cream"
+					class="mt-3 rounded-lg border-2 border-success-line bg-success p-3 text-sm text-cream"
 					role="status"
 				>
 					{actionData.success}
@@ -182,7 +182,7 @@
 			<div class="mt-4 overflow-x-auto">
 				<table class="w-full min-w-[36rem] border-collapse text-left text-sm">
 					<thead>
-						<tr class="border-b border-[#6e4833] text-xs tracking-wide text-cream/60 uppercase">
+						<tr class="border-b border-line text-xs tracking-wide text-cream/60 uppercase">
 							<th class="px-3 py-2">Username</th>
 							<th class="px-3 py-2">Role</th>
 							<th class="px-3 py-2">Member since</th>
@@ -192,13 +192,13 @@
 					</thead>
 					<tbody>
 						{#each data.users as user (user.id)}
-							<tr class="border-b border-[#6e4833]/50">
+							<tr class="border-b border-line/50">
 								<td class="px-3 py-3 font-mono text-cream">{user.username}</td>
 								<td class="px-3 py-3">
 									<span
 										class="rounded px-2 py-0.5 text-xs font-bold uppercase {user.role === 'admin'
 											? 'bg-matcha text-milk'
-											: 'bg-[#6e4833] text-cream/80'}"
+											: 'bg-line text-cream/80'}"
 									>
 										{user.role}
 									</span>
@@ -210,7 +210,7 @@
 										<input type="hidden" name="userId" value={user.id} />
 										<select
 											name="role"
-											class="rounded-md border border-[#6e4833] bg-[#362016] px-2 py-1.5 text-sm text-cream focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
+											class="rounded-md border border-line bg-surface-sunken px-2 py-1.5 text-sm text-cream focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
 										>
 											<option value="user" selected={user.role === 'user'}>User</option>
 											<option value="admin" selected={user.role === 'admin'}>Admin</option>
@@ -227,7 +227,7 @@
 	</section>
 
 	<!-- Maintenance -->
-	<section class="h-fit rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5">
+	<section class="h-fit rounded-xl border-2 border-line bg-surface p-5">
 		<div class="flex items-center gap-2">
 			<DatabaseCheckIcon class="h-6 text-caramel" />
 			<h2 class="text-xl font-semibold text-caramel">Maintenance</h2>
@@ -239,7 +239,7 @@
 
 		{#if actionData?.intent === 'integrity' && actionData?.error}
 			<p
-				class="mt-3 rounded-lg border-2 border-[#8c3b32] bg-[#5e251f] p-3 text-sm text-cream"
+				class="mt-3 rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream"
 				role="alert"
 			>
 				{actionData.error}
@@ -247,7 +247,7 @@
 		{/if}
 		{#if actionData?.intent === 'integrity' && actionData?.success}
 			<p
-				class="mt-3 rounded-lg border-2 border-[#4a7c59] bg-[#34593f] p-3 text-sm text-cream"
+				class="mt-3 rounded-lg border-2 border-success-line bg-success p-3 text-sm text-cream"
 				role="status"
 			>
 				{actionData.success}
@@ -261,7 +261,7 @@
 			<BasicButton type="submit" variant="secondary">Run integrity check</BasicButton>
 		</form>
 
-		<div class="mt-6 border-t border-[#6e4833]/70 pt-4 text-xs text-cream/50">
+		<div class="mt-6 border-t border-line/70 pt-4 text-xs text-cream/50">
 			<p>Back up <span class="font-mono">local.db</span> before running migrations on a machine with real data.</p>
 			<p class="mt-1">Writes are limited to role changes from this page.</p>
 		</div>

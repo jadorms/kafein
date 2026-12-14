@@ -11,6 +11,11 @@
  * user entered, and clearly mark the result as an estimate.
  */
 
+import {
+	DETECTION_THRESHOLDS,
+	FORM_ESTIMATE_CONFIDENCE
+} from '$lib/recommend/thresholds';
+
 export const SCG_CLASS_LABELS = ['Wet SCG', 'Dry SCG', 'Mold'] as const;
 
 export type ScgClassLabel = (typeof SCG_CLASS_LABELS)[number];
@@ -90,7 +95,7 @@ function scoreDetections(detections: ScgDetectionInput[]): Record<ScgClassLabel,
  */
 export function classifyFromDetections(
 	detections: ScgDetectionInput[],
-	minConfidence = 0.35
+	minConfidence = DETECTION_THRESHOLDS.minClassConfidence
 ): ScgClassification | null {
 	if (detections.length === 0) return null;
 
@@ -120,26 +125,28 @@ function classifyFromForm(input: ScgClassificationInput): ScgClassification {
 	if (contamination.some((value) => value.includes('mold'))) {
 		return {
 			label: 'Mold',
-			confidence: 0.9,
+			confidence: FORM_ESTIMATE_CONFIDENCE.mold,
 			source: 'form-estimate',
-			reasons: ['“Mold” was selected under Visible Contamination.']
+			reasons: ['Mold was ticked under Visible Contamination.']
 		};
 	}
 
 	if (/\b(wet|damp|moist|soaked|soggy)\b/.test(moisture)) {
-		const confidence = moisture.includes('slightly') ? 0.65 : 0.8;
+		const confidence = moisture.includes('slightly')
+			? FORM_ESTIMATE_CONFIDENCE.slightlyMoist
+			: FORM_ESTIMATE_CONFIDENCE.wet;
 		return {
 			label: 'Wet SCG',
 			confidence,
 			source: 'form-estimate',
-			reasons: [`Moisture condition is “${input.moistureCondition}”.`]
+			reasons: [`The moisture condition you chose is “${input.moistureCondition}”.`]
 		};
 	}
 
 	if (/\b(dry|dried)\b/.test(moisture) || (drying && !drying.includes('not dried'))) {
 		return {
 			label: 'Dry SCG',
-			confidence: 0.75,
+			confidence: FORM_ESTIMATE_CONFIDENCE.dry,
 			source: 'form-estimate',
 			reasons: ['The moisture and drying details describe dry grounds.']
 		};
@@ -147,9 +154,9 @@ function classifyFromForm(input: ScgClassificationInput): ScgClassification {
 
 	return {
 		label: 'Dry SCG',
-		confidence: 0.5,
+		confidence: FORM_ESTIMATE_CONFIDENCE.fallbackDry,
 		source: 'form-estimate',
-		reasons: ['No strong wet, dry, or mold signal was given; defaulted to dry grounds.']
+		reasons: ['No clear wet, dry or mold answer was given, so dry grounds were assumed.']
 	};
 }
 

@@ -32,9 +32,9 @@
 	];
 
 	const classBadge: Record<string, string> = {
-		'Wet SCG': 'bg-[#2f5670] text-cream',
-		'Dry SCG': 'bg-[#34593f] text-cream',
-		Mold: 'bg-[#6e2b25] text-cream'
+		'Wet SCG': 'bg-wet text-cream',
+		'Dry SCG': 'bg-success text-cream',
+		Mold: 'bg-danger text-cream'
 	};
 
 	let searchQuery = $state('');
@@ -99,22 +99,22 @@
 <div class="mt-8 space-y-6">
 	<!-- Overview -->
 	<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-4">
+		<div class="rounded-xl border-2 border-line bg-surface p-4">
 			<ImageMultipleIcon class="h-6 text-caramel" />
 			<p class="mt-3 text-3xl font-semibold text-cream">{data.totals.images}</p>
 			<p class="text-xs tracking-wide text-cream/60 uppercase">Images</p>
 		</div>
-		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-4">
+		<div class="rounded-xl border-2 border-line bg-surface p-4">
 			<CheckDecagramIcon class="h-6 text-caramel" />
 			<p class="mt-3 text-3xl font-semibold text-cream">{data.totals.labeled}</p>
 			<p class="text-xs tracking-wide text-cream/60 uppercase">Labeled</p>
 		</div>
-		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-4">
+		<div class="rounded-xl border-2 border-line bg-surface p-4">
 			<AlertCircleIcon class="h-6 text-caramel" />
 			<p class="mt-3 text-3xl font-semibold text-cream">{data.totals.unlabeled}</p>
 			<p class="text-xs tracking-wide text-cream/60 uppercase">Unlabeled</p>
 		</div>
-		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-4">
+		<div class="rounded-xl border-2 border-line bg-surface p-4">
 			<LightbulbIcon class="h-6 text-caramel" />
 			<p class="mt-3 text-3xl font-semibold text-cream">{data.totals.withSuggestion}</p>
 			<p class="text-xs tracking-wide text-cream/60 uppercase">Suggestions ready</p>
@@ -123,7 +123,7 @@
 
 	<!-- Class balance + export -->
 	<div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
-		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5 xl:col-span-2">
+		<div class="rounded-xl border-2 border-line bg-surface p-5 xl:col-span-2">
 			<h2 class="text-xl font-semibold text-caramel">Class balance</h2>
 			<p class="mt-1 text-sm text-cream/70">
 				Labels use the same SCG classes as recommendations. Aim for a similar number of images in
@@ -131,7 +131,7 @@
 			</p>
 			<div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
 				{#each LABELS as label (label)}
-					<div class="rounded-lg border border-[#6e4833] bg-[#362016]/70 p-4">
+					<div class="rounded-lg border border-line bg-surface-sunken/70 p-4">
 						<span class="rounded px-2 py-0.5 text-xs font-bold {classBadge[label]}">{label}</span>
 						<p class="mt-3 text-2xl font-semibold text-cream">{data.totals.byLabel[label] ?? 0}</p>
 						<p class="text-xs text-cream/50">labeled images</p>
@@ -140,7 +140,7 @@
 			</div>
 		</div>
 
-		<div class="rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5">
+		<div class="rounded-xl border-2 border-line bg-surface p-5">
 			<div class="flex items-center gap-2">
 				<DownloadIcon class="h-6 text-caramel" />
 				<h2 class="text-xl font-semibold text-caramel">Export manifest</h2>
@@ -151,7 +151,7 @@
 
 			{#if actionData?.intent === 'export' && actionData?.error}
 				<p
-					class="mt-3 rounded-lg border-2 border-[#8c3b32] bg-[#5e251f] p-3 text-sm text-cream"
+					class="mt-3 rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream"
 					role="alert"
 				>
 					{actionData.error}
@@ -159,7 +159,7 @@
 			{/if}
 			{#if actionData?.intent === 'export' && actionData?.success}
 				<p
-					class="mt-3 rounded-lg border-2 border-[#4a7c59] bg-[#34593f] p-3 text-sm text-cream"
+					class="mt-3 rounded-lg border-2 border-success-line bg-success p-3 text-sm text-cream"
 					role="status"
 				>
 					{actionData.success}
@@ -170,7 +170,7 @@
 				<input
 					type="checkbox"
 					bind:checked={labeledOnlyExport}
-					class="h-4 w-4 rounded border-[#6e4833] bg-[#362016] accent-[#d4a373]"
+					class="h-4 w-4 rounded border-line bg-surface-sunken accent-caramel"
 				/>
 				Labeled images only
 			</label>
@@ -205,7 +205,7 @@
 
 	<!-- Filters -->
 	<div
-		class="flex flex-wrap items-end gap-4 rounded-xl border-2 border-[#6e4833] bg-[#4a2e20] p-5"
+		class="flex flex-wrap items-end gap-4 rounded-xl border-2 border-line bg-surface p-5"
 	>
 		<div class="min-w-64 flex-1">
 			<label class="mb-1 block text-sm font-medium text-cream/70" for="datasetSearch">
@@ -220,7 +220,7 @@
 					type="text"
 					bind:value={searchQuery}
 					placeholder="Search by ID, label, or suggestion"
-					class="block w-full rounded-md border border-[#6e4833] bg-[#362016] py-2 pr-3 pl-10 text-sm text-cream placeholder-cream/40 focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
+					class="block w-full rounded-md border border-line bg-surface-sunken py-2 pr-3 pl-10 text-sm text-cream placeholder-cream/40 focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
 				/>
 			</div>
 		</div>
@@ -230,7 +230,7 @@
 			<select
 				id="labelFilter"
 				bind:value={labelFilter}
-				class="rounded-md border border-[#6e4833] bg-[#362016] px-3 py-2 text-sm text-cream focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
+				class="rounded-md border border-line bg-surface-sunken px-3 py-2 text-sm text-cream focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
 			>
 				<option value="all">All labels</option>
 				{#each LABELS as label (label)}
@@ -245,7 +245,7 @@
 			<select
 				id="splitFilter"
 				bind:value={splitFilter}
-				class="rounded-md border border-[#6e4833] bg-[#362016] px-3 py-2 text-sm text-cream focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
+				class="rounded-md border border-line bg-surface-sunken px-3 py-2 text-sm text-cream focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
 			>
 				<option value="all">All splits</option>
 				{#each SPLITS as split (split.value)}
@@ -262,7 +262,7 @@
 
 	{#if actionData?.intent === 'setMeta' && actionData?.error}
 		<p
-			class="rounded-lg border-2 border-[#8c3b32] bg-[#5e251f] p-3 text-sm text-cream"
+			class="rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream"
 			role="alert"
 		>
 			{actionData.error}
@@ -270,7 +270,7 @@
 	{/if}
 	{#if actionData?.intent === 'setMeta' && actionData?.success}
 		<p
-			class="rounded-lg border-2 border-[#4a7c59] bg-[#34593f] p-3 text-sm text-cream"
+			class="rounded-lg border-2 border-success-line bg-success p-3 text-sm text-cream"
 			role="status"
 		>
 			{actionData.success}
@@ -279,20 +279,20 @@
 
 	<!-- Image grid -->
 	{#if data.items.length === 0}
-		<div class="rounded-xl border-2 border-dashed border-[#6e4833] p-10 text-center text-cream/70">
+		<div class="rounded-xl border-2 border-dashed border-line p-10 text-center text-cream/70">
 			<p class="text-lg">No images to curate yet.</p>
 			<p class="mt-1 text-sm">Photos saved with recommendations will appear here.</p>
 		</div>
 	{:else if filtered.length === 0}
-		<div class="rounded-xl border-2 border-dashed border-[#6e4833] p-10 text-center text-cream/70">
+		<div class="rounded-xl border-2 border-dashed border-line p-10 text-center text-cream/70">
 			No images match the current filters.
 		</div>
 	{:else}
 		<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
 			{#each filtered as image (image.id)}
-				<article class="flex flex-col overflow-hidden rounded-xl border-2 border-[#6e4833] bg-[#4a2e20]">
+				<article class="flex flex-col overflow-hidden rounded-xl border-2 border-line bg-surface">
 					<a
-						class="block aspect-4/3 overflow-hidden bg-[#362016]"
+						class="block aspect-4/3 overflow-hidden bg-surface-sunken"
 						href={image.url}
 						target="_blank"
 						rel="noopener"
@@ -312,7 +312,7 @@
 									{image.label}
 								</span>
 							{:else}
-								<span class="rounded bg-[#6e4833] px-2 py-0.5 text-xs text-cream/70">
+								<span class="rounded bg-line px-2 py-0.5 text-xs text-cream/70">
 									Unlabeled
 								</span>
 							{/if}
@@ -334,7 +334,7 @@
 								Label
 								<select
 									name="label"
-									class="mt-1 w-full rounded-md border border-[#6e4833] bg-[#362016] px-2 py-1.5 text-sm text-cream focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
+									class="mt-1 w-full rounded-md border border-line bg-surface-sunken px-2 py-1.5 text-sm text-cream focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
 								>
 									<option value="" selected={!image.label}>Unlabeled</option>
 									{#each LABELS as label (label)}
@@ -347,7 +347,7 @@
 								Split
 								<select
 									name="split"
-									class="mt-1 w-full rounded-md border border-[#6e4833] bg-[#362016] px-2 py-1.5 text-sm text-cream focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
+									class="mt-1 w-full rounded-md border border-line bg-surface-sunken px-2 py-1.5 text-sm text-cream focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
 								>
 									<option value="" selected={!image.split}>Unassigned</option>
 									{#each SPLITS as split (split.value)}

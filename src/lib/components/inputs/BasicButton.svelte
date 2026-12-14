@@ -20,13 +20,13 @@
 
 	const variantClasses = {
 		primary:
-			'border-[#d4a373] bg-[#d4a373] text-[#2b1810] enabled:hover:bg-[#e0b489] enabled:hover:border-[#e0b489]',
+			'border-caramel bg-caramel text-surface-deep enabled:hover:bg-caramel-soft enabled:hover:border-caramel-soft',
 		secondary:
-			'border-[#6e4833] bg-[#4a2e20] text-cream enabled:hover:bg-[#5c3a28] enabled:hover:border-[#875940]',
+			'border-line bg-surface text-cream enabled:hover:bg-surface-raised enabled:hover:border-line-strong',
 		danger:
-			'border-[#8c3b32] bg-[#5e251f] text-cream enabled:hover:bg-[#752e27] enabled:hover:border-[#a84a40]',
+			'border-danger-line bg-danger-deep text-cream enabled:hover:bg-danger-raised enabled:hover:border-danger-line-bright',
 		success:
-			'border-[#4a7c59] bg-[#34593f] text-cream enabled:hover:bg-[#406e4e] enabled:hover:border-[#5c996e]'
+			'border-success-line bg-success text-cream enabled:hover:bg-success-raised enabled:hover:border-success-bright'
 	};
 </script>
 
@@ -35,7 +35,7 @@
 	class={[
 		'flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 px-6 py-2.5 text-center font-serif text-[1.05rem] font-semibold shadow-sm transition-all duration-200',
 		'enabled:active:scale-[0.98]',
-		'disabled:cursor-not-allowed disabled:border-[#5c3d2e]/40 disabled:bg-[#3d2519] disabled:text-cream/40 disabled:shadow-none',
+		'disabled:cursor-not-allowed disabled:border-line-muted/40 disabled:bg-surface-sunken disabled:text-cream/40 disabled:shadow-none',
 		colorOverride ?? variantClasses[variant],
 		additionalClass,
 		className

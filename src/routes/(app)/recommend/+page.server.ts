@@ -30,7 +30,8 @@ export const actions: Actions = {
 		const brewingMethod = String(formData.get('brewingMethod') ?? 'Not Indicated');
 		const groundSize = String(formData.get('groundSize') ?? 'Medium');
 		const moistureCondition = String(formData.get('moistureCondition') ?? 'Dry');
-		const scgAmount = Number(formData.get('scgAmount') ?? 0);
+		const amountText = String(formData.get('scgAmount') ?? '').trim();
+		const scgAmount = amountText ? Number(amountText) : null;
 		const storageDuration = String(formData.get('storageDuration') ?? 'Freshly Collected');
 		const processingState = String(formData.get('processingState') ?? 'Raw');
 		const dryingCondition = String(formData.get('dryingCondition') ?? 'Not Dried');
@@ -42,8 +43,10 @@ export const actions: Actions = {
 		const detections = parseJsonArray<CvDetection>(formData.get('cvDetections'), []);
 		const imageDataUrl = String(formData.get('imageDataUrl') ?? '').trim() || null;
 
-		if (!Number.isFinite(scgAmount) || scgAmount <= 0) {
-			return fail(400, { message: 'Please enter a valid SCG amount greater than 0.' });
+		if (amountText && (!Number.isFinite(scgAmount) || (scgAmount ?? 0) <= 0)) {
+			return fail(400, {
+				message: 'The SCG amount must be a number greater than 0, or you can leave it blank.'
+			});
 		}
 		if (contamination.length === 0) {
 			return fail(400, { message: 'Please select at least one contamination option.' });
@@ -78,7 +81,7 @@ export const actions: Actions = {
 
 		return {
 			evaluated: {
-				batch: `${coffeeBlend} · ${scgAmount}g`,
+				batch: `${coffeeBlend}${scgAmount ? ` · ${scgAmount} g` : ''}`,
 				imageDataUrl,
 				topRuleId: evaluated.topRuleId,
 				matchedRules: evaluated.matchedRules,
