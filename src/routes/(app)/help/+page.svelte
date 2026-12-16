@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import BaseButton from '$lib/components/interactables/BaseButton.svelte';
@@ -320,14 +321,64 @@
 			filteredSafety.length === 0 &&
 			filteredTroubleshooting.length === 0
 	);
+
+	let previousOpenStates = new Map<HTMLDetailsElement, boolean>();
+
+	function expandAllForPrint() {
+		previousOpenStates.clear();
+		document.querySelectorAll<HTMLDetailsElement>('.help-print-root details').forEach((el) => {
+			previousOpenStates.set(el, el.open);
+			el.open = true;
+		});
+	}
+
+	function restoreAfterPrint() {
+		previousOpenStates.forEach((wasOpen, el) => {
+			el.open = wasOpen;
+		});
+		previousOpenStates.clear();
+	}
+
+	onMount(() => {
+		const mediaQuery = window.matchMedia('print');
+		const handleChange = (e: MediaQueryListEvent) => {
+			if (e.matches) {
+				expandAllForPrint();
+			} else {
+				restoreAfterPrint();
+			}
+		};
+
+		window.addEventListener('beforeprint', expandAllForPrint);
+		window.addEventListener('afterprint', restoreAfterPrint);
+		mediaQuery.addEventListener('change', handleChange);
+
+		return () => {
+			window.removeEventListener('beforeprint', expandAllForPrint);
+			window.removeEventListener('afterprint', restoreAfterPrint);
+			mediaQuery.removeEventListener('change', handleChange);
+		};
+	});
+
+	function handlePrint() {
+		expandAllForPrint();
+		window.print();
+		// Fallback cleanup in case afterprint isn't fired in a headless/embedded viewer
+		setTimeout(restoreAfterPrint, 500);
+	}
 </script>
 
-<div class="mx-auto w-full max-w-5xl p-8 text-milk">
-	<div class="mb-6">
-		<h1 class="mb-1 text-3xl font-semibold">Help</h1>
-		<p class="text-cream">
-			Guides, definitions and troubleshooting for getting SCG reuse recommendations.
-		</p>
+<div class="help-print-root mx-auto w-full max-w-5xl p-8 text-milk">
+	<div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+		<div>
+			<h1 class="mb-1 text-3xl font-semibold">Help</h1>
+			<p class="text-cream">
+				Guides, definitions and troubleshooting for getting SCG reuse recommendations.
+			</p>
+		</div>
+		<div class="shrink-0 print:hidden">
+			<BaseButton palette="caramel" onclick={handlePrint}>Print Guide</BaseButton>
+		</div>
 	</div>
 
 	<!-- Disclaimer -->
@@ -340,12 +391,12 @@
 		type="text"
 		bind:value={search}
 		placeholder="Search help topics..."
-		class="mb-4 block w-full rounded-md border border-espresso bg-cream px-3 py-2 text-ground placeholder-mocha focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
+		class="mb-4 block w-full rounded-md border border-espresso bg-cream px-3 py-2 text-ground placeholder-mocha focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none print:hidden"
 	/>
 
 	<!-- Jump to -->
 	{#if !q}
-		<nav class="mb-6 flex flex-wrap gap-2" aria-label="Jump to section">
+		<nav class="mb-6 flex flex-wrap gap-2 print:hidden" aria-label="Jump to section">
 			{#each sections as s (s.id)}
 				<a
 					href="#{s.id}"
@@ -375,7 +426,7 @@
 					</li>
 				{/each}
 			</ol>
-			<div class="mt-4 flex flex-wrap gap-3">
+			<div class="mt-4 flex flex-wrap gap-3 print:hidden">
 				<BaseButton palette="matcha" onclick={() => goto(resolve('/(app)/recommend'))}>New Recommendation</BaseButton>
 				<BaseButton palette="navy" onclick={() => goto(resolve('/(app)/history'))}>View History</BaseButton>
 			</div>
@@ -524,3 +575,80 @@
 		</section>
 	{/if}
 </div>
+
+<style>
+	@media print {
+		:global(body) {
+			background: #ffffff !important;
+			color: #18181b !important;
+			-webkit-print-color-adjust: exact;
+			print-color-adjust: exact;
+		}
+
+		.help-print-root {
+			max-width: 100% !important;
+			padding: 0.25in !important;
+			color: #18181b !important;
+			font-size: 10.5pt;
+			line-height: 1.45;
+		}
+
+		.help-print-root section {
+			background: #ffffff !important;
+			border: 1px solid #d4d4d8 !important;
+			padding: 1rem !important;
+			margin-bottom: 1rem !important;
+			border-radius: 6px !important;
+		}
+
+		.help-print-root h1,
+		.help-print-root h2,
+		.help-print-root h3,
+		.help-print-root dt,
+		.help-print-root summary {
+			color: #18181b !important;
+			break-after: avoid;
+			page-break-after: avoid;
+		}
+
+		.help-print-root p,
+		.help-print-root dd,
+		.help-print-root li {
+			color: #27272a !important;
+		}
+
+		.help-print-root .text-cream,
+		.help-print-root .text-milk,
+		.help-print-root .text-milk\/75,
+		.help-print-root .text-milk\/60,
+		.help-print-root .text-caramel {
+			color: #18181b !important;
+		}
+
+		.help-print-root [class*='bg-ground'],
+		.help-print-root [class*='bg-espresso'],
+		.help-print-root [class*='bg-caramel'] {
+			background: #f8fafc !important;
+			border-color: #cbd5e1 !important;
+		}
+
+		.help-print-root li,
+		.help-print-root dl > div,
+		.help-print-root details,
+		.help-print-root .grid > div {
+			break-inside: avoid;
+			page-break-inside: avoid;
+		}
+
+		.help-print-root .grid {
+			grid-template-columns: 1fr !important;
+			gap: 0.6rem !important;
+		}
+
+		.help-print-root details > p {
+			display: block !important;
+			padding-left: 0.5rem;
+			border-left: 2px solid #cbd5e1;
+		}
+	}
+</style>
