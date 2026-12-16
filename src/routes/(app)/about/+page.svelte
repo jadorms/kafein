@@ -94,11 +94,8 @@
 			</p>
 			<p class="mt-3 text-xs text-ink/50">Version 1.0 · Built with care for coffee and the environment.</p>
 			<div class="mt-4 flex flex-wrap gap-3">
-				<BaseButton palette="mocha" onclick={() => (window.location.href = resolve('/(app)/guide'))}>
-					User guide & system instructions
-				</BaseButton>
-				<BaseButton palette="navy" onclick={() => (window.location.href = resolve('/(app)/help'))}>
-					Open Help
+				<BaseButton palette="mocha" onclick={() => (window.location.href = resolve('/(app)/help'))}>
+					Help and user guide
 				</BaseButton>
 			</div>
 		</div>

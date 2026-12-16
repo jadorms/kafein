@@ -32,7 +32,7 @@ The first time you open the app you will be asked to log in. Create an account f
 - **History** — search, open and delete saved recommendations; each record replays its inputs, scores and attached photo, and reports include practical usage steps.
 - **Dataset management (admin)** — curate saved photos as Wet SCG / Dry SCG / Mold, assign train/validation/test splits, and export a CSV or JSON training manifest. Roboflow import is intentionally not connected yet.
 - **Database management (admin)** — inspect row counts and file size, change account roles, run a SQLite integrity check, and export per-table CSV snapshots without password hashes or image payloads.
-- **Help & user guide** — Help covers the workflow, plain-language result explainer, field reference, glossary, FAQ and troubleshooting. The printable **Guide** (`/guide`) collects the same instructions, thresholds and safety rules into a print/PDF-friendly page.
+- **Help & user guide** — one page (`/help`) covering the workflow, plain-language result explainer, field reference, roles, thresholds, glossary, FAQ and troubleshooting, with a **Print / Save PDF** button for a clean printable guide. The old `/guide` address redirects here.
 
 ### Scoring thresholds
 

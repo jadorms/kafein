@@ -11,7 +11,6 @@
 	import HistoryIcon from '@iconify-svelte/mdi/history';
 	import ImageIcon from '@iconify-svelte/mdi/image-multiple';
 	import HelpIcon from '@iconify-svelte/mdi/help';
-	import GuideIcon from '@iconify-svelte/mdi/book-open-page-variant';
 	import InformationIcon from '@iconify-svelte/mdi/information';
 	import CogIcon from '@iconify-svelte/mdi/cog';
 	import DatabaseIcon from '@iconify-svelte/mdi/database';
@@ -74,9 +73,6 @@
 			>
 			<NavigationTab href={resolve("/(app)/help")} label="Help" {navCollapsed}
 				><HelpIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
-			>
-			<NavigationTab href={resolve("/(app)/guide")} label="Guide" {navCollapsed}
-				><GuideIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
 			>
 			<NavigationTab href={resolve("/(app)/about")} label="About" {navCollapsed}
 				><InformationIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
