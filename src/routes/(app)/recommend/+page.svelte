@@ -7,6 +7,7 @@
 	import PageHeader from '$lib/components/text/PageHeader.svelte';
 	import InputField from '$lib/components/inputs/FormInput.svelte';
 	import BasicButton from '$lib/components/inputs/BasicButton.svelte';
+	import { intendedApplications, applicationLabel } from '$lib/recommend/options';
 
 	let { form: actionData } = $props();
 
@@ -61,19 +62,12 @@
 	};
 
 	const classificationSourceLabel: Record<ClassificationSource, string> = {
-		'photo-model': 'Photo model',
-		'form-estimate': 'Estimated from details',
+		'photo-model': 'From photo',
+		'form-estimate': 'Estimated from your details',
 		combined: 'Photo + details'
 	};
 
 	const NO_CONTAMINATION = 'No Contamination';
-
-	const intendedApplications = [
-		'Explore All Applications',
-		'Compost & Soil Amendment',
-		'Adsorbent Applications',
-		'Gardening'
-	];
 
 	const coffeeBlends = ['Arabica', 'Robusta', 'Mixed', 'Unknown'];
 	const brewingCycles = ['1 Time', '2 Times', '3 Times', 'More than 4 times'];
@@ -382,14 +376,15 @@
 	}
 </script>
 
-{#snippet checkGroup(label: string, group: Group, options: string[])}
+{#snippet checkGroup(label: string, group: Group, options: string[], hint: string)}
 	<div class="md:col-span-2">
-		<h2 class="mb-4 text-2xl font-semibold text-caramel">
+		<h2 class="mb-1 text-2xl font-semibold text-caramel">
 			{label}
 			{#if group === 'contamination'}
 				<span class="text-danger ml-0.5" aria-hidden="true">*</span>
 			{/if}
 		</h2>
+		<p class="mb-4 text-sm text-cream/70">{hint}</p>
 		<fieldset class="coffee-fieldset rounded-lg p-4">
 			<legend class="sr-only">{label}</legend>
 			<div class="flex flex-wrap gap-x-8 gap-y-2.5">
@@ -419,7 +414,10 @@
 	</div>
 {/snippet}
 
-<PageHeader pageTitle="Recommend" description="Get a recommendation for reusing your SCG" />
+<PageHeader
+	pageTitle="Recommend"
+	description="Get a suggestion for reusing your spent coffee grounds (SCG)"
+/>
 
 <!-- Progress -->
 <nav class="mt-16 px-12" aria-label="Progress">
@@ -519,7 +517,7 @@
 								onclick={analyzePhoto}
 								disabled={cvLoading}
 							>
-								{cvLoading ? 'Analyzing photo…' : 'Analyze Photo (YOLO)'}
+								{cvLoading ? 'Checking photo…' : 'Check the photo automatically'}
 							</BasicButton>
 
 							{#if cvError}
@@ -529,11 +527,11 @@
 							{#if cvAnalysis}
 								{#if cvAnalysis.available}
 									<p class="mt-3 text-xs tracking-wide text-cream/60 uppercase">
-										{cvAnalysis.model} · {cvAnalysis.detections.length} detection(s)
+										Photo check: {cvAnalysis.detections.length} item(s) found
 									</p>
 									{#if cvAnalysis.classification}
 										<div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-cream">
-											<span>Photo classification</span>
+											<span>Grounds type from photo</span>
 											<span
 												class="rounded px-2 py-0.5 text-xs font-bold {classificationBadge[
 													cvAnalysis.classification.label
@@ -542,7 +540,7 @@
 												{cvAnalysis.classification.label}
 											</span>
 											<span class="font-mono text-xs text-caramel">
-												{Math.round(cvAnalysis.classification.confidence * 100)}%
+												{Math.round(cvAnalysis.classification.confidence * 100)}% sure
 											</span>
 										</div>
 									{/if}
@@ -560,14 +558,14 @@
 									{/if}
 									{#if cvAnalysis.properties?.mold}
 										<p class="mt-2 text-sm text-danger-soft">
-											Mold detected — Visible Contamination was pre-filled.
+											Mold may be present — the mold option was pre-filled.
 										</p>
 									{:else if cvAnalysis.suggestions?.contamination?.length}
 										<p class="mt-2 text-sm text-danger-soft">
-											Possible contamination found — check the pre-filled options.
+											Possible mold or debris found — check the pre-filled options.
 										</p>
 									{:else}
-										<p class="mt-2 text-sm text-cream/70">No contamination detected.</p>
+										<p class="mt-2 text-sm text-cream/70">No mold or debris detected.</p>
 									{/if}
 								{:else}
 									<p class="mt-2 text-sm text-cream/70">{cvAnalysis.reason}</p>
@@ -667,12 +665,13 @@
 				<InputField
 					id="intended_app"
 					name="intendedApp"
-					label="Intended Application (Target Goal)"
+					label="What do you want to do?"
 					component="select"
+					hint="Pick a use, or choose “Compare all options” to see every option side by side."
 					bind:value={form.intendedApp}
 				>
 					{#each intendedApplications as option (option)}
-						<option value={option}>{option}</option>
+						<option value={option}>{applicationLabel(option)}</option>
 					{/each}
 				</InputField>
 			</div>
@@ -680,9 +679,10 @@
 			<InputField
 				id="coffee_blend"
 				name="coffeeBlend"
-				label="Coffee Blend"
+				label="Coffee type"
 				component="select"
 				required
+				hint="Choose the coffee you used. Pick Unknown if you are not sure."
 				bind:value={form.coffeeBlend}
 			>
 				{#each coffeeBlends as option (option)}
@@ -693,9 +693,10 @@
 			<InputField
 				id="brewing_cycles"
 				name="brewingCycles"
-				label="Brewing Cycle"
+				label="Times brewed"
 				component="select"
 				required
+				hint="How many times these grounds were used to make coffee."
 				bind:value={form.brewingCycles}
 			>
 				{#each brewingCycles as option (option)}
@@ -706,9 +707,10 @@
 			<InputField
 				id="brewing_method"
 				name="brewingMethod"
-				label="Brewing Method"
+				label="Brewing method"
 				component="select"
 				required
+				hint="How the coffee was made."
 				bind:value={form.brewingMethod}
 			>
 				{#each brewingMethods as option (option)}
@@ -719,9 +721,10 @@
 			<InputField
 				id="ground_size"
 				name="groundSize"
-				label="Ground Size"
+				label="Ground size"
 				component="select"
 				required
+				hint="How fine the grounds look. Choose Unsure if you cannot tell."
 				bind:value={form.groundSize}
 			>
 				{#each groundSizes as option (option)}
@@ -732,9 +735,10 @@
 			<InputField
 				id="moisture_condition"
 				name="moistureCondition"
-				label="Moisture Condition"
+				label="How wet are they?"
 				component="select"
 				required
+				hint="Pick the closest feel. Wet grounds feel heavy and damp; dry grounds are loose and crumbly."
 				bind:value={form.moistureCondition}
 			>
 				{#each moistureConditions as option (option)}
@@ -748,9 +752,10 @@
 					name="scgAmount"
 					type="number"
 					inputmode="numeric"
-					label="SCG Amount (grams, optional)"
+					label="Amount of grounds (grams, optional)"
 					min={1}
 					placeholder="e.g. 250"
+					hint="Leave blank if you do not know the weight. Recipes will be shown for a typical 250 g batch."
 					bind:value={form.scgAmount}
 					onkeydown={(e) => {
 						if (['e', 'E', '+', '-'].includes(e.key)) {
@@ -763,17 +768,15 @@
 						form.scgAmount = target.value;
 					}}
 				/>
-				<p class="mt-1.5 text-xs text-cream/60">
-					Leave blank if you do not know the weight. Recipes will be shown for a typical 250 g batch.
-				</p>
 			</div>
 
 			<InputField
 				id="storage_duration"
 				name="storageDuration"
-				label="Storage Duration"
+				label="How long stored?"
 				component="select"
 				required
+				hint="How long the grounds have been kept before use."
 				bind:value={form.storageDuration}
 			>
 				{#each storageDurations as option (option)}
@@ -784,9 +787,10 @@
 			<InputField
 				id="processing_state"
 				name="processingState"
-				label="Processing State"
+				label="Processing state"
 				component="select"
 				required
+				hint="What has already been done to the grounds."
 				bind:value={form.processingState}
 			>
 				{#each processingStates as option (option)}
@@ -797,9 +801,10 @@
 			<InputField
 				id="drying_condition"
 				name="dryingCondition"
-				label="Drying Condition"
+				label="Drying condition"
 				component="select"
 				required
+				hint="Whether the grounds have been dried, and how."
 				bind:value={form.dryingCondition}
 			>
 				{#each dryingConditions as option (option)}
@@ -810,9 +815,10 @@
 			<InputField
 				id="composting_status"
 				name="compostingStatus"
-				label="Composting Status"
+				label="Composting status"
 				component="select"
 				required
+				hint="How far the composting has gone. Choose Not Composted if it has not started."
 				bind:value={form.compostingStatus}
 			>
 				{#each compostingStatuses as option (option)}
@@ -820,9 +826,24 @@
 				{/each}
 			</InputField>
 
-			{@render checkGroup('Visible Contamination', 'contamination', contaminationOptions)}
-			{@render checkGroup('Materials Mixed in', 'materials', materialOptions)}
-			{@render checkGroup('Available Equipment', 'equipment', equipmentOptions)}
+			{@render checkGroup(
+				'Visible mold or debris',
+				'contamination',
+				contaminationOptions,
+				'Tick everything you can see. Choose No Contamination if the grounds look clean.'
+			)}
+			{@render checkGroup(
+				'Materials mixed in',
+				'materials',
+				materialOptions,
+				'Tick anything else that is mixed in with the grounds.'
+			)}
+			{@render checkGroup(
+				'Equipment you have',
+				'equipment',
+				equipmentOptions,
+				'Tick the equipment you can use. This can unlock extra tips.'
+			)}
 		</div>
 
 		<div class="mt-12 flex justify-between">
@@ -841,9 +862,9 @@
 			<h2 class="text-3xl font-bold text-caramel">What You Can Do With These Grounds</h2>
 			<p class="mt-1 text-cream/80">
 				{#if Number(form.scgAmount) > 0}
-					Based on <strong>{form.scgAmount} g</strong> of <strong>{form.coffeeBlend}</strong> SCG
+					Based on <strong>{form.scgAmount} g</strong> of <strong>{form.coffeeBlend}</strong> coffee grounds
 				{:else}
-					Based on <strong>{form.coffeeBlend}</strong> SCG (weight not provided)
+					Based on <strong>{form.coffeeBlend}</strong> coffee grounds (weight not provided)
 				{/if}
 				({form.moistureCondition.toLowerCase()}, {form.processingState.toLowerCase()})
 			</p>
@@ -855,7 +876,7 @@
 						{classification.label}
 					</span>
 					<span class="font-mono text-xs text-caramel">
-						{Math.round(classification.confidence * 100)}%
+						{Math.round(classification.confidence * 100)}% sure
 					</span>
 					<span class="text-xs text-cream/50">
 						· {classificationSourceLabel[classification.source]}
@@ -877,7 +898,7 @@
 			<div
 				class="mb-8 grid grid-cols-1 gap-8 rounded-xl border-2 border-line bg-surface p-6 lg:grid-cols-12"
 			>
-				<!-- Left: Pathway Share Donut Chart -->
+				<!-- Left: comparison chart -->
 				<div class="flex flex-col items-center justify-center gap-6 sm:flex-row lg:col-span-7">
 					<div
 						class="relative flex h-44 w-44 shrink-0 items-center justify-center rounded-full shadow-md"
@@ -934,7 +955,7 @@
 					</div>
 
 					<div class="w-full space-y-2">
-						<h3 class="text-lg font-bold text-caramel">Score guide</h3>
+						<h3 class="text-lg font-bold text-caramel">What the scores mean</h3>
 						<div class="space-y-1.5 text-xs">
 							<div class="flex items-center justify-between rounded bg-surface-sunken/60 px-3 py-1.5">
 								<span class="flex items-center gap-2 text-cream">
@@ -969,7 +990,7 @@
 			</div>
 		{/if}
 
-		<!-- Ranked recommendation cards -->
+		<!-- Recommendation cards -->
 		<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
 			{#each recommended as item, index (item.id)}
 				{@const isIntended = form.intendedApp === item.id}
@@ -985,13 +1006,13 @@
 									<span
 										class="mb-1 inline-block rounded bg-caramel px-2.5 py-0.5 text-xs font-bold text-surface-deep uppercase"
 									>
-										Your Intended Application
+										The use you chose
 									</span>
 								{:else if index === 0 || (form.intendedApp !== 'Explore All Applications' && index === 1)}
 									<span
 										class="mb-1 inline-block rounded bg-success px-2.5 py-0.5 text-xs font-semibold text-cream"
 									>
-										Top Recommended Match
+										Best match
 									</span>
 								{/if}
 								<h3 class="text-2xl font-bold text-caramel">{item.title}</h3>
@@ -1005,7 +1026,7 @@
 											? 'bg-warning text-cream'
 											: 'bg-danger text-cream'}"
 								>
-									{item.score}% — {item.level} Suitability
+									{item.score}% — {item.level} match
 								</span>
 							</div>
 						</div>
@@ -1017,11 +1038,6 @@
 										<div class="text-xs text-cream/70">{item.predictionLabel}</div>
 										<div class="text-2xl font-bold text-cream">{item.predictionValue}</div>
 									</div>
-									{#if item.ruleId}
-										<code class="rounded bg-surface-deep px-2 py-0.5 font-mono text-xs text-caramel">
-											{item.ruleId}
-										</code>
-									{/if}
 								</div>
 							</div>
 						{/if}
@@ -1096,8 +1112,8 @@
 
 		{#if form.intendedApp !== 'Explore All Applications'}
 			<div class="mt-6 text-sm text-cream/70">
-				Note: The recommendation for your intended application is highlighted above. Other
-				pathways are also evaluated for comparison.
+				The use you chose is highlighted above. The other options are shown so you can compare
+				them.
 			</div>
 		{/if}
 

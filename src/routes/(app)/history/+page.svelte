@@ -121,14 +121,17 @@
 </script>
 
 <!-- Page Content -->
-<PageHeader pageTitle="History" description="Browse, filter, and search previous recommendations"></PageHeader>
+<PageHeader
+	pageTitle="History"
+	description="Browse, search and filter your saved recommendations"
+/>
 
 <!-- Filter Controls -->
 <div class="mx-auto mt-8 rounded-lg border-2 border-almond">
 	<div class="flex flex-wrap items-end gap-4 rounded-t-lg bg-mocha p-5">
 		<div class="min-w-50 flex-1">
 			<label class="text-textMuted mb-1 block text-sm font-medium" for="search"
-				>Search Recommendations</label
+				>Search saved recommendations</label
 			>
 			<div class="relative">
 				<div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
@@ -139,7 +142,7 @@
 					id="search"
 					type="text"
 					bind:value={searchQuery}
-					placeholder="Search notes, ID, or classification"
+					placeholder="Search by note, record number or grounds type"
 					class="block w-full rounded-md border border-espresso bg-cream py-2 pr-3 pl-10 leading-5 text-ground placeholder-mocha transition-colors focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none sm:text-sm"
 				/>
 			</div>
@@ -187,7 +190,7 @@
 							onclick={() => toggleSort('id')}
 							class="inline-flex cursor-pointer items-center gap-1.5 font-medium tracking-wider uppercase hover:text-milk"
 						>
-							<span>ID</span>
+							<span>Record</span>
 							<span class="font-mono text-[11px]">
 								{sortColumn === 'id' ? (sortDirection === 'asc' ? '▲' : '▼') : '⇅'}
 							</span>
@@ -199,7 +202,7 @@
 							onclick={() => toggleSort('batch')}
 							class="inline-flex cursor-pointer items-center gap-1.5 font-medium tracking-wider uppercase hover:text-milk"
 						>
-							<span>SCG Batch</span>
+							<span>Batch</span>
 							<span class="font-mono text-[11px]">
 								{sortColumn === 'batch' ? (sortDirection === 'asc' ? '▲' : '▼') : '⇅'}
 							</span>
@@ -209,7 +212,7 @@
 						Note
 					</th>
 					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase">
-						Classification
+						Grounds type
 					</th>
 					<th scope="col" class="px-6 py-4 text-left text-xs font-medium tracking-wider uppercase">
 						<button
@@ -217,7 +220,7 @@
 							onclick={() => toggleSort('score')}
 							class="inline-flex cursor-pointer items-center gap-1.5 font-medium tracking-wider uppercase hover:text-milk"
 						>
-							<span>Top Score</span>
+							<span>Best score</span>
 							<span class="font-mono text-[11px]">
 								{sortColumn === 'score' ? (sortDirection === 'asc' ? '▲' : '▼') : '⇅'}
 							</span>
@@ -229,7 +232,7 @@
 							onclick={() => toggleSort('createdAt')}
 							class="inline-flex cursor-pointer items-center gap-1.5 font-medium tracking-wider uppercase hover:text-milk"
 						>
-							<span>Created At</span>
+							<span>Date</span>
 							<span class="font-mono text-[11px]">
 								{sortColumn === 'createdAt' ? (sortDirection === 'asc' ? '▲' : '▼') : '⇅'}
 							</span>
@@ -252,7 +255,7 @@
 						<td class="px-6 py-4 text-sm whitespace-nowrap">{recommendation.batch}</td>
 						<td
 							class={['px-6 py-4 text-sm whitespace-nowrap', recommendation.note || 'opacity-50']}
-							>{recommendation.note ?? 'No Note'}</td
+							>{recommendation.note ?? 'No note'}</td
 						>
 						<td class="px-6 py-4 text-sm whitespace-nowrap">
 							{#if recommendation.classification}
@@ -264,7 +267,7 @@
 									{recommendation.classification.label}
 								</span>
 								<span class="ml-1 text-xs opacity-60">
-									{Math.round(recommendation.classification.confidence * 100)}%
+									{Math.round(recommendation.classification.confidence * 100)}% sure
 								</span>
 							{:else}
 								<span class="text-xs opacity-50">—</span>

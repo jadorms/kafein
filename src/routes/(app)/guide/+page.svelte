@@ -14,79 +14,79 @@
 
 	const fields = [
 		{
-			name: 'Intended Application',
+			name: 'What do you want to do?',
 			required: 'No',
-			source: 'Manual',
-			note: 'Pick the use you have in mind, or choose “Explore All Applications”. A specific choice is pinned to the top of the results.'
+			source: 'You',
+			note: 'Pick the use you have in mind, or choose “Compare all options”. A specific choice stays at the top of the results.'
 		},
 		{
-			name: 'Coffee Blend',
+			name: 'Coffee type',
 			required: 'Yes',
-			source: 'Manual',
+			source: 'You',
 			note: 'Arabica, Robusta, Mixed or Unknown. Used to label and save the batch.'
 		},
 		{
-			name: 'Brewing Cycle / Method',
+			name: 'Times brewed / brewing method',
 			required: 'Yes',
-			source: 'Manual',
+			source: 'You',
 			note: 'How many times the grounds were brewed and how. More brewing washes out caffeine and colour.'
 		},
 		{
-			name: 'Ground Size',
+			name: 'Ground size',
 			required: 'Yes',
-			source: 'Manual',
+			source: 'You',
 			note: 'Fine, Medium, Coarse or Unsure. “Unsure” is treated as Medium.'
 		},
 		{
-			name: 'Moisture Condition',
+			name: 'How wet are they?',
 			required: 'Yes',
-			source: 'Manual or photo-assisted',
+			source: 'You',
 			note: 'Wet, Damp, Slightly Moist or Dry. This has the largest effect on most scores.'
 		},
 		{
-			name: 'SCG Amount (grams)',
+			name: 'Amount in grams',
 			required: 'No',
-			source: 'Manual',
-			note: `Optional. When blank, recipes and usage steps are scaled to a typical ${AMOUNT_DEFAULTS.fallbackGrams} g batch.`
+			source: 'You',
+			note: `Optional. When blank, recipes and usage steps use a typical ${AMOUNT_DEFAULTS.fallbackGrams} g batch.`
 		},
 		{
-			name: 'Storage Duration / Processing State',
+			name: 'How long stored / what was already done',
 			required: 'Yes',
-			source: 'Manual',
+			source: 'You',
 			note: 'How long the grounds were kept and what has already been done to them.'
 		},
 		{
-			name: 'Drying Condition / Composting Status',
+			name: 'Drying / composting',
 			required: 'Yes',
-			source: 'Manual',
+			source: 'You',
 			note: 'Whether the grounds were dried or composted. Drying matters for pouches; composting matters for soil.'
 		},
 		{
-			name: 'Visible Contamination',
+			name: 'Visible mold or debris',
 			required: 'Yes (at least one)',
-			source: 'Manual or photo-assisted',
+			source: 'You, or suggested by photo',
 			note: 'Mold, Foreign Materials, Unsure, or No Contamination. “No Contamination” cannot be combined with the others.'
 		},
 		{
-			name: 'Materials Mixed In / Available Equipment',
+			name: 'Materials mixed in / equipment you have',
 			required: 'No',
-			source: 'Manual or photo-assisted',
+			source: 'You, or suggested by photo',
 			note: 'Soil, peat moss, manure, paper pulp, sawdust, oven, grinder, blender. These unlock specific advice.'
 		}
 	];
 
 	const pathways = [
 		{
-			name: 'Compost & Soil Amendment',
+			name: 'Compost & Soil Improvement',
 			purpose: 'Turns the grounds into compost or a soil improver for gardens and pots.',
 			use: 'Mix with 3–4 parts dry leaves or sawdust, keep the pile damp, and turn it weekly for 4–6 weeks. Finished compost can be mixed into soil at about 1 part grounds to 4 parts soil.',
 			avoid: 'Fresh grounds straight onto seedlings, or grounds with plastic and other debris.'
 		},
 		{
-			name: 'Desiccant & Odour Absorber',
+			name: 'Moisture & Smell Absorber',
 			purpose: 'Uses dry grounds as a natural moisture and smell absorber in small spaces.',
 			use: 'Dry the grounds completely, fill breathable pouches with about 25 g each, and place them in shoes, cupboards, drawers or the fridge. Replace every 3–4 weeks.',
-			avoid: 'Moldy grounds, damp grounds, or sealed pouches that cannot breathe.'
+			avoid: 'Grounds with mold, damp grounds, or sealed pouches that cannot breathe.'
 		},
 		{
 			name: 'Gardening (Mulch & Potting Mix)',
@@ -97,7 +97,7 @@
 	];
 
 	const safety = [
-		'Do not reuse visibly moldy grounds. Throw them away or hot-compost them away from food crops.',
+		'Do not reuse grounds with visible mold. Throw them away or hot-compost them away from food crops.',
 		'Remove plastic, paper filters and other debris before composting or applying grounds to soil.',
 		'Wear a dust mask when grinding or handling very dry grounds, and never leave an oven unattended while drying.',
 		'Keep fresh grounds away from seedlings, germinating seeds and young roots.',
@@ -115,7 +115,7 @@
 	<!-- On-screen controls -->
 	<div class="mb-6 flex flex-wrap items-start justify-between gap-4 print:hidden">
 		<div>
-			<h1 class="text-3xl font-semibold">User Guide & System Instructions</h1>
+			<h1 class="text-3xl font-semibold">User Guide and System Instructions</h1>
 			<p class="mt-1 text-sm text-cream/80">
 				A printable guide to using KafeIn, understanding the scores, and reusing spent coffee grounds
 				safely.
@@ -132,11 +132,11 @@
 	<!-- Print-only title -->
 	<div class="mb-5 hidden border-b-2 border-neutral-800 pb-3 print:block">
 		<div class="flex items-baseline justify-between">
-			<span class="text-xl font-bold">KafeIn — User Guide & System Instructions</span>
+			<span class="text-xl font-bold">KafeIn — User Guide and System Instructions</span>
 			<span class="font-mono text-xs text-neutral-600">Version 1.0</span>
 		</div>
 		<p class="mt-1 text-xs text-neutral-600">
-			Printed: {new Date().toLocaleDateString()} · Prototype for educational use
+			Printed: {new Date().toLocaleDateString()} · Prototype for learning and planning
 		</p>
 	</div>
 
@@ -144,9 +144,9 @@
 		<h2 class="mb-2 text-2xl font-semibold text-caramel print:text-neutral-900">1. What KafeIn does</h2>
 		<p class="text-sm text-cream/85 print:text-neutral-800">
 			KafeIn helps cafés and households decide what to do with spent coffee grounds (SCG). You describe
-			the batch, optionally add a photo, and the app scores three reuse options: compost and soil,
-			desiccant and odour control, and gardening. Each result includes a plain-language explanation,
-			preparation steps, practical usage steps and a safety note.
+			the batch, optionally add a photo, and the app scores three uses: compost and soil, moisture and
+			smell absorption, and gardening. Each result includes a plain-language explanation, preparation
+			steps, practical usage steps and a safety note.
 		</p>
 	</section>
 
@@ -163,9 +163,9 @@
 			<div class="rounded border border-line/70 bg-surface-sunken/60 p-4 print:border-neutral-300 print:bg-white">
 				<h3 class="font-semibold text-cream print:text-neutral-900">Admin</h3>
 				<p class="mt-1 text-sm text-cream/80 print:text-neutral-700">
-					Everything a user can do, plus Database Management (counts, roles, integrity, CSV exports)
-					and Dataset Management (Wet SCG / Dry SCG / Mold labels, train/validation/test splits,
-					manifests). The first registered account becomes the admin.
+					Everything a user can do, plus Database Management (table counts, accounts, checks and
+					spreadsheet downloads) and Dataset Management (Wet SCG / Dry SCG / Mold photo labels,
+					training splits and file lists). The first registered account becomes the admin.
 				</p>
 			</div>
 		</div>
@@ -175,10 +175,10 @@
 		<h2 class="mb-2 text-2xl font-semibold text-caramel print:text-neutral-900">3. Step by step</h2>
 		<ol class="list-decimal space-y-2 pl-5 text-sm text-cream/85 print:text-neutral-800">
 			<li><strong>Add a photo (optional).</strong> Spread the grounds on a plain tray in even light and photograph them from above. You can also skip the photo.</li>
-			<li><strong>Fill in the details.</strong> Every field can be edited. Options marked <span class="rounded bg-wet/60 px-1.5 py-0.5 text-xs uppercase">From photo</span> were pre-filled by photo analysis.</li>
-			<li><strong>Get the recommendation.</strong> The app scores each option and shows the best match first.</li>
-			<li><strong>Read the card.</strong> Each card explains what the score means, how to prepare the grounds, how to use them, what helps, what limits the score and how to improve it.</li>
-			<li><strong>Save it.</strong> Saved recommendations appear in History, where you can print, export CSV/JSON or delete them.</li>
+			<li><strong>Fill in the details.</strong> Every field can be edited. Options marked <span class="rounded bg-wet/60 px-1.5 py-0.5 text-xs uppercase">From photo</span> were suggested by the photo check.</li>
+			<li><strong>Get the recommendation.</strong> The app scores each use and shows the best match first.</li>
+			<li><strong>Read the card.</strong> Each card explains what the score means, how to prepare the grounds, how to use them, what helped, what held the score back and how to improve it.</li>
+			<li><strong>Save it.</strong> Saved recommendations appear in History, where you can print them, download them as a spreadsheet (CSV) or data file (JSON), or delete them.</li>
 		</ol>
 	</section>
 
@@ -190,7 +190,7 @@
 					<tr class="border-b border-line print:border-neutral-300">
 						<th class="py-2 pr-3 font-semibold">Field</th>
 						<th class="py-2 pr-3 font-semibold">Required</th>
-						<th class="py-2 pr-3 font-semibold">Filled by</th>
+						<th class="py-2 pr-3 font-semibold">Who fills it in</th>
 						<th class="py-2 font-semibold">Notes</th>
 					</tr>
 				</thead>
@@ -207,16 +207,16 @@
 			</table>
 		</div>
 		<p class="mt-3 text-xs text-cream/65 print:text-neutral-600">
-			Manual fields are typed or chosen by you. Photo-assisted fields are suggestions only and can always
-			be changed.
+			Fields marked “You” are typed or chosen by you. “Suggested by photo” fields are only suggestions
+			and can always be changed.
 		</p>
 	</section>
 
 	<section class="mb-6 rounded-lg border border-line bg-surface p-5 print:border-neutral-300 print:bg-white">
 		<h2 class="mb-2 text-2xl font-semibold text-caramel print:text-neutral-900">5. How scores work</h2>
 		<p class="text-sm text-cream/85 print:text-neutral-800">
-			Each option starts with a base rule set. Your answers then add points or limits. The final score is
-			shown from 0 to 100 and placed in a band:
+			Each use starts with a set of scoring rules. Your answers then add points or limits. The final
+			score is shown from 0 to 100 and placed in a band:
 		</p>
 		<div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
 			{#each tiers as tier (tier.name)}
@@ -229,18 +229,18 @@
 				</div>
 			{/each}
 		</div>
-		<h3 class="mt-5 mb-2 font-semibold">System thresholds</h3>
+		<h3 class="mt-5 mb-2 font-semibold">Fixed cut-offs</h3>
 		<ul class="list-disc space-y-1 pl-5 text-sm text-cream/85 print:text-neutral-800">
-			<li>High suitability: score ≥ {SUITABILITY_BANDS.highMin}%.</li>
-			<li>Moderate suitability: {SUITABILITY_BANDS.moderateMin}% to {SUITABILITY_BANDS.highMin - 1}%.</li>
-			<li>Low suitability: below {SUITABILITY_BANDS.moderateMin}%.</li>
-			<li>Photo class is accepted at ≥ {Math.round(DETECTION_THRESHOLDS.minClassConfidence * 100)}% confidence and affects scoring at ≥ {Math.round(DETECTION_THRESHOLDS.signalConfidence * 100)}%.</li>
-			<li>If the SCG amount is blank, recipes use a {AMOUNT_DEFAULTS.fallbackGrams} g reference batch.</li>
+			<li>High match: score {SUITABILITY_BANDS.highMin}% and above.</li>
+			<li>Moderate match: {SUITABILITY_BANDS.moderateMin}% to {SUITABILITY_BANDS.highMin - 1}%.</li>
+			<li>Low match: below {SUITABILITY_BANDS.moderateMin}%.</li>
+			<li>The photo check uses a result when it is at least {Math.round(DETECTION_THRESHOLDS.minClassConfidence * 100)}% sure, and lets it change the score when it is at least {Math.round(DETECTION_THRESHOLDS.signalConfidence * 100)}% sure.</li>
+			<li>If the amount is blank, recipes use a {AMOUNT_DEFAULTS.fallbackGrams} g reference batch.</li>
 		</ul>
 	</section>
 
 	<section class="mb-6 rounded-lg border border-line bg-surface p-5 print:border-neutral-300 print:bg-white">
-		<h2 class="mb-2 text-2xl font-semibold text-caramel print:text-neutral-900">6. What each option means</h2>
+		<h2 class="mb-2 text-2xl font-semibold text-caramel print:text-neutral-900">6. What each use means</h2>
 		<div class="space-y-3">
 			{#each pathways as pathway (pathway.name)}
 				<div class="break-inside-avoid rounded border border-line/70 bg-surface-sunken/60 p-4 print:border-neutral-300 print:bg-white">
@@ -263,22 +263,22 @@
 	</section>
 
 	<section class="mb-6 rounded-lg border border-line bg-surface p-5 print:border-neutral-300 print:bg-white">
-		<h2 class="mb-2 text-2xl font-semibold text-caramel print:text-neutral-900">8. Saving, exports and printing</h2>
+		<h2 class="mb-2 text-2xl font-semibold text-caramel print:text-neutral-900">8. Saving, downloads and printing</h2>
 		<ul class="list-disc space-y-1.5 pl-5 text-sm text-cream/85 print:text-neutral-800">
 			<li>Save a recommendation from the bar below the results. Unsaved results are lost when you leave.</li>
 			<li>Open History to search, filter and sort saved batches. Deleting a record also removes its photo when nothing else uses it.</li>
-			<li>Open a saved record and choose <strong>Download CSV</strong>, <strong>Download JSON</strong> or <strong>Print / Save PDF</strong>. Reports automatically switch to a clean white print layout.</li>
-			<li>Admins can export database tables as CSV from Database Management. Exports never include passwords, secrets or image data.</li>
+			<li>Open a saved record and choose <strong>Download CSV (spreadsheet)</strong>, <strong>Download JSON (data file)</strong> or <strong>Print / Save PDF</strong>. Reports switch to a clean white print layout.</li>
+			<li>Admins can download database tables as spreadsheets from Database Management. Downloads never include passwords, secret keys or image data.</li>
 		</ul>
 	</section>
 
 	<section class="mb-6 rounded-lg border border-line bg-surface p-5 print:border-neutral-300 print:bg-white">
-		<h2 class="mb-2 text-2xl font-semibold text-caramel print:text-neutral-900">9. Troubleshooting</h2>
+		<h2 class="mb-2 text-2xl font-semibold text-caramel print:text-neutral-900">9. If something is not working</h2>
 		<ul class="list-disc space-y-1.5 pl-5 text-sm text-cream/85 print:text-neutral-800">
-			<li><strong>The button is disabled:</strong> tick at least one Visible Contamination option. SCG amount is optional, but if you type one it must be above 0.</li>
-			<li><strong>Scores are lower than expected:</strong> check for mold, debris, very wet grounds or fresh uncomposted grounds. Each card lists what is limiting it.</li>
+			<li><strong>The button is disabled:</strong> tick at least one option under Visible mold or debris. The amount is optional, but if you type one it must be above 0.</li>
+			<li><strong>Scores are lower than expected:</strong> check for mold, debris, very wet grounds or fresh grounds that have not been composted. Each card lists what held it back.</li>
 			<li><strong>The score did not change:</strong> press “Get Recommendation” again after editing the form.</li>
-			<li><strong>Photo analysis is unavailable:</strong> leave the photo section and continue with the manual form. Everything still works.</li>
+			<li><strong>The photo check is unavailable:</strong> leave the photo section and continue with the form. Everything still works.</li>
 			<li><strong>A saved record is missing:</strong> make sure the save bar says “Recommendation saved”, then check History with the same account.</li>
 		</ul>
 	</section>
@@ -286,10 +286,10 @@
 	<section class="rounded-lg border border-line bg-surface p-5 print:border-neutral-300 print:bg-white">
 		<h2 class="mb-2 text-2xl font-semibold text-caramel print:text-neutral-900">10. Data and privacy</h2>
 		<ul class="list-disc space-y-1.5 pl-5 text-sm text-cream/85 print:text-neutral-800">
-			<li>Passwords are hashed with bcrypt, and session tokens are hashed before storage.</li>
+			<li>Passwords are scrambled before they are stored, and sign-in details are protected.</li>
 			<li>Photos and recommendations are stored in the local app database and are only visible to their owner.</li>
 			<li>Deleting an account permanently removes its recommendations and photos.</li>
-			<li>This is a student prototype. Recommendations are educational guidance, not certified lab results.</li>
+			<li>This is a student prototype. The scores are guidance for learning and planning, not certified laboratory results.</li>
 		</ul>
 	</section>
 </div>

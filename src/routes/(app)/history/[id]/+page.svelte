@@ -6,7 +6,8 @@
 	import {
 		contaminationOptions,
 		materialOptions,
-		equipmentOptions
+		equipmentOptions,
+		applicationLabel
 	} from '$lib/recommend/options';
 
 	import { Plot, BarX } from 'svelteplot';
@@ -14,6 +15,12 @@
 	import PrinterIcon from '@iconify-svelte/mdi/printer';
 
 	let { data } = $props();
+
+	const classificationSourceLabel: Record<string, string> = {
+		'photo-model': 'From photo',
+		'form-estimate': 'Estimated from your details',
+		combined: 'Photo + details'
+	};
 
 	const record = $derived(data.record);
 	const form = $derived(record.form ?? {});
@@ -77,16 +84,21 @@
 	function downloadCsv() {
 		const rows: unknown[][] = [
 			['Field', 'Value'],
-			['Record ID', record.id],
+			['Record number', record.id],
 			['Batch', record.batch],
-			['Created At', record.createdAt],
-			['SCG Classification', record.classification?.label ?? ''],
+			['Date', record.createdAt],
+			['Grounds type', record.classification?.label ?? ''],
 			[
-				'Classification Confidence (%)',
+				'How sure (%)',
 				record.classification ? Math.round(record.classification.confidence * 100) : ''
 			],
-			['Classification Source', record.classification?.source ?? ''],
-			['SCG Amount (g)', Number(form.scgAmount) > 0 ? form.scgAmount : 'Not provided'],
+			[
+				'Where the type came from',
+				record.classification
+					? (classificationSourceLabel[record.classification.source] ?? record.classification.source)
+					: ''
+			],
+			['Amount (g)', Number(form.scgAmount) > 0 ? form.scgAmount : 'Not provided'],
 			['Note', record.note ?? '']
 		];
 
@@ -212,9 +224,9 @@
 <div class="hidden border-b-2 border-neutral-800 pb-3 mb-4 print:block">
 	<div class="flex items-baseline justify-between">
 		<span class="text-xl font-bold tracking-tight text-neutral-900">
-			KafeIn — SCG Reuse Report
+			KafeIn — Spent Coffee Grounds Reuse Report
 		</span>
-		<span class="font-mono text-xs text-neutral-600">Record ID: {record.id}</span>
+		<span class="font-mono text-xs text-neutral-600">Record {record.id}</span>
 	</div>
 	<p class="mt-1 text-xs text-neutral-600">
 		Batch: {record.batch ?? '—'} · Evaluated: {record.start ?? '—'} · Printed: {new Date().toLocaleDateString()}
@@ -222,11 +234,11 @@
 </div>
 
 <div class="print:hidden">
-	<PageHeader pageTitle="Record {record.id}" description="View your previous recommendation">
+	<PageHeader pageTitle="Record {record.id}" description="A saved recommendation you can review, print or download">
 		<div class="flex flex-wrap items-center gap-2">
 			{#if results.length > 0}
-				<BaseButton palette="mocha" onclick={downloadCsv}>Download CSV</BaseButton>
-				<BaseButton palette="mocha" onclick={downloadJson}>Download JSON</BaseButton>
+				<BaseButton palette="mocha" onclick={downloadCsv}>Download CSV (spreadsheet)</BaseButton>
+				<BaseButton palette="mocha" onclick={downloadJson}>Download JSON (data file)</BaseButton>
 				<BaseButton palette="mocha" onclick={printOrSavePdf}>
 					<span class="flex items-center gap-1.5">
 						<PrinterIcon class="h-4 w-4" />
@@ -235,7 +247,7 @@
 				</BaseButton>
 			{/if}
 			<BaseButton palette="berry" onclick={deleteRecord} disabled={deleting}>
-				{deleting ? 'Deleting…' : 'Delete Record'}
+				{deleting ? 'Deleting…' : 'Delete record'}
 			</BaseButton>
 		</div>
 	</PageHeader>
@@ -254,10 +266,12 @@
 			<div class="print-card rounded-lg border border-almond bg-matcha/50 p-4">
 				<h2 class="text-xl font-semibold">Best option for this batch</h2>
 				<p class="mt-1">
-					<u>{top?.title}</u> scored <strong>{top?.score}%</strong> ({top?.level} suitability).
+					<u>{top?.title}</u> is a <strong>{top?.level}</strong> match at <strong>{top?.score}%</strong>.
 				</p>
 				{#if form.intendedApp && form.intendedApp !== 'Explore All Applications'}
-					<p class="mt-1 text-sm opacity-80">Your intended application: {form.intendedApp}</p>
+					<p class="mt-1 text-sm opacity-80">
+						The use you chose: {applicationLabel(form.intendedApp)}
+					</p>
 				{/if}
 				{#if record.classification}
 					<p class="mt-2 text-sm">
@@ -267,8 +281,9 @@
 							Grounds type: {record.classification.label}
 						</span>
 						<span class="ml-2 text-xs opacity-70 print:opacity-100">
-							{Math.round(record.classification.confidence * 100)}% · {record.classification
-								.source}
+							{Math.round(record.classification.confidence * 100)}% sure · {classificationSourceLabel[
+								record.classification.source
+							] ?? record.classification.source}
 						</span>
 					</p>
 				{/if}
@@ -295,35 +310,35 @@
 
 		<div class="print-card mt-4 space-y-6 rounded-lg border border-almond bg-caramel/40 p-6">
 			<h2 class="border-b border-almond/30 pb-3 text-xl font-semibold text-cream print:border-neutral-300 print:text-neutral-900">
-				Your Batch Details
+				Your batch details
 			</h2>
 
 			<div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 print:grid-cols-3">
-				{@render field('Coffee Blend', String(form.coffeeBlend ?? '—'))}
-				{@render field('Processing State', String(form.processingState ?? '—'))}
-				{@render field('Moisture Condition', String(form.moistureCondition ?? '—'))}
+				{@render field('Coffee type', String(form.coffeeBlend ?? '—'))}
+				{@render field('What was already done', String(form.processingState ?? '—'))}
+				{@render field('How wet it is', String(form.moistureCondition ?? '—'))}
 				{@render field(
-					'Brewing Method & Cycles',
+					'Brewing method and times',
 					`${String(form.brewingMethod ?? '—')} (${String(form.brewingCycles ?? '—')})`
 				)}
-				{@render field('Ground Size', String(form.groundSize ?? '—'))}
+				{@render field('Ground size', String(form.groundSize ?? '—'))}
 				{@render field(
-					'Amount & Storage',
+					'Amount and storage',
 					`${Number(form.scgAmount) > 0 ? `${form.scgAmount} g` : 'Not provided'} (${String(form.storageDuration ?? '—')})`
 				)}
-				{@render field('Drying Condition', String(form.dryingCondition ?? '—'))}
-				{@render field('Composting Status', String(form.compostingStatus ?? '—'))}
+				{@render field('Drying', String(form.dryingCondition ?? '—'))}
+				{@render field('Composting', String(form.compostingStatus ?? '—'))}
 			</div>
 
 			<div class="grid grid-cols-1 gap-6 border-t border-almond/30 pt-4 md:grid-cols-3 print:grid-cols-3 print:border-neutral-300">
-				{@render checklist('Visible Contamination', contaminationOptions, form.contamination ?? [], autoFor('contamination'))}
-				{@render checklist('Materials Mixed In', materialOptions, form.materials ?? [], autoFor('materials'))}
-				{@render checklist('Available Equipment', equipmentOptions, form.equipment ?? [], autoFor('equipment'))}
+				{@render checklist('Visible mold or debris', contaminationOptions, form.contamination ?? [], autoFor('contamination'))}
+				{@render checklist('Materials mixed in', materialOptions, form.materials ?? [], autoFor('materials'))}
+				{@render checklist('Equipment you have', equipmentOptions, form.equipment ?? [], autoFor('equipment'))}
 			</div>
 		</div>
 
 		<div class="print-card mt-4 rounded-lg border border-almond bg-navy/50 p-4">
-			<h2 class="text-xl font-semibold">Scores & Practical Guidance</h2>
+			<h2 class="text-xl font-semibold">Scores and practical guidance</h2>
 
 			<div class="print-chart">
 				<Plot marginLeft={180} x={{ domain: [0, 100] }}>

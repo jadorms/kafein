@@ -45,11 +45,11 @@ export const actions: Actions = {
 
 		if (amountText && (!Number.isFinite(scgAmount) || (scgAmount ?? 0) <= 0)) {
 			return fail(400, {
-				message: 'The SCG amount must be a number greater than 0, or you can leave it blank.'
+				message: 'Enter an amount above 0, or leave the amount blank.'
 			});
 		}
 		if (contamination.length === 0) {
-			return fail(400, { message: 'Please select at least one contamination option.' });
+			return fail(400, { message: 'Please choose at least one option under Visible mold or debris.' });
 		}
 
 		const evaluated = evaluateScgPathways({
@@ -126,11 +126,11 @@ export const actions: Actions = {
 			parsedForm = JSON.parse(formJson);
 			parsedResults = JSON.parse(resultsJson);
 		} catch {
-			return fail(400, { saveError: 'Invalid recommendation payload.' });
+			return fail(400, { saveError: 'The recommendation could not be saved. Please try again.' });
 		}
 
 		if (parsedResults.length === 0) {
-			return fail(400, { saveError: 'No recommendation results to save.' });
+			return fail(400, { saveError: 'There are no results to save. Please get a recommendation first.' });
 		}
 
 		const detections = parseJsonArray<CvDetection>(formData.get('cvDetections'), []);

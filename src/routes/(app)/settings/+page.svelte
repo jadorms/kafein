@@ -77,9 +77,9 @@
 			<div>
 				<div class="flex flex-wrap items-start justify-between gap-4">
 					<div>
-						<h2 class="text-2xl font-semibold text-caramel">Account Management</h2>
+						<h2 class="text-2xl font-semibold text-caramel">Your account</h2>
 						<p class="mt-1 text-sm text-cream/70">
-							View your profile details, update your username, password, or recovery question.
+							View your details, or update your username, password or recovery question.
 						</p>
 					</div>
 					<form
@@ -154,7 +154,7 @@
 			<div class="border-t border-line/70 pt-6">
 				<h3 class="text-xl font-semibold text-caramel">Change Password</h3>
 				<p class="mt-1 text-sm text-cream/70">
-					Changing your password signs out active sessions on other browsers.
+					Changing your password signs you out on other devices.
 				</p>
 
 				{#if actionData?.intent === 'password' && actionData?.error}
@@ -287,14 +287,14 @@
 	<section class="flex flex-col justify-between rounded-xl border-2 border-line bg-surface p-6">
 		<div class="space-y-8">
 			<div>
-				<h2 class="text-2xl font-semibold text-caramel">Data Export & History Management</h2>
+				<h2 class="text-2xl font-semibold text-caramel">Download & manage your history</h2>
 				<p class="mt-1 text-sm text-cream/70">
-					Download your saved SCG evaluations for records or reset your stored history.
+					Download a copy of your saved recommendations, or clear your history.
 				</p>
 
 				<div class="mt-5 rounded-lg border border-line bg-surface-sunken/70 p-4">
 					<div class="flex items-center justify-between">
-						<span class="text-xs tracking-wide text-cream/60 uppercase">Saved Recommendations</span>
+						<span class="text-xs tracking-wide text-cream/60 uppercase">Saved recommendations</span>
 						<span class="font-mono text-xl font-bold text-caramel">
 							{data.historyCount ?? 0}
 						</span>
@@ -304,9 +304,9 @@
 
 			<!-- Export History -->
 			<div class="border-t border-line/70 pt-6">
-				<h3 class="text-xl font-semibold text-caramel">Export Recommendation History</h3>
+				<h3 class="text-xl font-semibold text-caramel">Download your history</h3>
 				<p class="mt-1 text-sm text-cream/70">
-					Filter by date range or choose how records are ordered before downloading.
+					Choose a date range and order, then download a copy.
 				</p>
 
 				{#if (actionData?.intent === 'exportCsv' || actionData?.intent === 'exportJson') && actionData?.error}
@@ -359,8 +359,8 @@
 						>
 							<option value="newest">Date: Newest First</option>
 							<option value="oldest">Date: Oldest First</option>
-							<option value="score_desc">Suitability Score: High to Low</option>
-							<option value="score_asc">Suitability Score: Low to High</option>
+							<option value="score_desc">Match score: High to Low</option>
+							<option value="score_asc">Match score: Low to High</option>
 							<option value="batch_asc">Batch Name: A–Z</option>
 						</select>
 					</div>
@@ -404,7 +404,7 @@
 						<input type="hidden" name="dateFrom" value={exportDateFrom} />
 						<input type="hidden" name="dateTo" value={exportDateTo} />
 						<input type="hidden" name="sortBy" value={exportSortBy} />
-						<BasicButton type="submit">Export as CSV</BasicButton>
+						<BasicButton type="submit">Download CSV (spreadsheet)</BasicButton>
 					</form>
 
 					<form
@@ -428,7 +428,7 @@
 						<input type="hidden" name="dateFrom" value={exportDateFrom} />
 						<input type="hidden" name="dateTo" value={exportDateTo} />
 						<input type="hidden" name="sortBy" value={exportSortBy} />
-						<BasicButton type="submit" variant="secondary">Export as JSON</BasicButton>
+						<BasicButton type="submit" variant="secondary">Download JSON (data file)</BasicButton>
 					</form>
 				</div>
 			</div>
@@ -437,7 +437,7 @@
 			<div class="border-t border-line/70 pt-6">
 				<h3 class="text-xl font-semibold text-danger-soft">Clear Saved History</h3>
 				<p class="mt-1 text-sm text-cream/70">
-					Permanently delete all saved recommendations and uploaded batch thumbnails while keeping your account.
+					Permanently delete all saved recommendations and their photos. Your account stays.
 				</p>
 
 				{#if actionData?.intent === 'clearHistory' && actionData?.error}

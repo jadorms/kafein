@@ -60,22 +60,19 @@
 				method: 'DELETE'
 			});
 
-			if (!response.ok) throw new Error('The image could not be deleted.');
+			if (!response.ok) throw new Error('The photo could not be deleted.');
 
 			await invalidateAll();
 		} catch (error) {
 			console.error(error);
-			alert('The image could not be deleted. Please try again.');
+			alert('The photo could not be deleted. Please try again.');
 		} finally {
 			deleting = null;
 		}
 	}
 </script>
 
-<PageHeader
-	pageTitle="Image Library"
-	description="Every SCG photo saved with your recommendations"
-/>
+<PageHeader pageTitle="Photos" description="Every photo you saved with a recommendation" />
 
 <section class="mt-8 px-12 pb-12">
 	<div class="flex flex-wrap items-end justify-between gap-4 rounded-xl border-2 border-line bg-surface p-5">
@@ -91,7 +88,7 @@
 					id="imageSearch"
 					type="text"
 					bind:value={searchQuery}
-					placeholder="Search by batch, note, or classification"
+					placeholder="Search by batch, note or grounds type"
 					class="block w-full rounded-md border border-line bg-surface-sunken py-2 pr-3 pl-10 text-sm text-cream placeholder-cream/40 focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
 				/>
 			</div>
@@ -143,7 +140,7 @@
 								</span>
 							{:else}
 								<span class="rounded bg-line px-2 py-0.5 text-xs text-cream/70">
-									Unclassified
+									Type not set
 								</span>
 							{/if}
 							<span class="text-xs text-cream/50">{formatSize(image.sizeBytes)}</span>
@@ -157,7 +154,7 @@
 								{image.recommendation.note || image.recommendation.batch}
 							</a>
 						{:else}
-							<p class="text-sm text-cream/50 italic">Not linked to a recommendation</p>
+							<p class="text-sm text-cream/50 italic">Not linked to a saved recommendation</p>
 						{/if}
 
 						<p class="mt-auto text-xs text-cream/50">{formatDate(image.createdAt)}</p>

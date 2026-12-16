@@ -112,7 +112,7 @@ export function classifyFromDetections(
 		confidence: best.score,
 		source: 'photo-model',
 		reasons: [
-			`Photo model detected “${best.labels[0] ?? label}” at ${Math.round(best.score * 100)}% confidence.`
+			`The photo check found “${best.labels[0] ?? label}” and is ${Math.round(best.score * 100)}% sure.`
 		]
 	};
 }
@@ -127,7 +127,7 @@ function classifyFromForm(input: ScgClassificationInput): ScgClassification {
 			label: 'Mold',
 			confidence: FORM_ESTIMATE_CONFIDENCE.mold,
 			source: 'form-estimate',
-			reasons: ['Mold was ticked under Visible Contamination.']
+			reasons: ['Mold was ticked under Visible mold or debris.']
 		};
 	}
 

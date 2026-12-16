@@ -18,6 +18,8 @@
 		pdfMode?: boolean;
 		inputClass?: string;
 		labelClass?: string;
+		/** Plain-language explanation shown under the field. */
+		hint?: string;
 	}
 
 	let {
@@ -35,6 +37,7 @@
 		pdfMode = false,
 		inputClass = '',
 		labelClass = 'mb-4 text-2xl font-semibold text-caramel',
+		hint = '',
 		children,
 		...restProps
 	}: Props = $props();
@@ -149,6 +152,10 @@
 			</div>
 		{/if}
 	</div>
+
+	{#if hint}
+		<p class="mt-1.5 text-sm leading-snug text-cream/70">{hint}</p>
+	{/if}
 
 	{#if disabled && name && value}
 		<input type="hidden" {name} {value} />

@@ -8,6 +8,21 @@ export const intendedApplications = [
   'Gardening'
 ];
 
+/**
+ * Friendlier labels for the stored application values. The stored values stay
+ * the same so old saved records and the scoring engine keep working.
+ */
+export const applicationLabels: Record<string, string> = {
+  [EXPLORE_ALL]: 'Compare all options',
+  'Compost & Soil Amendment': 'Compost & Soil Improvement',
+  'Adsorbent Applications': 'Moisture & Smell Absorber',
+  Gardening: 'Gardening (Mulch & Potting Mix)'
+};
+
+export function applicationLabel(value: string): string {
+  return applicationLabels[value] ?? value;
+}
+
 export const coffeeBlends = ['Arabica', 'Robusta', 'Mixed', 'Unknown'];
 export const brewingCycles = ['1 Time', '2 Times', '3 Times', 'More than 4 times'];
 export const brewingMethods = ['Espresso', 'Drip', 'French Press', 'Pour Over', 'Not Indicated'];

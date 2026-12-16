@@ -124,7 +124,7 @@ export function evaluateScgPathways(input: PathwayRuleInput): RuleEvaluationOutp
 		matchedRules.push(ruleId);
 		pathways.push({
 			id: 'Compost & Soil Amendment',
-			title: 'Compost & Soil Amendment',
+			title: 'Compost & Soil Improvement',
 			score,
 			level: levelFromScore(score),
 			ruleId,
@@ -203,7 +203,7 @@ export function evaluateScgPathways(input: PathwayRuleInput): RuleEvaluationOutp
 		matchedRules.push(ruleId);
 		pathways.push({
 			id: 'Adsorbent Applications',
-			title: 'Desiccant & Odour Absorber',
+			title: 'Moisture & Smell Absorber',
 			score,
 			level: levelFromScore(score),
 			ruleId,

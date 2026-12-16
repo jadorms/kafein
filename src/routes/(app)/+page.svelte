@@ -40,20 +40,20 @@
 		{
 			label: 'Recommendations',
 			value: data.totals.recommendations,
-			hint: 'Saved evaluations'
+			hint: 'Saved results'
 		},
 		{
 			label: 'Photos',
 			value: data.totals.images,
-			hint: 'Stored batch photos'
+			hint: 'Batch photos you kept'
 		},
 		{
-			label: 'Sensor sessions',
+			label: 'Sensor checks',
 			value: data.totals.sensorSessions,
-			hint: `${data.totals.sensorRows} telemetry rows`
+			hint: `${data.totals.sensorRows} readings recorded`
 		},
 		{
-			label: 'Average top fit',
+			label: 'Average top score',
 			value: `${data.totals.avgScore}%`,
 			hint: 'Across saved recommendations'
 		}
@@ -64,7 +64,7 @@
 
 <PageHeader
 	pageTitle="Home"
-	description="A quick overview of your SCG batches, classifications, and activity"
+	description="A quick overview of your spent coffee grounds (SCG), photos and saved suggestions"
 />
 
 <section class="mt-8 px-12 pb-12">
@@ -81,19 +81,19 @@
 	<div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
 		<DashboardGraph
 			data={dailyChart}
-			label="Recommendations · last 14 days"
+			label="Saved recommendations · last 14 days"
 			unit=""
 			theme="caramel"
 		/>
 
 		<div class="rounded-xl border-2 border-line bg-surface p-5">
 			<div class="flex items-center justify-between">
-				<h2 class="text-xl font-semibold text-caramel">SCG classification</h2>
-				<span class="text-xs text-cream/50">Photo model + batch details</span>
+				<h2 class="text-xl font-semibold text-caramel">Grounds type</h2>
+				<span class="text-xs text-cream/50">From your photo and details</span>
 			</div>
 
 			{#if data.classes.length === 0}
-				<p class="mt-4 text-sm text-cream/60">No classified batches yet.</p>
+				<p class="mt-4 text-sm text-cream/60">No batches checked yet.</p>
 			{:else}
 				<div class="mt-4 space-y-3">
 					{#each data.classes as entry (entry.label)}
@@ -117,7 +117,7 @@
 
 	<div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
 		<div class="rounded-xl border-2 border-line bg-surface p-5">
-			<h2 class="text-xl font-semibold text-caramel">Suitability levels</h2>
+			<h2 class="text-xl font-semibold text-caramel">How good the match is</h2>
 			{#if data.levels.length === 0}
 				<p class="mt-4 text-sm text-cream/60">No recommendations yet.</p>
 			{:else}
@@ -141,9 +141,9 @@
 		</div>
 
 		<div class="rounded-xl border-2 border-line bg-surface p-5 xl:col-span-2">
-			<h2 class="text-xl font-semibold text-caramel">Top pathways</h2>
+			<h2 class="text-xl font-semibold text-caramel">Most suggested uses</h2>
 			{#if data.pathways.length === 0}
-				<p class="mt-4 text-sm text-cream/60">No pathways scored yet.</p>
+				<p class="mt-4 text-sm text-cream/60">No suggestions yet.</p>
 			{:else}
 				<div class="mt-4 space-y-3">
 					{#each data.pathways as entry (entry.title)}
@@ -152,7 +152,7 @@
 								<div class="flex items-center justify-between gap-3 text-sm">
 									<span class="truncate text-cream">{entry.title}</span>
 									<span class="shrink-0 font-mono text-cream/70">
-										{entry.value}× · avg {entry.avgScore}%
+										{entry.value} saved · average {entry.avgScore}%
 									</span>
 								</div>
 								<div class="mt-1 h-2.5 overflow-hidden rounded-full bg-surface-sunken">
@@ -189,7 +189,7 @@
 			<p
 				class="mt-6 rounded-xl border-2 border-dashed border-line p-8 text-center text-cream/70"
 			>
-				No recommendations yet. Picture your SCG to get your first one.
+				No recommendations yet. Take a photo of your grounds to get your first one.
 			</p>
 		{:else}
 			<div class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -201,7 +201,7 @@
 						{#if rec.imageUrl}
 							<img
 								src={rec.imageUrl}
-								alt="Photo of the SCG used for recommendation {rec.id}"
+								alt="Photo of the spent coffee grounds for recommendation {rec.id}"
 								class="h-48 w-full object-cover"
 								loading="lazy"
 							/>
