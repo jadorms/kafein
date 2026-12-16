@@ -37,7 +37,7 @@
 	const steps = [
 		{
 			title: 'Get a recommendation',
-			body: 'Sign in, open Recommend, then take or upload a clear photo of the grounds (or skip the photo). Fill in the fields, then tick at least one option under Visible mold or debris. Click "Get Recommendation".'
+			body: 'Sign in, open Recommend, then take or upload a clear photo of the grounds (or skip the photo). Check the photo, fill in the fields, then tick at least one option under Visible mold or debris. Click "Get Recommendation".'
 		},
 		{
 			title: 'Look at the results',
@@ -286,7 +286,7 @@
 		},
 		{
 			q: 'Which fields are filled in automatically?',
-			a: 'When the photo check is available, it can suggest the Visible mold or debris and Materials mixed in options. Those are marked "From photo". You can still change everything, and the mark disappears once you change that option.'
+			a: 'When the photo check is available, it first confirms that the photo shows spent coffee grounds, then it can suggest the Visible mold or debris and Materials mixed in options. Those are marked "From photo". You can still change everything, and the mark disappears once you change that option.'
 		},
 		{
 			q: 'Are the scores real measurements?',
@@ -306,7 +306,7 @@
 		},
 		{
 			q: 'What does the photo check button do?',
-			a: 'When the photo check is available, it looks at the photo for mold, debris and useful materials, then pre-fills those options. You can always review and change them. If it is not available, the button explains that and you can still fill in the form yourself.'
+			a: 'When the photo check is available, it first checks that the photo shows spent coffee grounds. If it does, it looks for mold, debris and useful materials, then pre-fills those options. You can always review and change them. If it cannot confirm the grounds or is not available, upload a clearer photo or skip the photo and enter the details yourself.'
 		},
 		{
 			q: 'How do I change my password or delete my account?',
@@ -334,6 +334,10 @@
 		{
 			issue: 'The photo check is unavailable',
 			fix: 'Skip the photo section and fill in the form yourself. Everything else still works.'
+		},
+		{
+			issue: 'The photo check cannot spot spent coffee grounds',
+			fix: 'Use a clear photo taken from above with the grounds spread on a plain surface, or skip the photo and fill in the form yourself.'
 		},
 		{
 			issue: 'The scores seem low everywhere',

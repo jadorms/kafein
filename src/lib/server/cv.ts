@@ -3,9 +3,8 @@ import { env } from '$env/dynamic/private';
 /**
  * Computer-vision bridge for the SCG photo step.
  *
- * The YOLO model itself is not bundled with this repository. Point
- * CV_SERVICE_URL at an inference service (for example a small Python
- * `ultralytics`/ONNX server) that accepts:
+ * Configure either the Roboflow workflow credentials or CV_SERVICE_URL for
+ * an inference service that accepts:
  *
  *   POST { image: string (data URL), confidence: number, iou: number, imgsz: number }
  *
@@ -55,7 +54,11 @@ function numberFromEnv(value: string | undefined, fallback: number): number {
 function config() {
 	return {
 		serviceUrl: env.CV_SERVICE_URL?.replace(/\/+$/, '') ?? '',
-		model: env.CV_MODEL_NAME ?? 'YOLOv26m',
+		roboflowApiKey: env.ROBOFLOW_API_KEY ?? '',
+		roboflowWorkflowUrl:
+			env.ROBOFLOW_WORKFLOW_URL ??
+			'https://serverless.roboflow.com/martins-workspace-scpui/workflows/scg-tf9eg',
+		model: env.CV_MODEL_NAME ?? (env.ROBOFLOW_API_KEY ? 'Roboflow SCG Workflow' : 'YOLOv26m'),
 		confidence: numberFromEnv(env.CV_CONFIDENCE, 0.35),
 		iou: numberFromEnv(env.CV_IOU, 0.45),
 		imageSize: Math.round(numberFromEnv(env.CV_IMAGE_SIZE, 640)),
@@ -63,14 +66,19 @@ function config() {
 	};
 }
 
+function usesRoboflow(cfg = config()): boolean {
+	return cfg.roboflowApiKey.length > 0 && cfg.roboflowWorkflowUrl.length > 0;
+}
+
 export function cvIsConfigured(): boolean {
-	return config().serviceUrl.length > 0;
+	const cfg = config();
+	return usesRoboflow(cfg) || cfg.serviceUrl.length > 0;
 }
 
 export function getCvStatus() {
 	const cfg = config();
 	return {
-		configured: cfg.serviceUrl.length > 0,
+		configured: usesRoboflow(cfg) || cfg.serviceUrl.length > 0,
 		model: cfg.model,
 		confidence: cfg.confidence,
 		iou: cfg.iou,
@@ -98,20 +106,44 @@ function emptyAnalysis(reason?: string): CvAnalysis {
 	};
 }
 
-function asDetectionArray(payload: unknown): CvDetection[] {
-	if (Array.isArray(payload)) return payload as CvDetection[];
-	if (!payload || typeof payload !== 'object') return [];
+function asDetectionArray(payload: unknown, depth = 0): unknown[] {
+	if (Array.isArray(payload)) return payload;
+	if (!payload || typeof payload !== 'object' || depth > 8) return [];
 
 	const record = payload as Record<string, unknown>;
-	const candidates = record.detections ?? record.results ?? record.predictions;
-	return Array.isArray(candidates) ? (candidates as CvDetection[]) : [];
+	for (const key of ['detections', 'results', 'predictions']) {
+		if (Array.isArray(record[key])) return record[key] as unknown[];
+	}
+
+	for (const key of ['detections', 'results', 'predictions']) {
+		const nested = record[key];
+		if (nested && typeof nested === 'object') {
+			const detections = asDetectionArray(nested, depth + 1);
+			if (detections.length > 0) return detections;
+		}
+	}
+
+	for (const key of ['outputs', 'output', 'result', 'value']) {
+		const nested = record[key];
+		if (Array.isArray(nested)) {
+			return nested.flatMap((output) => asDetectionArray(output, depth + 1));
+		}
+		if (nested && typeof nested === 'object') {
+			const detections = asDetectionArray(nested, depth + 1);
+			if (detections.length > 0) return detections;
+		}
+	}
+
+	return [];
 }
 
 function normalizeDetection(raw: unknown): CvDetection | null {
 	if (!raw || typeof raw !== 'object') return null;
 	const record = raw as Record<string, unknown>;
-	const label = String(record.label ?? record.class ?? record.name ?? '').trim();
-	const confidence = Number(record.confidence ?? record.score ?? 0);
+	const label = String(
+		record.label ?? record.class ?? record.class_name ?? record.className ?? record.name ?? ''
+	).trim();
+	const confidence = Number(record.confidence ?? record.class_confidence ?? record.score ?? 0);
 
 	if (!label || !Number.isFinite(confidence)) return null;
 
@@ -127,9 +159,11 @@ function deriveProperties(detections: CvDetection[]) {
 	const labels = detections.map((detection) => detection.label.toLowerCase());
 
 	const mold = labels.some((label) => label.includes('mold') || label.includes('mould'));
-	const coffeeGrounds = labels.some(
-		(label) => label.includes('coffee') || label.includes('ground') || label.includes('scg')
-	);
+	const coffeeGrounds =
+		mold ||
+		labels.some(
+			(label) => label.includes('coffee') || label.includes('ground') || label.includes('scg')
+		);
 
 	const foreign = new Set<string>();
 	for (const [index, label] of labels.entries()) {
@@ -161,8 +195,9 @@ function deriveProperties(detections: CvDetection[]) {
 
 export async function analyzeScgImage(imageDataUrl: string): Promise<CvAnalysis> {
 	const cfg = config();
+	const roboflow = usesRoboflow(cfg);
 
-	if (!cfg.serviceUrl) {
+	if (!roboflow && !cfg.serviceUrl) {
 		return emptyAnalysis(
 			'Automatic photo check is not set up yet. You can still enter the details yourself.'
 		);
@@ -175,25 +210,50 @@ export async function analyzeScgImage(imageDataUrl: string): Promise<CvAnalysis>
 	}
 
 	try {
-		const response = await fetch(`${cfg.serviceUrl}/predict`, {
-			method: 'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				image: imageDataUrl,
-				confidence: cfg.confidence,
-				iou: cfg.iou,
-				imgsz: cfg.imageSize
-			}),
-			signal: AbortSignal.timeout(20_000)
-		});
+		const image = /^data:image\/[^;,]+;base64,(.+)$/s.exec(imageDataUrl)?.[1];
+		if (roboflow && !image) {
+			return emptyAnalysis('The uploaded image must be a base64-encoded data URL.');
+		}
+
+		const response = roboflow
+			? await fetch(cfg.roboflowWorkflowUrl, {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						Authorization: `Bearer ${cfg.roboflowApiKey}`
+					},
+					body: JSON.stringify({
+						inputs: {
+							image: { type: 'base64', value: image }
+						}
+					}),
+					signal: AbortSignal.timeout(20_000)
+				})
+			: await fetch(`${cfg.serviceUrl}/predict`, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({
+						image: imageDataUrl,
+						confidence: cfg.confidence,
+						iou: cfg.iou,
+						imgsz: cfg.imageSize
+					}),
+					signal: AbortSignal.timeout(20_000)
+				});
 
 		if (!response.ok) {
+			if (roboflow) {
+				console.error('Roboflow workflow error response:', await response.text());
+			}
 			return emptyAnalysis(
 				'The photo check is not available right now. You can still enter the details yourself.'
 			);
 		}
 
 		const payload = await response.json();
+		if (roboflow) {
+			console.info('Roboflow workflow response:', JSON.stringify(payload, null, 2));
+		}
 		const detections = asDetectionArray(payload)
 			.map(normalizeDetection)
 			.filter((detection): detection is CvDetection => detection !== null)
