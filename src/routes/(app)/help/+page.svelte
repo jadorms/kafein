@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import PrinterIcon from '@iconify-svelte/mdi/printer';
@@ -12,8 +13,49 @@
 
 	let search = $state('');
 
-	function printHelp() {
+	let previousOpenStates = new Map<HTMLDetailsElement, boolean>();
+
+	function expandAllForPrint() {
+		previousOpenStates.clear();
+		document.querySelectorAll<HTMLDetailsElement>('.help-print-root details').forEach((el) => {
+			previousOpenStates.set(el, el.open);
+			el.open = true;
+		});
+	}
+
+	function restoreAfterPrint() {
+		previousOpenStates.forEach((wasOpen, el) => {
+			el.open = wasOpen;
+		});
+		previousOpenStates.clear();
+	}
+
+	onMount(() => {
+		const mediaQuery = window.matchMedia('print');
+		const handleChange = (e: MediaQueryListEvent) => {
+			if (e.matches) {
+				expandAllForPrint();
+			} else {
+				restoreAfterPrint();
+			}
+		};
+
+		window.addEventListener('beforeprint', expandAllForPrint);
+		window.addEventListener('afterprint', restoreAfterPrint);
+		mediaQuery.addEventListener('change', handleChange);
+
+		return () => {
+			window.removeEventListener('beforeprint', expandAllForPrint);
+			window.removeEventListener('afterprint', restoreAfterPrint);
+			mediaQuery.removeEventListener('change', handleChange);
+		};
+	});
+
+	function handlePrint() {
+		expandAllForPrint();
 		window.print();
+		// Fallback cleanup in case afterprint is not fired in an embedded viewer.
+		setTimeout(restoreAfterPrint, 500);
 	}
 
 	// Jump-to links
@@ -388,7 +430,7 @@
 	);
 </script>
 
-<div class="mx-auto w-full max-w-5xl p-6 text-ink print:p-0 print:text-neutral-900">
+<div class="help-print-root mx-auto w-full max-w-5xl p-6 text-ink print:p-0 print:text-neutral-900">
 	<!-- On-screen controls -->
 	<div class="mb-6 flex flex-wrap items-start justify-between gap-4 print:hidden">
 		<div>
@@ -400,7 +442,7 @@
 		<div class="flex flex-wrap gap-2">
 			<BaseButton palette="matcha" onclick={() => goto(resolve('/(app)/recommend'))}>Get a recommendation</BaseButton>
 			<BaseButton palette="navy" onclick={() => goto(resolve('/(app)/history'))}>Open history</BaseButton>
-			<BaseButton palette="mocha" onclick={printHelp}>
+			<BaseButton palette="mocha" onclick={handlePrint}>
 				<span class="flex items-center gap-1.5">
 					<PrinterIcon class="h-4 w-4" />
 					Print / Save PDF
@@ -709,6 +751,72 @@
 			padding: 0 !important;
 			width: 100% !important;
 			max-width: 100% !important;
+		}
+
+		.help-print-root {
+			max-width: 100% !important;
+			padding: 0.25in !important;
+			color: #18181b !important;
+			font-size: 10.5pt;
+			line-height: 1.45;
+		}
+
+		.help-print-root section {
+			background: #ffffff !important;
+			border: 1px solid #d4d4d8 !important;
+			padding: 1rem !important;
+			margin-bottom: 1rem !important;
+			border-radius: 6px !important;
+		}
+
+		.help-print-root h1,
+		.help-print-root h2,
+		.help-print-root h3,
+		.help-print-root dt,
+		.help-print-root summary {
+			color: #18181b !important;
+			break-after: avoid;
+			page-break-after: avoid;
+		}
+
+		.help-print-root p,
+		.help-print-root dd,
+		.help-print-root li {
+			color: #27272a !important;
+		}
+
+		.help-print-root .text-cream,
+		.help-print-root .text-milk,
+		.help-print-root .text-milk\/75,
+		.help-print-root .text-milk\/60,
+		.help-print-root .text-caramel {
+			color: #18181b !important;
+		}
+
+		.help-print-root [class*='bg-ground'],
+		.help-print-root [class*='bg-espresso'],
+		.help-print-root [class*='bg-caramel'] {
+			background: #f8fafc !important;
+			border-color: #cbd5e1 !important;
+		}
+
+		.help-print-root li,
+		.help-print-root dl > div,
+		.help-print-root details,
+		.help-print-root .grid > div {
+			break-inside: avoid;
+			page-break-inside: avoid;
+		}
+
+		.help-print-root .grid {
+			grid-template-columns: 1fr !important;
+			gap: 0.6rem !important;
+		}
+
+		.help-print-root details > p {
+			display: block !important;
+			padding-left: 0.5rem;
+			border-left: 2px solid #cbd5e1;
 		}
 	}
 </style>

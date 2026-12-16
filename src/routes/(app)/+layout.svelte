@@ -36,7 +36,7 @@
 <!-- <svelte:head><link rel="icon" href={favicon} /></svelte:head> -->
 
 <div
-	class="flex min-h-screen flex-row overflow-x-hidden bg-hazelnut text-ink not-only:font-sans"
+	class="flex min-h-screen flex-row overflow-x-hidden bg-hazelnut text-ink not-only:font-sans print:block print:min-h-0 print:overflow-visible print:bg-white"
 >
 	<!-- Navigation Bar -->
 	<nav
@@ -45,7 +45,7 @@
 		w-64 flex-col gap-4 rounded-r-lg h-[calc(100vh-2rem)] fixed top-4 bottom-4 left-0 flex-none
 		bg-espresso
 		overflow-hidden
-		p-4 text-ink transition-all`,
+		p-4 text-ink transition-all print:hidden`,
 			(navCollapsed && 'max-w-16 items-center') || 'min-w-64'
 		]}
 	>
@@ -97,15 +97,6 @@
 					><DatasetIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
 				>
 			{/if}
-			<!-- <NavigationTab href={resolve("/(app)/users")} label="Users" {navCollapsed}
-				><UsersIcon class="h-8 text-ink-soft" /></NavigationTab
-			>
-			<NavigationTab href={resolve("/(app)/tools")} label="Tools" {navCollapsed}
-				><ToolsIcon class="h-8 text-ink-soft" /></NavigationTab
-			> -->
-			<!-- <NavigationTab href={resolve("/(app)/experiments")} label="Experiments" {navCollapsed}
-				><FileReportIcon class="h-8 text-ink-soft" /></NavigationTab
-			> -->
 		</div>
 
 		<!-- Minimize Bar -->
@@ -113,18 +104,18 @@
 			<!-- Log Out Button -->
 			<div class="flex items-center gap-1 rounded-full" title={`${data.user.username} (${data.user.role})`}>
 				<UserCircleIcon class="h-4" />
-			{#if !navCollapsed}
-				<span transition:fade class="truncate">{data.user.username}</span>
-				<span
-					class="shrink-0 rounded-full px-2 py-0.5 text-[0.6rem] font-bold tracking-wide uppercase {data.user
-						.role === 'admin'
-						? 'bg-matcha text-ink'
-						: 'bg-mocha text-ink/70'}"
-				>
-					{data.user.role === 'admin' ? 'Admin' : 'User'}
-				</span>
-			{/if}
-		</div>
+				{#if !navCollapsed}
+					<span transition:fade class="truncate">{data.user.username}</span>
+					<span
+						class="shrink-0 rounded-full px-2 py-0.5 text-[0.6rem] font-bold tracking-wide uppercase {data.user
+							.role === 'admin'
+							? 'bg-matcha text-ink'
+							: 'bg-mocha text-ink/70'}"
+					>
+						{data.user.role === 'admin' ? 'Admin' : 'User'}
+					</span>
+				{/if}
+			</div>
 
 			<button class="w-fit rounded-md p-2 hover:bg-mocha" onclick={toggleNav}>
 				{#if navCollapsed}
@@ -137,7 +128,12 @@
 	</nav>
 
 	<!-- Main Content -->
-	<main class={['m-4 ml-20 min-w-0 flex-1 rounded-lg bg-espresso text-ink p-4', !navCollapsed && 'ml-68']}>
+	<main
+		class={[
+			'm-4 ml-20 min-w-0 flex-1 rounded-lg bg-espresso text-ink p-4 print:m-0 print:ml-0 print:w-full print:rounded-none print:bg-white print:p-0 print:text-black',
+			!navCollapsed && 'ml-68'
+		]}
+	>
 		{@render children()}
 	</main>
 </div>
