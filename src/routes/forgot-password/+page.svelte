@@ -19,15 +19,15 @@
 	});
 </script>
 
-<div class="flex min-h-dvh items-center justify-center bg-surface-deep px-4 py-8 text-cream">
-	<div class="w-full max-w-lg overflow-hidden rounded-xl border-2 border-line bg-surface shadow-2xl">
+<div class="flex min-h-dvh items-center justify-center bg-surface-deep px-4 py-8 text-ink">
+	<div class="w-full max-w-lg overflow-hidden rounded-xl border border-line bg-surface shadow-sm">
 		<div class="border-b-2 border-line bg-surface-sunken px-6 py-4 text-center">
-			<div class="font-serif text-3xl font-bold text-caramel">KafeIn</div>
+			<div class="font-serif text-3xl font-bold text-ink">KafeIn</div>
 		</div>
 
 		<div class="flex flex-col items-center gap-4 px-6 pt-5 pb-6">
-			<h1 class="font-serif text-3xl text-cream">Password Reset</h1>
-			<p class="max-w-md text-center text-sm leading-6 text-cream/75">
+			<h1 class="font-serif text-3xl text-ink">Password Reset</h1>
+			<p class="max-w-md text-center text-sm leading-6 text-ink/75">
 				Enter your username, answer your security question, and set a new password.
 			</p>
 
@@ -65,10 +65,10 @@
 			{#if currentForm?.security_question}
 				<div transition:slide class="flex w-full flex-col gap-4">
 					<div class="w-full rounded-lg border border-line bg-surface-sunken/80 p-4">
-						<div class="text-xs font-semibold tracking-wider text-caramel uppercase">
+						<div class="text-xs font-semibold tracking-wider text-ink uppercase">
 							Security Question
 						</div>
-						<div class="mt-1 text-base leading-relaxed text-cream">
+						<div class="mt-1 text-base leading-relaxed text-ink">
 							{currentForm.security_question}
 						</div>
 					</div>
@@ -119,7 +119,7 @@
 
 			{#if currentForm?.error}
 				<div
-					class="w-full rounded-lg border-2 border-danger-line bg-danger-deep px-4 py-3 text-center text-sm text-cream"
+					class="w-full rounded-lg border border-danger-line bg-danger-deep px-4 py-3 text-center text-sm text-ink"
 					role="alert"
 				>
 					{currentForm.error}
@@ -128,7 +128,7 @@
 
 			{#if currentForm?.success}
 				<div
-					class="w-full rounded-lg border-2 border-success-line bg-success px-4 py-3 text-center text-sm text-cream"
+					class="w-full rounded-lg border border-success-line bg-success px-4 py-3 text-center text-sm text-ink"
 					role="status"
 				>
 					{currentForm.success}
@@ -136,7 +136,7 @@
 			{/if}
 
 			<div class="pt-1 text-center">
-				<a href="/login" class="text-sm text-caramel underline-offset-4 hover:underline">
+				<a href="/login" class="text-sm text-ink underline-offset-4 hover:underline">
 					Already know your password?
 				</a>
 			</div>

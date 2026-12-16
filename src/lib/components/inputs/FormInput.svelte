@@ -36,7 +36,7 @@
 		class: className = '',
 		pdfMode = false,
 		inputClass = '',
-		labelClass = 'mb-4 text-2xl font-semibold text-caramel',
+		labelClass = 'mb-4 text-2xl font-semibold text-ink',
 		hint = '',
 		children,
 		...restProps
@@ -49,11 +49,11 @@
 
 	// Consolidated common class configurations
 	let baseInputClasses = $derived([
-		'coffee-input w-full rounded-lg border-2 text-[1.05rem] p-3 outline-none transition-all duration-200',
-		'placeholder:text-cream/40',
+		'coffee-input w-full rounded-lg border text-[1.05rem] p-3 outline-none transition-all duration-200',
+		'placeholder:text-ink/40',
 		disabled
-			? 'border-line-soft/50 bg-surface-sunken text-cream/40 cursor-not-allowed'
-			: `border-line text-cream hover:border-line-strong focus:border-caramel focus:ring-2 focus:ring-caramel/20 ${bgClass}`,
+			? 'border-line-soft/50 bg-surface-sunken text-ink/40 cursor-not-allowed'
+			: `border-line text-ink hover:border-line-strong focus:border-caramel focus:ring-2 focus:ring-caramel/20 ${bgClass}`,
 		isPassword && 'pr-12',
 		isSelect && 'pr-10',
 		inputClass
@@ -72,7 +72,7 @@
 		>
 			{label}
 			{#if required}
-				<span class="text-danger ml-0.5" aria-hidden="true">*</span>
+				<span class="text-ink ml-0.5" aria-hidden="true">*</span>
 			{/if}
 		</label>
 	{/if}
@@ -81,7 +81,7 @@
 		{#if pdfMode}
 			<div
 				class={[
-					'flex min-h-[3.25rem] w-full items-center rounded-lg border-2 border-line p-3 text-[1.05rem] text-cream',
+					'flex min-h-[3.25rem] w-full items-center rounded-lg border border-line p-3 text-[1.05rem] text-ink',
 					bgClass,
 					inputClass
 				]}
@@ -131,7 +131,7 @@
 					title="{showPassword ? 'Hide' : 'Show'} password"
 					aria-label="{showPassword ? 'Hide' : 'Show'} password"
 					{disabled}
-					class="flex cursor-pointer items-center justify-center border-none bg-transparent p-1 text-cream/70 transition-transform outline-none hover:text-cream active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+					class="flex cursor-pointer items-center justify-center border-none bg-transparent p-1 text-ink/70 transition-transform outline-none hover:text-ink active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
 					onclick={(e) => {
 						e.preventDefault();
 						showPassword = !showPassword;
@@ -148,13 +148,13 @@
 
 		{#if isSelect}
 			<div class="pointer-events-none absolute inset-y-0 right-3.5 flex items-center">
-				<span class="icon-[mdi--chevron-down] text-xl text-cream/80"></span>
+				<span class="icon-[mdi--chevron-down] text-xl text-ink/80"></span>
 			</div>
 		{/if}
 	</div>
 
 	{#if hint}
-		<p class="mt-1.5 text-sm leading-snug text-cream/70">{hint}</p>
+		<p class="mt-1.5 text-sm leading-snug text-ink/70">{hint}</p>
 	{/if}
 
 	{#if disabled && name && value}
@@ -163,13 +163,13 @@
 </div>
 
 <style>
-	/* Ensures native select dropdown options and number spinners match the dark coffee theme */
+	/* Keeps native select options and number spinners on the light pastel theme */
 	.coffee-input {
-		color-scheme: dark;
+		color-scheme: light;
 	}
 
 	.coffee-input :global(option) {
 		background-color: var(--color-surface);
-		color: var(--color-cream);
+		color: var(--color-ink);
 	}
 </style>

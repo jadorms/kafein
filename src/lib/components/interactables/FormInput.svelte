@@ -43,7 +43,7 @@
 
 	// Consolidated common class configurations
 	let baseInputClasses = $derived(
-		`peer w-full rounded-lg border-2 font-serif text-[1.05rem] p-3 outline-none transition-colors duration-300 not-focus:placeholder:text-transparent placeholder:text-grey-300` +
+		`peer w-full rounded-lg border font-serif text-[1.05rem] p-3 outline-none transition-colors duration-300 not-focus:placeholder:text-transparent placeholder:text-grey-300` +
 			(disabled
 				? 'border-gray-300 bg-gray-100 text-gray-500 cursor-not-allowed'
 				: ['border-gray-900 text-gray-900 focus:border-button-accent', bgClass]) +
@@ -54,7 +54,7 @@
 <div class="relative block w-full {className}">
 	{#if pdfMode}
 		<div
-			class="peer flex w-full items-center rounded-lg border-2 border-gray-900 p-3 font-serif text-[1.05rem] {bgClass} {inputClass}"
+			class="peer flex w-full items-center rounded-lg border border-gray-900 p-3 font-serif text-[1.05rem] {bgClass} {inputClass}"
 		>
 			<span class="leading-normal text-gray-900">{value || ' '}</span>
 		</div>
@@ -105,7 +105,7 @@
 	>
 		{label}
 		{#if required}
-			<span class="text-danger" aria-hidden="true">*</span>
+			<span class="text-ink" aria-hidden="true">*</span>
 		{/if}
 	</label>
 

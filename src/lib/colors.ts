@@ -1,53 +1,53 @@
 export const colors = {
-  // Dark Colors (Dark -> Light)
-  ground: '#241a15',
-  espresso: '#3a2822',
-  hazelnut: '#4d372e',
-  mocha: '#6f4e37',
+  // Soft coffee pastels for surfaces
+  ground: '#F4E8DC',
+  espresso: '#FFFFFF',
+  hazelnut: '#FAF5F0',
+  mocha: '#E9D9CA',
 
-  // Light Colors (Light -> Dark)
-  milk: '#FAF5EE',
-  cream: '#F3EBDF',
-  oat: '#E2D5C6',
-  almond: '#CFBBA7',
+  // Readable ink tones for text and chart labels
+  milk: '#3B3330',
+  cream: '#4B423D',
+  oat: '#7A6B62',
+  almond: '#A89382',
 
-  // Neutral Colors
-  slate: '#9a918a',
+  // Neutral
+  slate: '#E7E1DC',
 
-  // Accents
-  berry: '#9c2b45',
-  spice: '#a84f2d',
-  caramel: '#d8a15c',
-  'caramel-soft': '#e0b489',
-  matcha: '#5f7d55',
-  navy: '#2f4a70',
-  lavender: '#a294a8',
+  // Pastel accents
+  berry: '#C77C90',
+  spice: '#C98C6E',
+  caramel: '#C79A5E',
+  'caramel-soft': '#F8ECDC',
+  matcha: '#6E9C78',
+  navy: '#7C9EB2',
+  lavender: '#B7A7CC',
 
   // Surfaces
-  surface: '#4a2e20',
-  'surface-raised': '#573726',
-  'surface-sunken': '#362016',
-  'surface-deep': '#2b1810',
+  surface: '#FFFFFF',
+  'surface-raised': '#FFFFFF',
+  'surface-sunken': '#FAF6F2',
+  'surface-deep': '#F2EBE4',
 
   // Lines
-  line: '#6e4833',
-  'line-strong': '#875940',
-  'line-soft': '#8c6249',
-  'line-muted': '#5c3d2e',
+  line: '#E7DDD3',
+  'line-strong': '#D8C6B6',
+  'line-soft': '#F0E9E2',
+  'line-muted': '#EEE5DC',
 
   // Status
-  success: '#34593f',
-  'success-line': '#4a7c59',
-  'success-raised': '#406e4e',
-  'success-bright': '#5c996e',
-  'success-soft': '#9be0af',
-  warning: '#8a6229',
-  danger: '#6e2b25',
-  'danger-line': '#8c3b32',
-  'danger-line-bright': '#a84a40',
-  'danger-deep': '#5e251f',
-  'danger-raised': '#752e27',
-  'danger-bright': '#b84a39',
-  'danger-soft': '#f29b94',
-  wet: '#2f5670'
+  success: '#DCEDE2',
+  'success-line': '#BCDCC7',
+  'success-raised': '#EAF6EE',
+  'success-bright': '#C8E6D2',
+  'success-soft': '#F0F8F3',
+  warning: '#F4E2BD',
+  danger: '#F7DFE2',
+  'danger-line': '#E9BFC5',
+  'danger-line-bright': '#F0CED3',
+  'danger-deep': '#FBEDee',
+  'danger-raised': '#F8E4E7',
+  'danger-bright': '#F2C8CD',
+  'danger-soft': '#FDF0F1',
+  wet: '#D9E8F1'
 } as const;

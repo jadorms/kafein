@@ -20,7 +20,7 @@
 </PageHeader>
 
 <p>Session Exporter</p>
-<select class="rounded-md border border-mocha bg-almond text-espresso" bind:value={selectedSession}>
+<select class="rounded-md border border-mocha bg-ground text-ink" bind:value={selectedSession}>
 	{#each sessions as session (session.session_id)}
 		<option value={session.session_id}>
 			ID "{session.session_id}",

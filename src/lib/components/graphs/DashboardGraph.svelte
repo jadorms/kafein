@@ -89,15 +89,15 @@
 </script>
 
 <div
-	class={`min-w-0 rounded-md border-2 p-2 ${themeColors.body}`}
+	class={`min-w-0 rounded-md border p-2 ${themeColors.body}`}
 	role="group"
 	onmouseenter={handleMouseEnter}
 	onmouseleave={handleMouseLeave}
 >
 	<div class="flex flex-row justify-between">
-		<h2 class="text-2xl font-semibold text-oat">{label}</h2>
+		<h2 class="text-2xl font-semibold text-ink-soft">{label}</h2>
 
-		<div class={`flex flex-row justify-between gap-2 rounded-md p-1 px-2 text-milk ${themeColors.info}`}>
+		<div class={`flex flex-row justify-between gap-2 rounded-md p-1 px-2 text-ink ${themeColors.info}`}>
 			<div class="flex flex-col justify-between text-xs">
 				<div>
 					<ArrowCollapseUpIcon class="inline-block h-3" /> Max:
@@ -111,10 +111,10 @@
 			<div
 				class="flex items-center gap-1 text-sm font-semibold
 	                    {dataTrend === 'Rising'
-					? 'text-berry'
+					? 'text-ink'
 					: dataTrend === 'Falling'
-						? 'text-matcha'
-						: 'text-milk/70'}"
+						? 'text-ink'
+						: 'text-ink/70'}"
 			>
 				{#if dataTrend === 'Rising'}
 					<ArrowUpIcon class="h-5" />

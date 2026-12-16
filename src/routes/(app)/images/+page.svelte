@@ -44,9 +44,9 @@
 	}
 
 	const classBadge: Record<string, string> = {
-		'Wet SCG': 'bg-wet text-cream',
-		'Dry SCG': 'bg-success text-cream',
-		Mold: 'bg-danger text-cream'
+		'Wet SCG': 'bg-wet text-ink',
+		'Dry SCG': 'bg-success text-ink',
+		Mold: 'bg-danger text-ink'
 	};
 
 	async function deleteImage(id: string) {
@@ -75,43 +75,43 @@
 <PageHeader pageTitle="Photos" description="Every photo you saved with a recommendation" />
 
 <section class="mt-8 px-12 pb-12">
-	<div class="flex flex-wrap items-end justify-between gap-4 rounded-xl border-2 border-line bg-surface p-5">
+	<div class="flex flex-wrap items-end justify-between gap-4 rounded-xl border border-line bg-surface p-5">
 		<div class="min-w-64 flex-1">
-			<label class="mb-1 block text-sm font-medium text-cream/70" for="imageSearch">
+			<label class="mb-1 block text-sm font-medium text-ink/70" for="imageSearch">
 				Search photos
 			</label>
 			<div class="relative">
 				<div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-					<SearchIcon class="h-5 text-cream/60" />
+					<SearchIcon class="h-5 text-ink/60" />
 				</div>
 				<input
 					id="imageSearch"
 					type="text"
 					bind:value={searchQuery}
 					placeholder="Search by batch, note or grounds type"
-					class="block w-full rounded-md border border-line bg-surface-sunken py-2 pr-3 pl-10 text-sm text-cream placeholder-cream/40 focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
+					class="block w-full rounded-md border border-line bg-surface-sunken py-2 pr-3 pl-10 text-sm text-ink placeholder-ink-faint/40 focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
 				/>
 			</div>
 		</div>
-		<p class="text-sm text-cream/60">{totalSize}</p>
+		<p class="text-sm text-ink/60">{totalSize}</p>
 	</div>
 
 	{#if data.images.length === 0}
-		<div class="mt-6 rounded-xl border-2 border-dashed border-line p-10 text-center text-cream/70">
+		<div class="mt-6 rounded-xl border border-dashed border-line p-10 text-center text-ink/70">
 			<p class="text-lg">No photos saved yet.</p>
 			<p class="mt-1 text-sm">
 				Photos you attach when creating a recommendation appear here.
-				<a class="underline hover:text-caramel" href={resolve('/(app)/recommend')}>Create one now</a>.
+				<a class="underline hover:text-ink" href={resolve('/(app)/recommend')}>Create one now</a>.
 			</p>
 		</div>
 	{:else if filtered.length === 0}
-		<div class="mt-6 rounded-xl border-2 border-dashed border-line p-10 text-center text-cream/70">
+		<div class="mt-6 rounded-xl border border-dashed border-line p-10 text-center text-ink/70">
 			No photos match “{searchQuery}”.
 		</div>
 	{:else}
 		<div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
 			{#each filtered as image (image.id)}
-				<article class="flex flex-col overflow-hidden rounded-xl border-2 border-line bg-surface">
+				<article class="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
 					<a
 						class="block aspect-4/3 overflow-hidden bg-surface-sunken"
 						href={image.recommendation
@@ -134,30 +134,30 @@
 								<span
 									class="rounded px-2 py-0.5 text-xs font-bold {classBadge[
 										image.recommendation.classification
-									] ?? 'bg-line text-cream'}"
+									] ?? 'bg-line text-ink'}"
 								>
 									{image.recommendation.classification}
 								</span>
 							{:else}
-								<span class="rounded bg-line px-2 py-0.5 text-xs text-cream/70">
+								<span class="rounded bg-line px-2 py-0.5 text-xs text-ink/70">
 									Type not set
 								</span>
 							{/if}
-							<span class="text-xs text-cream/50">{formatSize(image.sizeBytes)}</span>
+							<span class="text-xs text-ink/50">{formatSize(image.sizeBytes)}</span>
 						</div>
 
 						{#if image.recommendation}
 							<a
-								class="truncate text-sm font-semibold text-cream hover:text-caramel"
+								class="truncate text-sm font-semibold text-ink hover:text-ink"
 								href={resolve('/(app)/history/[id]', { id: image.recommendation.id })}
 							>
 								{image.recommendation.note || image.recommendation.batch}
 							</a>
 						{:else}
-							<p class="text-sm text-cream/50 italic">Not linked to a saved recommendation</p>
+							<p class="text-sm text-ink/50 italic">Not linked to a saved recommendation</p>
 						{/if}
 
-						<p class="mt-auto text-xs text-cream/50">{formatDate(image.createdAt)}</p>
+						<p class="mt-auto text-xs text-ink/50">{formatDate(image.createdAt)}</p>
 
 						<div class="flex justify-end">
 							<BaseButton

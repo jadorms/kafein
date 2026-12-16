@@ -20,22 +20,22 @@
 
 	const variantClasses = {
 		primary:
-			'border-caramel bg-caramel text-surface-deep enabled:hover:bg-caramel-soft enabled:hover:border-caramel-soft',
+			'border-caramel bg-caramel text-ink enabled:hover:bg-caramel-soft enabled:hover:border-caramel-soft',
 		secondary:
-			'border-line bg-surface text-cream enabled:hover:bg-surface-raised enabled:hover:border-line-strong',
+			'border-line bg-surface text-ink enabled:hover:bg-surface-raised enabled:hover:border-line-strong',
 		danger:
-			'border-danger-line bg-danger-deep text-cream enabled:hover:bg-danger-raised enabled:hover:border-danger-line-bright',
+			'border-danger-line bg-danger-deep text-ink enabled:hover:bg-danger-raised enabled:hover:border-danger-line-bright',
 		success:
-			'border-success-line bg-success text-cream enabled:hover:bg-success-raised enabled:hover:border-success-bright'
+			'border-success-line bg-success text-ink enabled:hover:bg-success-raised enabled:hover:border-success-bright'
 	};
 </script>
 
 <button
 	{...rest}
 	class={[
-		'flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 px-6 py-2.5 text-center font-serif text-[1.05rem] font-semibold shadow-sm transition-all duration-200',
+		'flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-6 py-2.5 text-center font-serif text-[1.05rem] font-semibold shadow-sm transition-all duration-200',
 		'enabled:active:scale-[0.98]',
-		'disabled:cursor-not-allowed disabled:border-line-muted/40 disabled:bg-surface-sunken disabled:text-cream/40 disabled:shadow-none',
+		'disabled:cursor-not-allowed disabled:border-line-muted/40 disabled:bg-surface-sunken disabled:text-ink/40 disabled:shadow-none',
 		colorOverride ?? variantClasses[variant],
 		additionalClass,
 		className

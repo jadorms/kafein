@@ -37,7 +37,7 @@
 <!-- <svelte:head><link rel="icon" href={favicon} /></svelte:head> -->
 
 <div
-	class="flex min-h-screen flex-row overflow-x-hidden bg-hazelnut text-espresso not-only:font-sans"
+	class="flex min-h-screen flex-row overflow-x-hidden bg-hazelnut text-ink not-only:font-sans"
 >
 	<!-- Navigation Bar -->
 	<nav
@@ -46,7 +46,7 @@
 		w-64 flex-col gap-4 rounded-r-lg h-[calc(100vh-2rem)] fixed top-4 bottom-4 left-0 flex-none
 		bg-espresso
 		overflow-hidden
-		p-4 text-milk transition-all`,
+		p-4 text-ink transition-all`,
 			(navCollapsed && 'max-w-16 items-center') || 'min-w-64'
 		]}
 	>
@@ -59,35 +59,35 @@
 		</h1>
 
 		<!-- Tabs -->
-		<div class="flex min-h-0 flex-col justify-start gap-4 overflow-y-auto text-2xl text-cream">
+		<div class="flex min-h-0 flex-col justify-start gap-4 overflow-y-auto text-2xl text-ink">
 			<NavigationTab href={resolve("/(app)")} label="Home" {navCollapsed}
-				><HomeIcon class="h-5 w-5 text-almond" /></NavigationTab
+				><HomeIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
 			>
 			<NavigationTab href={resolve("/(app)/recommend")} label="Recommend" {navCollapsed}
-				><SparklesIcon class="h-5 w-5 text-almond" /></NavigationTab
+				><SparklesIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
 			>
 			<NavigationTab href={resolve("/(app)/history")} label="History" {navCollapsed}
-				><HistoryIcon class="h-5 w-5 text-almond" /></NavigationTab
+				><HistoryIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
 			>
 			<NavigationTab href={resolve("/(app)/images")} label="Images" {navCollapsed}
-				><ImageIcon class="h-5 w-5 text-almond" /></NavigationTab
+				><ImageIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
 			>
 			<NavigationTab href={resolve("/(app)/help")} label="Help" {navCollapsed}
-				><HelpIcon class="h-5 w-5 text-almond" /></NavigationTab
+				><HelpIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
 			>
 			<NavigationTab href={resolve("/(app)/guide")} label="Guide" {navCollapsed}
-				><GuideIcon class="h-5 w-5 text-almond" /></NavigationTab
+				><GuideIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
 			>
 			<NavigationTab href={resolve("/(app)/about")} label="About" {navCollapsed}
-				><InformationIcon class="h-5 w-5 text-almond" /></NavigationTab
+				><InformationIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
 			>
 			<NavigationTab href={resolve("/(app)/settings")} label="Settings" {navCollapsed}
-				><CogIcon class="h-5 w-5 text-almond" /></NavigationTab
+				><CogIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
 			>
 
 			{#if data.user.role === 'admin'}
 				<div
-					class="mt-2 flex items-center gap-2 border-t border-mocha/60 pt-3 text-[0.65rem] font-semibold tracking-[0.18em] text-cream/50 uppercase"
+					class="mt-2 flex items-center gap-2 border-t border-mocha/60 pt-3 text-[0.65rem] font-semibold tracking-[0.18em] text-ink/50 uppercase"
 				>
 					{#if !navCollapsed}
 						<ShieldAccountIcon class="h-3.5" />
@@ -95,20 +95,20 @@
 					{/if}
 				</div>
 				<NavigationTab href={resolve("/(app)/database")} label="Database" {navCollapsed}
-					><DatabaseIcon class="h-5 w-5 text-almond" /></NavigationTab
+					><DatabaseIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
 				>
 				<NavigationTab href={resolve("/(app)/dataset")} label="Dataset" {navCollapsed}
-					><DatasetIcon class="h-5 w-5 text-almond" /></NavigationTab
+					><DatasetIcon class="h-5 w-5 text-ink-soft" /></NavigationTab
 				>
 			{/if}
 			<!-- <NavigationTab href={resolve("/(app)/users")} label="Users" {navCollapsed}
-				><UsersIcon class="h-8 text-almond" /></NavigationTab
+				><UsersIcon class="h-8 text-ink-soft" /></NavigationTab
 			>
 			<NavigationTab href={resolve("/(app)/tools")} label="Tools" {navCollapsed}
-				><ToolsIcon class="h-8 text-almond" /></NavigationTab
+				><ToolsIcon class="h-8 text-ink-soft" /></NavigationTab
 			> -->
 			<!-- <NavigationTab href={resolve("/(app)/experiments")} label="Experiments" {navCollapsed}
-				><FileReportIcon class="h-8 text-almond" /></NavigationTab
+				><FileReportIcon class="h-8 text-ink-soft" /></NavigationTab
 			> -->
 		</div>
 
@@ -122,8 +122,8 @@
 				<span
 					class="shrink-0 rounded-full px-2 py-0.5 text-[0.6rem] font-bold tracking-wide uppercase {data.user
 						.role === 'admin'
-						? 'bg-matcha text-milk'
-						: 'bg-mocha text-cream/70'}"
+						? 'bg-matcha text-ink'
+						: 'bg-mocha text-ink/70'}"
 				>
 					{data.user.role === 'admin' ? 'Admin' : 'User'}
 				</span>
@@ -141,7 +141,7 @@
 	</nav>
 
 	<!-- Main Content -->
-	<main class={['m-4 ml-20 min-w-0 flex-1 rounded-lg bg-espresso text-milk p-4', !navCollapsed && 'ml-68']}>
+	<main class={['m-4 ml-20 min-w-0 flex-1 rounded-lg bg-espresso text-ink p-4', !navCollapsed && 'ml-68']}>
 		{@render children()}
 	</main>
 </div>

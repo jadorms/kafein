@@ -71,14 +71,14 @@
 
 <div class="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-2">
 	<!-- Unified Account Management Card -->
-	<section class="flex flex-col justify-between rounded-xl border-2 border-line bg-surface p-6">
+	<section class="flex flex-col justify-between rounded-xl border border-line bg-surface p-6">
 		<div class="space-y-8">
 			<!-- Header & Overview -->
 			<div>
 				<div class="flex flex-wrap items-start justify-between gap-4">
 					<div>
-						<h2 class="text-2xl font-semibold text-caramel">Your account</h2>
-						<p class="mt-1 text-sm text-cream/70">
+						<h2 class="text-2xl font-semibold text-ink">Your account</h2>
+						<p class="mt-1 text-sm text-ink/70">
 							View your details, or update your username, password or recovery question.
 						</p>
 					</div>
@@ -97,30 +97,30 @@
 
 				<dl class="mt-5 grid grid-cols-1 gap-3 rounded-lg border border-line bg-surface-sunken/70 p-4 sm:grid-cols-2">
 					<div>
-						<dt class="text-xs tracking-wide text-cream/60 uppercase">Username</dt>
-						<dd class="mt-0.5 font-mono text-lg text-cream">{data.profile.username}</dd>
+						<dt class="text-xs tracking-wide text-ink/60 uppercase">Username</dt>
+						<dd class="mt-0.5 font-mono text-lg text-ink">{data.profile.username}</dd>
 					</div>
 					<div>
-						<dt class="text-xs tracking-wide text-cream/60 uppercase">Member Since</dt>
-						<dd class="mt-0.5 text-lg text-cream">{data.profile.memberSince}</dd>
+						<dt class="text-xs tracking-wide text-ink/60 uppercase">Member Since</dt>
+						<dd class="mt-0.5 text-lg text-ink">{data.profile.memberSince}</dd>
 					</div>
 				</dl>
 			</div>
 
 			<!-- Change Username -->
 			<div class="border-t border-line/70 pt-6">
-				<h3 class="text-xl font-semibold text-caramel">Change Username</h3>
-				<p class="mt-1 text-sm text-cream/70">
+				<h3 class="text-xl font-semibold text-ink">Change Username</h3>
+				<p class="mt-1 text-sm text-ink/70">
 					Pick a new name for your account. Confirm it with your current password.
 				</p>
 
 				{#if actionData?.intent === 'username' && actionData?.error}
-					<p class="mt-3 rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream" role="alert">
+					<p class="mt-3 rounded-lg border border-danger-line bg-danger-deep p-3 text-sm text-ink" role="alert">
 						{actionData.error}
 					</p>
 				{/if}
 				{#if actionData?.intent === 'username' && actionData?.success}
-					<p class="mt-3 rounded-lg border-2 border-success-line bg-success p-3 text-sm text-cream" role="status">
+					<p class="mt-3 rounded-lg border border-success-line bg-success p-3 text-sm text-ink" role="status">
 						{actionData.success}
 					</p>
 				{/if}
@@ -152,18 +152,18 @@
 
 			<!-- Change Password -->
 			<div class="border-t border-line/70 pt-6">
-				<h3 class="text-xl font-semibold text-caramel">Change Password</h3>
-				<p class="mt-1 text-sm text-cream/70">
+				<h3 class="text-xl font-semibold text-ink">Change Password</h3>
+				<p class="mt-1 text-sm text-ink/70">
 					Changing your password signs you out on other devices.
 				</p>
 
 				{#if actionData?.intent === 'password' && actionData?.error}
-					<p class="mt-3 rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream" role="alert">
+					<p class="mt-3 rounded-lg border border-danger-line bg-danger-deep p-3 text-sm text-ink" role="alert">
 						{actionData.error}
 					</p>
 				{/if}
 				{#if actionData?.intent === 'password' && actionData?.success}
-					<p class="mt-3 rounded-lg border-2 border-success-line bg-success p-3 text-sm text-cream" role="status">
+					<p class="mt-3 rounded-lg border border-success-line bg-success p-3 text-sm text-ink" role="status">
 						{actionData.success}
 					</p>
 				{/if}
@@ -205,18 +205,18 @@
 
 			<!-- Change Security Question -->
 			<div class="border-t border-line/70 pt-6">
-				<h3 class="text-xl font-semibold text-caramel">Change Security Question</h3>
-				<p class="mt-1 text-sm text-cream/70">
+				<h3 class="text-xl font-semibold text-ink">Change Security Question</h3>
+				<p class="mt-1 text-sm text-ink/70">
 					Used to recover your account if you forget your password. Confirm with your current password first.
 				</p>
 
 				{#if actionData?.intent === 'securityQuestion' && actionData?.error}
-					<p class="mt-3 rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream" role="alert">
+					<p class="mt-3 rounded-lg border border-danger-line bg-danger-deep p-3 text-sm text-ink" role="alert">
 						{actionData.error}
 					</p>
 				{/if}
 				{#if actionData?.intent === 'securityQuestion' && actionData?.success}
-					<p class="mt-3 rounded-lg border-2 border-success-line bg-success p-3 text-sm text-cream" role="status">
+					<p class="mt-3 rounded-lg border border-success-line bg-success p-3 text-sm text-ink" role="status">
 						{actionData.success}
 					</p>
 				{/if}
@@ -237,13 +237,13 @@
 					/>
 
 					<div class="flex flex-col gap-1.5">
-						<label for="securityQuestionSelect" class="text-sm font-medium text-cream/90">
+						<label for="securityQuestionSelect" class="text-sm font-medium text-ink/90">
 							Security Question
 						</label>
 						<select
 							id="securityQuestionSelect"
 							bind:value={selectedQuestion}
-							class="w-full rounded-lg border-2 border-line bg-surface-sunken px-3.5 py-2.5 text-sm text-cream focus:border-caramel focus:outline-none"
+							class="w-full rounded-lg border border-line bg-surface-sunken px-3.5 py-2.5 text-sm text-ink focus:border-caramel focus:outline-none"
 						>
 							{#each SECURITY_QUESTIONS as question (question)}
 								<option value={question}>{question}</option>
@@ -284,18 +284,18 @@
 	</section>
 
 	<!-- Data Export & History Management Card -->
-	<section class="flex flex-col justify-between rounded-xl border-2 border-line bg-surface p-6">
+	<section class="flex flex-col justify-between rounded-xl border border-line bg-surface p-6">
 		<div class="space-y-8">
 			<div>
-				<h2 class="text-2xl font-semibold text-caramel">Download & manage your history</h2>
-				<p class="mt-1 text-sm text-cream/70">
+				<h2 class="text-2xl font-semibold text-ink">Download & manage your history</h2>
+				<p class="mt-1 text-sm text-ink/70">
 					Download a copy of your saved recommendations, or clear your history.
 				</p>
 
 				<div class="mt-5 rounded-lg border border-line bg-surface-sunken/70 p-4">
 					<div class="flex items-center justify-between">
-						<span class="text-xs tracking-wide text-cream/60 uppercase">Saved recommendations</span>
-						<span class="font-mono text-xl font-bold text-caramel">
+						<span class="text-xs tracking-wide text-ink/60 uppercase">Saved recommendations</span>
+						<span class="font-mono text-xl font-bold text-ink">
 							{data.historyCount ?? 0}
 						</span>
 					</div>
@@ -304,18 +304,18 @@
 
 			<!-- Export History -->
 			<div class="border-t border-line/70 pt-6">
-				<h3 class="text-xl font-semibold text-caramel">Download your history</h3>
-				<p class="mt-1 text-sm text-cream/70">
+				<h3 class="text-xl font-semibold text-ink">Download your history</h3>
+				<p class="mt-1 text-sm text-ink/70">
 					Choose a date range and order, then download a copy.
 				</p>
 
 				{#if (actionData?.intent === 'exportCsv' || actionData?.intent === 'exportJson') && actionData?.error}
-					<p class="mt-3 rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream" role="alert">
+					<p class="mt-3 rounded-lg border border-danger-line bg-danger-deep p-3 text-sm text-ink" role="alert">
 						{actionData.error}
 					</p>
 				{/if}
 				{#if (actionData?.intent === 'exportCsv' || actionData?.intent === 'exportJson') && actionData?.success}
-					<p class="mt-3 rounded-lg border-2 border-success-line bg-success p-3 text-sm text-cream" role="status">
+					<p class="mt-3 rounded-lg border border-success-line bg-success p-3 text-sm text-ink" role="status">
 						{actionData.success}
 					</p>
 				{/if}
@@ -323,7 +323,7 @@
 				<!-- Filter & Sort Controls -->
 				<div class="mt-4 grid grid-cols-1 gap-3 rounded-lg border border-line bg-surface-sunken/70 p-4 sm:grid-cols-3">
 					<div class="flex flex-col gap-1.5">
-						<label for="exportDateFrom" class="text-xs tracking-wide text-cream/75 uppercase">
+						<label for="exportDateFrom" class="text-xs tracking-wide text-ink/75 uppercase">
 							From Date
 						</label>
 						<input
@@ -331,12 +331,12 @@
 							type="date"
 							bind:value={exportDateFrom}
 							max={exportDateTo || undefined}
-							class="w-full rounded-lg border-2 border-line bg-surface-deep px-3 py-2 text-sm text-cream focus:border-caramel focus:outline-none"
+							class="w-full rounded-lg border border-line bg-surface-deep px-3 py-2 text-sm text-ink focus:border-caramel focus:outline-none"
 						/>
 					</div>
 
 					<div class="flex flex-col gap-1.5">
-						<label for="exportDateTo" class="text-xs tracking-wide text-cream/75 uppercase">
+						<label for="exportDateTo" class="text-xs tracking-wide text-ink/75 uppercase">
 							To Date
 						</label>
 						<input
@@ -344,18 +344,18 @@
 							type="date"
 							bind:value={exportDateTo}
 							min={exportDateFrom || undefined}
-							class="w-full rounded-lg border-2 border-line bg-surface-deep px-3 py-2 text-sm text-cream focus:border-caramel focus:outline-none"
+							class="w-full rounded-lg border border-line bg-surface-deep px-3 py-2 text-sm text-ink focus:border-caramel focus:outline-none"
 						/>
 					</div>
 
 					<div class="flex flex-col gap-1.5">
-						<label for="exportSortBy" class="text-xs tracking-wide text-cream/75 uppercase">
+						<label for="exportSortBy" class="text-xs tracking-wide text-ink/75 uppercase">
 							Sort By
 						</label>
 						<select
 							id="exportSortBy"
 							bind:value={exportSortBy}
-							class="w-full rounded-lg border-2 border-line bg-surface-deep px-3 py-2 text-sm text-cream focus:border-caramel focus:outline-none"
+							class="w-full rounded-lg border border-line bg-surface-deep px-3 py-2 text-sm text-ink focus:border-caramel focus:outline-none"
 						>
 							<option value="newest">Date: Newest First</option>
 							<option value="oldest">Date: Oldest First</option>
@@ -374,7 +374,7 @@
 									exportDateTo = '';
 									exportSortBy = 'newest';
 								}}
-								class="cursor-pointer text-xs font-medium text-caramel underline-offset-4 hover:underline"
+								class="cursor-pointer text-xs font-medium text-ink underline-offset-4 hover:underline"
 							>
 								Reset filter & sort
 							</button>
@@ -435,18 +435,18 @@
 
 			<!-- Clear All History -->
 			<div class="border-t border-line/70 pt-6">
-				<h3 class="text-xl font-semibold text-danger-soft">Clear Saved History</h3>
-				<p class="mt-1 text-sm text-cream/70">
+				<h3 class="text-xl font-semibold text-ink">Clear Saved History</h3>
+				<p class="mt-1 text-sm text-ink/70">
 					Permanently delete all saved recommendations and their photos. Your account stays.
 				</p>
 
 				{#if actionData?.intent === 'clearHistory' && actionData?.error}
-					<p class="mt-3 rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream" role="alert">
+					<p class="mt-3 rounded-lg border border-danger-line bg-danger-deep p-3 text-sm text-ink" role="alert">
 						{actionData.error}
 					</p>
 				{/if}
 				{#if actionData?.intent === 'clearHistory' && actionData?.success}
-					<p class="mt-3 rounded-lg border-2 border-success-line bg-success p-3 text-sm text-cream" role="status">
+					<p class="mt-3 rounded-lg border border-success-line bg-success p-3 text-sm text-ink" role="status">
 						{actionData.success}
 					</p>
 				{/if}
@@ -486,15 +486,15 @@
 	</section>
 
 	<!-- Danger Zone: Delete Account -->
-	<section class="rounded-xl border-2 border-danger-line bg-surface p-6 xl:col-span-2">
-		<h2 class="text-2xl font-semibold text-danger-soft">Delete Account</h2>
-		<p class="mt-1 text-sm text-cream/70">
+	<section class="rounded-xl border border-danger-line bg-surface p-6 xl:col-span-2">
+		<h2 class="text-2xl font-semibold text-ink">Delete Account</h2>
+		<p class="mt-1 text-sm text-ink/70">
 			This permanently deletes your account, your saved recommendations, and your uploaded photos. This cannot
 			be undone.
 		</p>
 
 		{#if actionData?.intent === 'delete' && actionData?.error}
-			<p class="mt-3 rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream" role="alert">
+			<p class="mt-3 rounded-lg border border-danger-line bg-danger-deep p-3 text-sm text-ink" role="alert">
 				{actionData.error}
 			</p>
 		{/if}

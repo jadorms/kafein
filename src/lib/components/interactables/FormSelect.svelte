@@ -16,6 +16,6 @@
   
 </script>
 
-<select class={["rounded border-almond bg-hazelnut text-milk", className]} {...restProps}>
+<select class={["rounded border-line-strong bg-hazelnut text-ink", className]} {...restProps}>
   {@render children?.()}
 </select>

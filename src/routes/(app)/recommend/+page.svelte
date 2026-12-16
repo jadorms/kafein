@@ -56,9 +56,9 @@
 	}
 
 	const classificationBadge: Record<ClassificationLabel, string> = {
-		'Wet SCG': 'bg-wet text-cream',
-		'Dry SCG': 'bg-success text-cream',
-		Mold: 'bg-danger text-cream'
+		'Wet SCG': 'bg-wet text-ink',
+		'Dry SCG': 'bg-success text-ink',
+		Mold: 'bg-danger text-ink'
 	};
 
 	const classificationSourceLabel: Record<ClassificationSource, string> = {
@@ -261,9 +261,9 @@
 	let recommended = $derived((results ?? []).filter((r) => !r.isInfo));
 
 	const pathwayColors: Record<string, string> = {
-		'Compost & Soil Amendment': '#5c996e',
-		'Adsorbent Applications': '#d8a15c',
-		Gardening: '#7c9eb2'
+		'Compost & Soil Amendment': 'var(--color-chart-green)',
+		'Adsorbent Applications': 'var(--color-chart-gold)',
+		Gardening: 'var(--color-chart-blue)'
 	};
 
 	let summaryStats = $derived.by(() => {
@@ -281,8 +281,8 @@
 			return {
 				...item,
 				sharePercent: Math.round(sharePercent),
-				color: pathwayColors[item.id] ?? '#d8a15c',
-				gradientStop: `${pathwayColors[item.id] ?? '#d8a15c'} ${startAngle.toFixed(1)}deg ${endAngle.toFixed(1)}deg`
+				color: pathwayColors[item.id] ?? 'var(--color-chart-gold)',
+				gradientStop: `${pathwayColors[item.id] ?? 'var(--color-chart-gold)'} ${startAngle.toFixed(1)}deg ${endAngle.toFixed(1)}deg`
 			};
 		});
 
@@ -293,7 +293,7 @@
 
 		const highDeg = (highCount / totalCount) * 360;
 		const modDeg = highDeg + (modCount / totalCount) * 360;
-		const tierGradient = `conic-gradient(#5c996e 0deg ${highDeg.toFixed(1)}deg, #d8a15c ${highDeg.toFixed(1)}deg ${modDeg.toFixed(1)}deg, #b84a39 ${modDeg.toFixed(1)}deg 360deg)`;
+		const tierGradient = `conic-gradient(var(--color-chart-green) 0deg ${highDeg.toFixed(1)}deg, var(--color-chart-gold) ${highDeg.toFixed(1)}deg ${modDeg.toFixed(1)}deg, var(--color-chart-red) ${modDeg.toFixed(1)}deg 360deg)`;
 
 		const avgScore = Math.round(totalScore / totalCount);
 
@@ -378,18 +378,18 @@
 
 {#snippet checkGroup(label: string, group: Group, options: string[], hint: string)}
 	<div class="md:col-span-2">
-		<h2 class="mb-1 text-2xl font-semibold text-caramel">
+		<h2 class="mb-1 text-2xl font-semibold text-ink">
 			{label}
 			{#if group === 'contamination'}
-				<span class="text-danger ml-0.5" aria-hidden="true">*</span>
+				<span class="text-ink ml-0.5" aria-hidden="true">*</span>
 			{/if}
 		</h2>
-		<p class="mb-4 text-sm text-cream/70">{hint}</p>
+		<p class="mb-4 text-sm text-ink/70">{hint}</p>
 		<fieldset class="coffee-fieldset rounded-lg p-4">
 			<legend class="sr-only">{label}</legend>
 			<div class="flex flex-wrap gap-x-8 gap-y-2.5">
 				{#each options as option (option)}
-					<label class="coffee-check-label flex cursor-pointer items-center gap-2 text-cream">
+					<label class="coffee-check-label flex cursor-pointer items-center gap-2 text-ink">
 						<input
 							class="coffee-checkbox"
 							type="checkbox"
@@ -401,7 +401,7 @@
 						{option}
 						{#if form.autoFilled.includes(`${group}:${option}`)}
 							<span
-								class="rounded bg-wet/70 px-1.5 py-0.5 text-[0.65rem] font-semibold tracking-wide text-cream uppercase"
+								class="rounded bg-wet/70 px-1.5 py-0.5 text-[0.65rem] font-semibold tracking-wide text-ink uppercase"
 								title="This option was pre-filled by photo analysis"
 							>
 								From photo
@@ -427,14 +427,14 @@
 			<li class="flex items-center gap-2">
 				<span
 					class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold {currentStep === n
-						? 'bg-caramel text-surface-deep'
+						? 'bg-caramel text-ink'
 						: currentStep > n
-							? 'bg-success text-cream'
-							: 'bg-surface-sunken text-cream/60'}"
+							? 'bg-success text-ink'
+							: 'bg-surface-sunken text-ink/60'}"
 				>
 					{currentStep > n ? '✓' : n}
 				</span>
-				<span class={currentStep === n ? 'font-semibold text-caramel' : 'text-cream/70'}>{label}</span>
+				<span class={currentStep === n ? 'font-semibold text-ink' : 'text-ink/70'}>{label}</span>
 				{#if n < 3}<span class="mx-5 h-px w-8 bg-line"></span>{/if}
 			</li>
 		{/each}
@@ -444,24 +444,24 @@
 <!-- Step 1: photo -->
 <section class="coffee-form mt-6 px-12 {formVisible ? 'pb-0' : 'pb-12'}">
 	<div
-		class="rounded-xl border-2 border-line bg-surface {formVisible
+		class="rounded-xl border border-line bg-surface {formVisible
 			? 'p-6'
 			: 'flex min-h-[70vh] flex-col p-8 md:p-10'}"
 	>
 		{#if !formVisible}
-			<h2 class="text-4xl font-semibold text-caramel">Step 1: Photograph your SCG</h2>
-			<p class="mt-3 max-w-4xl text-lg leading-relaxed text-cream/80">
+			<h2 class="text-4xl font-semibold text-ink">Step 1: Photograph your SCG</h2>
+			<p class="mt-3 max-w-4xl text-lg leading-relaxed text-ink/80">
 				Spread the grounds on a plain, light-colored tray in even light (no flash, no shadows) and take a photo from
 				directly above. The photo is kept with your batch record.
 			</p>
 
 			{#if photoError}
-				<p class="mt-4 rounded bg-danger p-3 text-base text-cream" role="alert">{photoError}</p>
+				<p class="mt-4 rounded bg-danger p-3 text-base text-ink" role="alert">{photoError}</p>
 			{/if}
 
 			<div class="mt-8 flex grow flex-col gap-8 lg:flex-row">
 				<div
-					class="flex min-h-80 grow items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-line-strong bg-surface-sunken"
+					class="flex min-h-80 grow items-center justify-center overflow-hidden rounded-xl border border-dashed border-line-strong bg-surface-sunken"
 				>
 					{#if previewUrl}
 						<img
@@ -471,8 +471,8 @@
 						/>
 					{:else}
 						<div class="px-6 text-center">
-							<p class="text-2xl font-semibold text-cream/80">No photo yet</p>
-							<p class="mt-2 text-base text-cream/60">Take a photo or upload one to begin.</p>
+							<p class="text-2xl font-semibold text-ink/80">No photo yet</p>
+							<p class="mt-2 text-base text-ink/60">Take a photo or upload one to begin.</p>
 						</div>
 					{/if}
 				</div>
@@ -503,7 +503,7 @@
 
 					<button
 						type="button"
-						class="mt-2 text-left text-base text-cream/70 underline hover:text-caramel"
+						class="mt-2 text-left text-base text-ink/70 underline hover:text-ink"
 						onclick={skipPhoto}
 					>
 						Skip the photo and enter details manually
@@ -521,16 +521,16 @@
 							</BasicButton>
 
 							{#if cvError}
-								<p class="mt-2 text-sm text-danger-soft" role="alert">{cvError}</p>
+								<p class="mt-2 text-sm text-ink" role="alert">{cvError}</p>
 							{/if}
 
 							{#if cvAnalysis}
 								{#if cvAnalysis.available}
-									<p class="mt-3 text-xs tracking-wide text-cream/60 uppercase">
+									<p class="mt-3 text-xs tracking-wide text-ink/60 uppercase">
 										Photo check: {cvAnalysis.detections.length} item(s) found
 									</p>
 									{#if cvAnalysis.classification}
-										<div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-cream">
+										<div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink">
 											<span>Grounds type from photo</span>
 											<span
 												class="rounded px-2 py-0.5 text-xs font-bold {classificationBadge[
@@ -539,17 +539,17 @@
 											>
 												{cvAnalysis.classification.label}
 											</span>
-											<span class="font-mono text-xs text-caramel">
+											<span class="font-mono text-xs text-ink">
 												{Math.round(cvAnalysis.classification.confidence * 100)}% sure
 											</span>
 										</div>
 									{/if}
 									{#if cvAnalysis.detections.length > 0}
-										<ul class="mt-1 space-y-1 text-sm text-cream">
+										<ul class="mt-1 space-y-1 text-sm text-ink">
 											{#each cvAnalysis.detections as detection (detection)}
 												<li class="flex items-center justify-between gap-2">
 													<span>{detection.label}</span>
-													<span class="font-mono text-xs text-caramel">
+													<span class="font-mono text-xs text-ink">
 														{Math.round(detection.confidence * 100)}%
 													</span>
 												</li>
@@ -557,18 +557,18 @@
 										</ul>
 									{/if}
 									{#if cvAnalysis.properties?.mold}
-										<p class="mt-2 text-sm text-danger-soft">
+										<p class="mt-2 text-sm text-ink">
 											Mold may be present — the mold option was pre-filled.
 										</p>
 									{:else if cvAnalysis.suggestions?.contamination?.length}
-										<p class="mt-2 text-sm text-danger-soft">
+										<p class="mt-2 text-sm text-ink">
 											Possible mold or debris found — check the pre-filled options.
 										</p>
 									{:else}
-										<p class="mt-2 text-sm text-cream/70">No mold or debris detected.</p>
+										<p class="mt-2 text-sm text-ink/70">No mold or debris detected.</p>
 									{/if}
 								{:else}
-									<p class="mt-2 text-sm text-cream/70">{cvAnalysis.reason}</p>
+									<p class="mt-2 text-sm text-ink/70">{cvAnalysis.reason}</p>
 								{/if}
 							{/if}
 						</div>
@@ -586,15 +586,15 @@
 						/>
 					{/if}
 					<div>
-						<h2 class="text-lg font-semibold text-caramel">
+						<h2 class="text-lg font-semibold text-ink">
 							{photoStatus === 'added' ? 'Photo added' : 'No photo added'}
 						</h2>
-						<p class="text-xs text-cream/70">
+						<p class="text-xs text-ink/70">
 							{photoStatus === 'added' ? photoFile?.name : 'You are entering the details manually.'}
 						</p>
 					</div>
 				</div>
-				<button type="button" class="text-sm text-cream/70 underline hover:text-caramel" onclick={changePhoto}>
+				<button type="button" class="text-sm text-ink/70 underline hover:text-ink" onclick={changePhoto}>
 					{photoStatus === 'added' ? 'Change photo' : 'Add a photo'}
 				</button>
 			</div>
@@ -634,20 +634,20 @@
 		<input type="hidden" name="imageDataUrl" value={photoDataUrl ?? ''} />
 
 		{#if actionData?.message}
-			<div class="mb-6 rounded-lg border-2 border-danger-line bg-danger-deep p-4 text-sm text-cream" role="alert">
+			<div class="mb-6 rounded-lg border border-danger-line bg-danger-deep p-4 text-sm text-ink" role="alert">
 				{actionData.message}
 			</div>
 		{/if}
 
 		<div class="grid grid-cols-1 gap-x-8 gap-y-8 md:grid-cols-2">
 			<div class="md:col-span-2">
-				<h2 class="text-2xl font-semibold text-caramel">Step 2: Enter the details</h2>
-				<p class="mt-1 text-sm text-cream/80">
+				<h2 class="text-2xl font-semibold text-ink">Step 2: Enter the details</h2>
+				<p class="mt-1 text-sm text-ink/80">
 					Describe the batch in the photo. Every field can be filled in or changed.
 				</p>
 				{#if autoFilledCount > 0}
 					<p
-						class="mt-3 rounded-lg border border-wet/60 bg-wet/20 p-3 text-sm text-cream"
+						class="mt-3 rounded-lg border border-wet/60 bg-wet/20 p-3 text-sm text-ink"
 						role="status"
 					>
 						<span
@@ -859,8 +859,8 @@
 {#if results}
 	<section id="results-section" class="mt-4 px-12 pb-20 font-serif">
 		<div class="mb-8 border-t-2 border-line pt-8">
-			<h2 class="text-3xl font-bold text-caramel">What You Can Do With These Grounds</h2>
-			<p class="mt-1 text-cream/80">
+			<h2 class="text-3xl font-bold text-ink">What You Can Do With These Grounds</h2>
+			<p class="mt-1 text-ink/80">
 				{#if Number(form.scgAmount) > 0}
 					Based on <strong>{form.scgAmount} g</strong> of <strong>{form.coffeeBlend}</strong> coffee grounds
 				{:else}
@@ -870,51 +870,51 @@
 			</p>
 
 			{#if classification}
-				<div class="mt-4 flex flex-wrap items-center gap-2 text-sm text-cream">
-					<span class="text-cream/70">Grounds type</span>
+				<div class="mt-4 flex flex-wrap items-center gap-2 text-sm text-ink">
+					<span class="text-ink/70">Grounds type</span>
 					<span class="rounded px-2.5 py-1 text-sm font-bold {classificationBadge[classification.label]}">
 						{classification.label}
 					</span>
-					<span class="font-mono text-xs text-caramel">
+					<span class="font-mono text-xs text-ink">
 						{Math.round(classification.confidence * 100)}% sure
 					</span>
-					<span class="text-xs text-cream/50">
+					<span class="text-xs text-ink/50">
 						· {classificationSourceLabel[classification.source]}
 					</span>
 				</div>
 				{#if classification.reasons?.length}
-					<p class="mt-1 text-xs text-cream/60">{classification.reasons[0]}</p>
+					<p class="mt-1 text-xs text-ink/60">{classification.reasons[0]}</p>
 				{/if}
 			{/if}
 		</div>
 
-		<p class="mb-6 rounded-lg border border-line/60 bg-surface-sunken/50 p-3 text-sm text-cream/80">
-			<strong class="text-caramel">How to read this:</strong> each score is an estimate from your answers,
+		<p class="mb-6 rounded-lg border border-line/60 bg-surface-sunken/50 p-3 text-sm text-ink/80">
+			<strong class="text-ink">How to read this:</strong> each score is an estimate from your answers,
 			not a laboratory result. Use the "How to use it" steps and the safety note on each card as practical
 			guidance.
 		</p>
 
 		{#if summaryStats}
 			<div
-				class="mb-8 grid grid-cols-1 gap-8 rounded-xl border-2 border-line bg-surface p-6 lg:grid-cols-12"
+				class="mb-8 grid grid-cols-1 gap-8 rounded-xl border border-line bg-surface p-6 lg:grid-cols-12"
 			>
 				<!-- Left: comparison chart -->
 				<div class="flex flex-col items-center justify-center gap-6 sm:flex-row lg:col-span-7">
 					<div
-						class="relative flex h-44 w-44 shrink-0 items-center justify-center rounded-full shadow-md"
+						class="relative flex h-44 w-44 shrink-0 items-center justify-center rounded-full shadow-sm"
 						style="background: {summaryStats.pathwayGradient}"
 					>
 						<div
 							class="flex h-24 w-24 flex-col items-center justify-center rounded-full bg-surface-sunken text-center shadow-inner"
 						>
-							<span class="text-[0.65rem] tracking-wider text-cream/70 uppercase">Best score</span>
-							<span class="text-xl font-bold text-caramel">{summaryStats.topMatch.score}%</span>
+							<span class="text-[0.65rem] tracking-wider text-ink/70 uppercase">Best score</span>
+							<span class="text-xl font-bold text-ink">{summaryStats.topMatch.score}%</span>
 						</div>
 					</div>
 
 					<div class="w-full space-y-2">
-						<h3 class="text-lg font-bold text-caramel">How the options compare</h3>
-						<p class="text-xs text-cream/70">
+						<h3 class="text-lg font-bold text-ink">How the options compare</h3>
+						<p class="text-xs text-ink/70">
 							Each slice is one option. A bigger slice means a higher score for this batch.
 						</p>
 						<div class="mt-2 grid grid-cols-1 gap-1.5">
@@ -927,10 +927,10 @@
 											class="h-3 w-3 shrink-0 rounded-sm"
 											style="background-color: {slice.color}"
 										></span>
-										<span class="truncate text-cream">{slice.title}</span>
+										<span class="truncate text-ink">{slice.title}</span>
 									</div>
-									<span class="shrink-0 font-mono font-semibold text-caramel">
-										{slice.score}% <span class="text-cream/50">({slice.sharePercent}%)</span>
+									<span class="shrink-0 font-mono font-semibold text-ink">
+										{slice.score}% <span class="text-ink/50">({slice.sharePercent}%)</span>
 									</span>
 								</div>
 							{/each}
@@ -943,44 +943,44 @@
 					class="flex flex-col items-center justify-center gap-6 border-t border-line/60 pt-6 sm:flex-row lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8"
 				>
 					<div
-						class="relative flex h-36 w-36 shrink-0 items-center justify-center rounded-full shadow-md"
+						class="relative flex h-36 w-36 shrink-0 items-center justify-center rounded-full shadow-sm"
 						style="background: {summaryStats.tierGradient}"
 					>
 						<div
 							class="flex h-20 w-20 flex-col items-center justify-center rounded-full bg-surface-sunken text-center shadow-inner"
 						>
-							<span class="text-[0.6rem] tracking-wider text-cream/70 uppercase">Average</span>
-							<span class="text-lg font-bold text-cream">{summaryStats.avgScore}%</span>
+							<span class="text-[0.6rem] tracking-wider text-ink/70 uppercase">Average</span>
+							<span class="text-lg font-bold text-ink">{summaryStats.avgScore}%</span>
 						</div>
 					</div>
 
 					<div class="w-full space-y-2">
-						<h3 class="text-lg font-bold text-caramel">What the scores mean</h3>
+						<h3 class="text-lg font-bold text-ink">What the scores mean</h3>
 						<div class="space-y-1.5 text-xs">
 							<div class="flex items-center justify-between rounded bg-surface-sunken/60 px-3 py-1.5">
-								<span class="flex items-center gap-2 text-cream">
+								<span class="flex items-center gap-2 text-ink">
 									<span class="h-3 w-3 rounded-full bg-success-bright"></span>
 									High (75% and above)
 								</span>
-								<span class="font-bold text-success-soft">
+								<span class="font-bold text-ink">
 									{summaryStats.highCount} / {summaryStats.total}
 								</span>
 							</div>
 							<div class="flex items-center justify-between rounded bg-surface-sunken/60 px-3 py-1.5">
-								<span class="flex items-center gap-2 text-cream">
+								<span class="flex items-center gap-2 text-ink">
 									<span class="h-3 w-3 rounded-full bg-caramel"></span>
 									Moderate (45–74%)
 								</span>
-								<span class="font-bold text-caramel">
+								<span class="font-bold text-ink">
 									{summaryStats.modCount} / {summaryStats.total}
 								</span>
 							</div>
 							<div class="flex items-center justify-between rounded bg-surface-sunken/60 px-3 py-1.5">
-								<span class="flex items-center gap-2 text-cream">
+								<span class="flex items-center gap-2 text-ink">
 									<span class="h-3 w-3 rounded-full bg-danger-bright"></span>
 									Low (below 45%)
 								</span>
-								<span class="font-bold text-danger-soft">
+								<span class="font-bold text-ink">
 									{summaryStats.lowCount} / {summaryStats.total}
 								</span>
 							</div>
@@ -995,7 +995,7 @@
 			{#each recommended as item, index (item.id)}
 				{@const isIntended = form.intendedApp === item.id}
 				<div
-					class="flex flex-col justify-between rounded-xl border-2 p-6 transition-all {isIntended
+					class="flex flex-col justify-between rounded-xl border p-6 transition-all {isIntended
 						? 'border-caramel bg-surface-raised lg:col-span-2'
 						: 'border-line bg-surface'}"
 				>
@@ -1004,27 +1004,27 @@
 							<div>
 								{#if isIntended}
 									<span
-										class="mb-1 inline-block rounded bg-caramel px-2.5 py-0.5 text-xs font-bold text-surface-deep uppercase"
+										class="mb-1 inline-block rounded bg-caramel px-2.5 py-0.5 text-xs font-bold text-ink uppercase"
 									>
 										The use you chose
 									</span>
 								{:else if index === 0 || (form.intendedApp !== 'Explore All Applications' && index === 1)}
 									<span
-										class="mb-1 inline-block rounded bg-success px-2.5 py-0.5 text-xs font-semibold text-cream"
+										class="mb-1 inline-block rounded bg-success px-2.5 py-0.5 text-xs font-semibold text-ink"
 									>
 										Best match
 									</span>
 								{/if}
-								<h3 class="text-2xl font-bold text-caramel">{item.title}</h3>
+								<h3 class="text-2xl font-bold text-ink">{item.title}</h3>
 							</div>
 
 							<div class="text-right">
 								<span
 									class="inline-block rounded-lg px-3 py-1 text-sm font-bold {item.level === 'High'
-										? 'bg-success text-cream'
+										? 'bg-success text-ink'
 										: item.level === 'Moderate'
-											? 'bg-warning text-cream'
-											: 'bg-danger text-cream'}"
+											? 'bg-warning text-ink'
+											: 'bg-danger text-ink'}"
 								>
 									{item.score}% — {item.level} match
 								</span>
@@ -1035,31 +1035,31 @@
 							<div class="mt-5 rounded-lg border border-line-strong bg-surface-sunken/80 p-4">
 								<div class="flex flex-wrap items-baseline justify-between gap-2">
 									<div>
-										<div class="text-xs text-cream/70">{item.predictionLabel}</div>
-										<div class="text-2xl font-bold text-cream">{item.predictionValue}</div>
+										<div class="text-xs text-ink/70">{item.predictionLabel}</div>
+										<div class="text-2xl font-bold text-ink">{item.predictionValue}</div>
 									</div>
 								</div>
 							</div>
 						{/if}
 
 						{#if item.recipe}
-							<div class="mt-4 rounded-lg bg-surface-deep p-3 text-sm text-cream/95">
-								<strong class="text-caramel">How to prepare it:</strong>
+							<div class="mt-4 rounded-lg bg-surface-deep p-3 text-sm text-ink/95">
+								<strong class="text-ink">How to prepare it:</strong>
 								{item.recipe}
 							</div>
 						{/if}
 
 						{#if item.usage}
 							<div class="mt-4 rounded-lg border border-line/70 bg-surface-sunken/60 p-4">
-								<h4 class="text-sm font-bold tracking-wide text-caramel uppercase">
+								<h4 class="text-sm font-bold tracking-wide text-ink uppercase">
 									How to use it
 								</h4>
-								<p class="mt-2 text-sm text-cream">{item.usage.purpose}</p>
-								<ol class="mt-3 space-y-1.5 text-sm text-cream/90">
+								<p class="mt-2 text-sm text-ink">{item.usage.purpose}</p>
+								<ol class="mt-3 space-y-1.5 text-sm text-ink/90">
 									{#each item.usage.steps as step, stepIndex (step)}
 										<li class="flex items-start gap-2">
 											<span
-												class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-caramel/20 text-xs font-bold text-caramel"
+												class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-caramel/20 text-xs font-bold text-ink"
 											>
 												{stepIndex + 1}
 											</span>
@@ -1068,7 +1068,7 @@
 									{/each}
 								</ol>
 								{#if item.usage.caution}
-									<p class="mt-3 rounded bg-danger/20 p-2 text-sm text-danger-soft">
+									<p class="mt-3 rounded bg-danger/20 p-2 text-sm text-ink">
 										<strong>Keep in mind:</strong>
 										{item.usage.caution}
 									</p>
@@ -1078,13 +1078,13 @@
 
 						<div class="mt-4 space-y-2 text-sm">
 							{#each item.supporting ?? [] as reason (reason)}
-								<div class="flex items-start gap-2 text-success-soft">
+								<div class="flex items-start gap-2 text-ink">
 									<span>✓</span>
 									<span>{reason}</span>
 								</div>
 							{/each}
 							{#each item.limiting ?? [] as reason (reason)}
-								<div class="flex items-start gap-2 text-danger-soft">
+								<div class="flex items-start gap-2 text-ink">
 									<span>✕</span>
 									<span>{reason}</span>
 								</div>
@@ -1093,16 +1093,16 @@
 
 						{#if item.remediation}
 							<div
-								class="mt-4 rounded-lg border border-caramel/40 bg-caramel/10 p-3 text-sm text-cream"
+								class="mt-4 rounded-lg border border-caramel/40 bg-caramel/10 p-3 text-sm text-ink"
 							>
-								<strong class="text-caramel">To get a better result:</strong>
+								<strong class="text-ink">To get a better result:</strong>
 								{item.remediation}
 							</div>
 						{/if}
 					</div>
 
 					{#if item.citation}
-						<div class="mt-5 border-t border-line/60 pt-2.5 text-xs text-cream/60">
+						<div class="mt-5 border-t border-line/60 pt-2.5 text-xs text-ink/60">
 							Based on research by {item.citation}
 						</div>
 					{/if}
@@ -1111,7 +1111,7 @@
 		</div>
 
 		{#if form.intendedApp !== 'Explore All Applications'}
-			<div class="mt-6 text-sm text-cream/70">
+			<div class="mt-6 text-sm text-ink/70">
 				The use you chose is highlighted above. The other options are shown so you can compare
 				them.
 			</div>
@@ -1139,7 +1139,7 @@
 					await update({ reset: false });
 				};
 			}}
-			class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-line bg-surface p-5"
+			class="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-5"
 		>
 			<input type="hidden" name="batch" value={batchLabel} />
 			<input type="hidden" name="imageDataUrl" value={photoDataUrl ?? ''} />
@@ -1149,16 +1149,16 @@
 			<input type="hidden" name="redirectToHistory" value={redirectAfterSave ? 'true' : 'false'} />
 
 			<div class="max-w-xl">
-				<h3 class="text-lg font-bold text-caramel">
+				<h3 class="text-lg font-bold text-ink">
 					{saved ? 'Recommendation saved' : 'Save this recommendation?'}
 				</h3>
-				<p class="text-sm text-cream/70">
+				<p class="text-sm text-ink/70">
 					{saved
 						? 'It has been added to your history with your photo.'
 						: 'Save it to your history so you can view it later.'}
 				</p>
 				{#if saveError}
-					<p class="mt-2 rounded border-2 border-danger-line bg-danger-deep p-2 text-sm" role="alert">
+					<p class="mt-2 rounded border border-danger-line bg-danger-deep p-2 text-sm" role="alert">
 						{saveError}
 					</p>
 				{/if}
@@ -1166,7 +1166,7 @@
 
 			<div class="flex w-full max-w-md flex-col gap-3">
 				{#if !saved}
-					<label class="text-xs tracking-wide text-cream/60 uppercase" for="recommendation-note">
+					<label class="text-xs tracking-wide text-ink/60 uppercase" for="recommendation-note">
 						Note (optional)
 					</label>
 					<input
@@ -1176,7 +1176,7 @@
 						bind:value={note}
 						maxlength={280}
 						placeholder="e.g. Cafeteria batch, Monday morning"
-						class="w-full rounded-lg border-2 border-line bg-surface-sunken p-2.5 text-cream placeholder:text-cream/40 focus:border-caramel focus:outline-none"
+						class="w-full rounded-lg border border-line bg-surface-sunken p-2.5 text-ink placeholder:text-ink/40 focus:border-caramel focus:outline-none"
 					/>
 				{/if}
 				<div class="flex items-center justify-end gap-3">
@@ -1203,9 +1203,9 @@
 		aria-modal="true"
 		aria-labelledby="leave-title"
 	>
-		<div class="w-full max-w-md rounded-xl border-2 border-line bg-surface p-6">
-			<h3 id="leave-title" class="text-xl font-bold text-caramel">Leave without saving?</h3>
-			<p class="mt-2 text-sm text-cream/80">
+		<div class="w-full max-w-md rounded-xl border border-line bg-surface p-6">
+			<h3 id="leave-title" class="text-xl font-bold text-ink">Leave without saving?</h3>
+			<p class="mt-2 text-sm text-ink/80">
 				This recommendation hasn't been saved to your history. If you leave now, it will be lost.
 			</p>
 			<div class="mt-6 flex flex-wrap justify-end gap-3">

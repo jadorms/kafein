@@ -149,17 +149,17 @@
 
 {#snippet checklist(title: string, options: string[], selected: string[], autoFilled: string[] = [])}
 	<div>
-		<h3 class="mb-2 text-xs font-medium tracking-wider text-almond uppercase print:text-neutral-600">
+		<h3 class="mb-2 text-xs font-medium tracking-wider text-ink-soft uppercase print:text-neutral-600">
 			{title}
 		</h3>
-		<ul class="space-y-1.5 text-sm text-cream print:text-neutral-900">
+		<ul class="space-y-1.5 text-sm text-ink print:text-neutral-900">
 			{#each options as option (option)}
 				{#if selected.includes(option)}
 					<li class="flex flex-wrap items-center gap-1.5 font-medium">
 						<CheckIcon class="h-4" />{option}
 						{#if autoFilled.includes(option)}
 							<span
-								class="rounded bg-wet/60 px-1.5 py-0.5 text-[0.6rem] tracking-wide text-cream uppercase print:border print:border-neutral-400 print:bg-neutral-100 print:text-neutral-700"
+								class="rounded bg-wet/60 px-1.5 py-0.5 text-[0.6rem] tracking-wide text-ink uppercase print:border print:border-neutral-400 print:bg-neutral-100 print:text-neutral-700"
 							>
 								From photo
 							</span>
@@ -175,15 +175,15 @@
 
 {#snippet field(label: string, value: string)}
 	<div>
-		<h3 class="text-xs font-medium tracking-wider text-almond uppercase print:text-neutral-600">
+		<h3 class="text-xs font-medium tracking-wider text-ink-soft uppercase print:text-neutral-600">
 			{label}
 		</h3>
-		<p class="mt-0.5 text-sm font-semibold text-cream print:text-neutral-900">{value}</p>
+		<p class="mt-0.5 text-sm font-semibold text-ink print:text-neutral-900">{value}</p>
 	</div>
 {/snippet}
 
 {#snippet resultDetails(item: (typeof results)[number])}
-	<div class="mt-3 space-y-2 text-sm text-cream/90 print:text-neutral-800">
+	<div class="mt-3 space-y-2 text-sm text-ink/90 print:text-neutral-800">
 		<p>
 			<strong>{item.predictionLabel ?? 'What this means'}:</strong>
 			{item.predictionValue}
@@ -191,7 +191,7 @@
 		<p><strong>How to prepare it:</strong> {item.recipe}</p>
 		{#if item.usage}
 			<div class="rounded border border-line/50 bg-surface-sunken/50 p-3 print:border-neutral-300 print:bg-neutral-50">
-				<p class="font-semibold text-caramel print:text-neutral-900">How to use it</p>
+				<p class="font-semibold text-ink print:text-neutral-900">How to use it</p>
 				<p class="mt-1">{item.usage.purpose}</p>
 				<ol class="mt-2 list-decimal space-y-1 pl-5">
 					{#each item.usage.steps as step (step)}
@@ -199,17 +199,17 @@
 					{/each}
 				</ol>
 				{#if item.usage.caution}
-					<p class="mt-2 text-danger-soft print:text-red-700">
+					<p class="mt-2 text-ink print:text-red-700">
 						<strong>Keep in mind:</strong> {item.usage.caution}
 					</p>
 				{/if}
 			</div>
 		{/if}
 		{#each (item.supporting ?? []) as reason (reason)}
-			<p class="text-success-soft print:text-emerald-800">✓ {reason}</p>
+			<p class="text-ink print:text-emerald-800">✓ {reason}</p>
 		{/each}
 		{#each (item.limiting ?? []) as reason (reason)}
-			<p class="text-danger-soft print:text-red-700">✕ {reason}</p>
+			<p class="text-ink print:text-red-700">✕ {reason}</p>
 		{/each}
 		{#if item.remediation}
 			<p><strong>To get a better result:</strong> {item.remediation}</p>
@@ -255,7 +255,7 @@
 
 <div bind:this={reportRoot} class="print-report">
 	{#if results.length === 0}
-		<div class="mt-4 rounded-lg border border-almond bg-caramel/40 p-6 text-cream">
+		<div class="mt-4 rounded-lg border border-line-strong bg-caramel/40 p-6 text-ink">
 			<h2 class="text-xl font-semibold">No recommendation details saved</h2>
 			<p class="mt-1 text-sm opacity-80">
 				This record ({record.batch}, {record.start}) was created without recommendation data.
@@ -263,7 +263,7 @@
 		</div>
 	{:else}
 		<div class="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] print:grid-cols-[1fr_14rem]">
-			<div class="print-card rounded-lg border border-almond bg-matcha/50 p-4">
+			<div class="print-card rounded-lg border border-line-strong bg-matcha/50 p-4">
 				<h2 class="text-xl font-semibold">Best option for this batch</h2>
 				<p class="mt-1">
 					<u>{top?.title}</u> is a <strong>{top?.level}</strong> match at <strong>{top?.score}%</strong>.
@@ -295,21 +295,21 @@
 			</div>
 
 			{#if record.imageUrl}
-				<figure class="print-card overflow-hidden rounded-lg border border-almond">
+				<figure class="print-card overflow-hidden rounded-lg border border-line-strong">
 					<img
 						src={record.imageUrl}
 						alt="SCG photo for {record.id}"
 						class="h-full max-h-56 w-full object-cover"
 					/>
-					<figcaption class="bg-caramel/40 p-2 text-xs text-cream/80 print:bg-neutral-100 print:text-neutral-700">
+					<figcaption class="bg-caramel/40 p-2 text-xs text-ink/80 print:bg-neutral-100 print:text-neutral-700">
 						Photo attached to this record
 					</figcaption>
 				</figure>
 			{/if}
 		</div>
 
-		<div class="print-card mt-4 space-y-6 rounded-lg border border-almond bg-caramel/40 p-6">
-			<h2 class="border-b border-almond/30 pb-3 text-xl font-semibold text-cream print:border-neutral-300 print:text-neutral-900">
+		<div class="print-card mt-4 space-y-6 rounded-lg border border-line-strong bg-caramel/40 p-6">
+			<h2 class="border-b border-line-strong/30 pb-3 text-xl font-semibold text-ink print:border-neutral-300 print:text-neutral-900">
 				Your batch details
 			</h2>
 
@@ -330,14 +330,14 @@
 				{@render field('Composting', String(form.compostingStatus ?? '—'))}
 			</div>
 
-			<div class="grid grid-cols-1 gap-6 border-t border-almond/30 pt-4 md:grid-cols-3 print:grid-cols-3 print:border-neutral-300">
+			<div class="grid grid-cols-1 gap-6 border-t border-line-strong/30 pt-4 md:grid-cols-3 print:grid-cols-3 print:border-neutral-300">
 				{@render checklist('Visible mold or debris', contaminationOptions, form.contamination ?? [], autoFor('contamination'))}
 				{@render checklist('Materials mixed in', materialOptions, form.materials ?? [], autoFor('materials'))}
 				{@render checklist('Equipment you have', equipmentOptions, form.equipment ?? [], autoFor('equipment'))}
 			</div>
 		</div>
 
-		<div class="print-card mt-4 rounded-lg border border-almond bg-navy/50 p-4">
+		<div class="print-card mt-4 rounded-lg border border-line-strong bg-navy/50 p-4">
 			<h2 class="text-xl font-semibold">Scores and practical guidance</h2>
 
 			<div class="print-chart">
@@ -349,10 +349,10 @@
 			<div class="mt-4 space-y-3">
 				{#each rankedResults as item, i (item.id)}
 					<details
-						class="print-card rounded-lg border border-almond/40 bg-black/10 p-3"
+						class="print-card rounded-lg border border-line-strong/40 bg-black/10 p-3"
 						open={i === 0}
 					>
-						<summary class="cursor-pointer font-semibold text-cream print:text-neutral-900">
+						<summary class="cursor-pointer font-semibold text-ink print:text-neutral-900">
 							{item.title} — {item.score}% ({item.level})
 						</summary>
 						{@render resultDetails(item)}
@@ -361,17 +361,17 @@
 			</div>
 
 			{#if infoResults.length > 0}
-				<div class="mt-6 border-t border-almond/30 pt-4 print:border-neutral-300">
-					<h3 class="text-lg font-semibold text-cream print:text-neutral-900">
+				<div class="mt-6 border-t border-line-strong/30 pt-4 print:border-neutral-300">
+					<h3 class="text-lg font-semibold text-ink print:text-neutral-900">
 						Other uses (for reference)
 					</h3>
-					<p class="mt-1 text-sm text-cream/70 print:text-neutral-600">
+					<p class="mt-1 text-sm text-ink/70 print:text-neutral-600">
 						These options are shown for reference only. They are not scored or ranked.
 					</p>
 					<div class="mt-3 space-y-3">
 						{#each infoResults as item (item.id)}
-							<details class="print-card rounded-lg border border-almond/40 bg-black/10 p-3">
-								<summary class="cursor-pointer font-semibold text-cream print:text-neutral-900">
+							<details class="print-card rounded-lg border border-line-strong/40 bg-black/10 p-3">
+								<summary class="cursor-pointer font-semibold text-ink print:text-neutral-900">
 									{item.title}
 								</summary>
 								{@render resultDetails(item)}

@@ -2,80 +2,91 @@
 @plugin '@tailwindcss/forms';
 
 @theme {
-	/* Dark Colors (Dark > Light) */
-	--color-ground: #241a15;
-	--color-espresso: #3a2822;
-	--color-hazelnut: #4d372e;
-	--color-mocha: #6f4e37;
+	/* Soft coffee pastels for pages, cards and buttons */
+	--color-ground: #f4e8dc;
+	--color-espresso: #ffffff;
+	--color-hazelnut: #faf5f0;
+	--color-mocha: #e9d9ca;
 
-	/* Light Colors (Light > Dark) */
-	--color-milk: #faf5ee;
-	--color-cream: #f3ebdf;
-	--color-oat: #e2d5c6;
-	--color-almond: #cfbba7;
+	/* Readable ink for text on pastel surfaces */
+	--color-ink: #3b3330;
+	--color-ink-soft: #6d5f58;
+	--color-ink-faint: #9a8c83;
 
-	/* Neutral Colors */
-	--color-slate: #9a918a;
+	/* Light layers: kept for compatibility, now mapped to ink tones */
+	--color-milk: #3b3330;
+	--color-cream: #4b423d;
+	--color-oat: #7a6b62;
+	--color-almond: #a89382;
 
-	/* Accents */
-	--color-berry: #9c2b45;
-	--color-spice: #a84f2d;
-	--color-caramel: #d8a15c;
-	--color-caramel-soft: #e0b489;
-	--color-matcha: #5f7d55;
-	--color-navy: #2f4a70;
-	--color-lavender: #a294a8;
+	/* Neutral */
+	--color-slate: #e7e1dc;
+
+	/* Pastel accents */
+	--color-berry: #f0ccd6;
+	--color-spice: #ebc9b6;
+	--color-caramel: #f0d9b8;
+	--color-caramel-soft: #f8ecdc;
+	--color-matcha: #d9e9dc;
+	--color-navy: #d5e3f0;
+	--color-lavender: #e5dcef;
 
 	/* Surfaces used by cards, panels and inputs */
-	--color-surface: #4a2e20;
-	--color-surface-raised: #573726;
-	--color-surface-sunken: #362016;
-	--color-surface-deep: #2b1810;
+	--color-surface: #ffffff;
+	--color-surface-raised: #ffffff;
+	--color-surface-sunken: #faf6f2;
+	--color-surface-deep: #f2ebe4;
 
 	/* Borders and dividers */
-	--color-line: #6e4833;
-	--color-line-strong: #875940;
-	--color-line-soft: #8c6249;
-	--color-line-muted: #5c3d2e;
+	--color-line: #e7ddd3;
+	--color-line-strong: #d8c6b6;
+	--color-line-soft: #f0e9e2;
+	--color-line-muted: #eee5dc;
 
 	/* Status colors: suitability, contamination and messages */
-	--color-success: #34593f;
-	--color-success-line: #4a7c59;
-	--color-success-raised: #406e4e;
-	--color-success-bright: #5c996e;
-	--color-success-soft: #9be0af;
+	--color-success: #dcede2;
+	--color-success-line: #bcdcc7;
+	--color-success-raised: #eaf6ee;
+	--color-success-bright: #c8e6d2;
+	--color-success-soft: #f0f8f3;
 
-	--color-warning: #8a6229;
+	--color-warning: #f4e2bd;
 
-	--color-danger: #6e2b25;
-	--color-danger-line: #8c3b32;
-	--color-danger-line-bright: #a84a40;
-	--color-danger-deep: #5e251f;
-	--color-danger-raised: #752e27;
-	--color-danger-bright: #b84a39;
-	--color-danger-soft: #f29b94;
+	--color-danger: #f7dfe2;
+	--color-danger-line: #e9bfc5;
+	--color-danger-line-bright: #f0ced3;
+	--color-danger-deep: #fbedee;
+	--color-danger-raised: #f8e4e7;
+	--color-danger-bright: #f2c8cd;
+	--color-danger-soft: #fdf0f1;
 
 	/* Wet SCG photo class */
-	--color-wet: #2f5670;
+	--color-wet: #d9e8f1;
+
+	/* Chart lines: soft, but readable on white */
+	--color-chart-green: #6e9c78;
+	--color-chart-gold: #c79a5e;
+	--color-chart-blue: #7c9eb2;
+	--color-chart-red: #c77b7b;
 }
 
 @layer base {
 	:root {
-		color-scheme: dark;
+		color-scheme: light;
 	}
 
 	body {
 		background-color: var(--color-hazelnut);
-		color: var(--color-milk);
+		color: var(--color-ink);
 	}
 
 	::selection {
-		background-color: color-mix(in srgb, var(--color-caramel) 55%, transparent);
-		color: var(--color-ground);
+		background-color: color-mix(in srgb, var(--color-caramel) 45%, transparent);
+		color: var(--color-ink);
 	}
 
 	:focus-visible {
-		outline: 2px solid var(--color-caramel);
+		outline: 2px solid var(--color-ink-soft);
 		outline-offset: 2px;
 	}
 }

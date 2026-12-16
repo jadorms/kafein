@@ -20,21 +20,21 @@
         | 'lavender';
 
     const palettes: Record<Variant, string> = {
-        ground: 'bg-ground text-milk hover:border-almond',
-        espresso: 'bg-espresso text-milk hover:border-almond',
-        hazelnut: 'bg-hazelnut text-milk hover:border-almond',
-        mocha: 'bg-mocha text-milk hover:border-almond',
-        milk: 'bg-milk text-ground hover:border-mocha',
-        cream: 'bg-cream text-ground hover:border-mocha',
-        oat: 'bg-oat text-ground hover:border-mocha',
-        almond: 'bg-almond text-ground hover:border-mocha',
-        slate: 'bg-slate text-milk hover:border-mocha',
-        berry: 'bg-berry text-milk hover:border-almond',
-        spice: 'bg-spice text-milk hover:border-almond',
-        caramel: 'bg-caramel text-milk hover:border-mocha',
-        matcha: 'bg-matcha text-milk hover:border-almond',
-        navy: 'bg-navy text-milk hover:border-almond',
-        lavender: 'bg-lavender text-milk hover:border-mocha'
+        ground: 'bg-ground text-ink hover:border-line-strong',
+        espresso: 'bg-espresso text-ink hover:border-line-strong',
+        hazelnut: 'bg-hazelnut text-ink hover:border-line-strong',
+        mocha: 'bg-mocha text-ink hover:border-line-strong',
+        milk: 'bg-surface text-ink hover:border-mocha',
+        cream: 'bg-surface-sunken text-ink hover:border-mocha',
+        oat: 'bg-surface-deep text-ink hover:border-mocha',
+        almond: 'bg-ground text-ink hover:border-mocha',
+        slate: 'bg-slate text-ink hover:border-mocha',
+        berry: 'bg-berry text-ink hover:border-line-strong',
+        spice: 'bg-spice text-ink hover:border-line-strong',
+        caramel: 'bg-caramel text-ink hover:border-mocha',
+        matcha: 'bg-matcha text-ink hover:border-line-strong',
+        navy: 'bg-navy text-ink hover:border-line-strong',
+        lavender: 'bg-lavender text-ink hover:border-mocha'
     };
 
     interface Props extends HTMLButtonAttributes {
@@ -53,7 +53,7 @@
 <button
     class={[
         palettes[palette],
-        'flex items-center gap-1 rounded-md border-2 border-transparent px-4 py-2 transition',
+        'flex items-center gap-1 rounded-md border border-transparent px-4 py-2 transition',
         className
     ]}
     {...restProps}

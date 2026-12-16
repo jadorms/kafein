@@ -71,41 +71,41 @@
 	<section class="space-y-6 2xl:col-span-2">
 		<div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
 			{#each statCards as card (card.label)}
-				<div class="rounded-xl border-2 border-line bg-surface p-4">
-					<card.icon class="h-6 text-caramel" />
-					<p class="mt-3 text-3xl font-semibold text-cream">{card.value}</p>
-					<p class="text-xs tracking-wide text-cream/60 uppercase">{card.label}</p>
+				<div class="rounded-xl border border-line bg-surface p-4">
+					<card.icon class="h-6 text-ink" />
+					<p class="mt-3 text-3xl font-semibold text-ink">{card.value}</p>
+					<p class="text-xs tracking-wide text-ink/60 uppercase">{card.label}</p>
 				</div>
 			{/each}
 		</div>
 
 		<div
-			class="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-line bg-surface p-5"
+			class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-5"
 		>
 			<div class="flex items-center gap-3">
-				<DatabaseIcon class="h-8 text-caramel" />
+				<DatabaseIcon class="h-8 text-ink" />
 				<div>
-					<p class="text-sm text-cream/60">SQLite database</p>
-					<p class="font-mono text-lg text-cream">{data.databasePath}</p>
+					<p class="text-sm text-ink/60">SQLite database</p>
+					<p class="font-mono text-lg text-ink">{data.databasePath}</p>
 				</div>
 			</div>
-			<p class="text-sm text-cream/70">On disk: {formatBytes(data.databaseBytes)}</p>
+			<p class="text-sm text-ink/70">On disk: {formatBytes(data.databaseBytes)}</p>
 		</div>
 
 		<!-- Table exports -->
-		<div class="rounded-xl border-2 border-line bg-surface p-5">
+		<div class="rounded-xl border border-line bg-surface p-5">
 			<div class="flex items-center gap-2">
-				<DownloadIcon class="h-6 text-caramel" />
-				<h2 class="text-xl font-semibold text-caramel">Export tables</h2>
+				<DownloadIcon class="h-6 text-ink" />
+				<h2 class="text-xl font-semibold text-ink">Export tables</h2>
 			</div>
-			<p class="mt-1 text-sm text-cream/70">
+			<p class="mt-1 text-sm text-ink/70">
 				Download a CSV snapshot of any table. Password hashes, secrets, and image payloads are never
 				included.
 			</p>
 
 			{#if actionData?.intent === 'export' && actionData?.error}
 				<p
-					class="mt-3 rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream"
+					class="mt-3 rounded-lg border border-danger-line bg-danger-deep p-3 text-sm text-ink"
 					role="alert"
 				>
 					{actionData.error}
@@ -113,7 +113,7 @@
 			{/if}
 			{#if actionData?.intent === 'export' && actionData?.success}
 				<p
-					class="mt-3 rounded-lg border-2 border-success-line bg-success p-3 text-sm text-cream"
+					class="mt-3 rounded-lg border border-success-line bg-success p-3 text-sm text-ink"
 					role="status"
 				>
 					{actionData.success}
@@ -142,8 +142,8 @@
 					>
 						<input type="hidden" name="table" value={table.id} />
 						<div>
-							<p class="font-semibold text-cream">{table.label}</p>
-							<p class="text-xs text-cream/50">{table.count} row{table.count === 1 ? '' : 's'}</p>
+							<p class="font-semibold text-ink">{table.label}</p>
+							<p class="text-xs text-ink/50">{table.count} row{table.count === 1 ? '' : 's'}</p>
 						</div>
 						<BasicButton type="submit" variant="secondary">CSV</BasicButton>
 					</form>
@@ -152,19 +152,19 @@
 		</div>
 
 		<!-- Users & roles -->
-		<div class="rounded-xl border-2 border-line bg-surface p-5">
+		<div class="rounded-xl border border-line bg-surface p-5">
 			<div class="flex items-center gap-2">
-				<ShieldCheckIcon class="h-6 text-caramel" />
-				<h2 class="text-xl font-semibold text-caramel">Users & roles</h2>
+				<ShieldCheckIcon class="h-6 text-ink" />
+				<h2 class="text-xl font-semibold text-ink">Users & roles</h2>
 			</div>
-			<p class="mt-1 text-sm text-cream/70">
+			<p class="mt-1 text-sm text-ink/70">
 				Administrators can open this database view and the dataset workspace. At least one
 				administrator must remain.
 			</p>
 
 			{#if actionData?.intent === 'role' && actionData?.error}
 				<p
-					class="mt-3 rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream"
+					class="mt-3 rounded-lg border border-danger-line bg-danger-deep p-3 text-sm text-ink"
 					role="alert"
 				>
 					{actionData.error}
@@ -172,7 +172,7 @@
 			{/if}
 			{#if actionData?.intent === 'role' && actionData?.success}
 				<p
-					class="mt-3 rounded-lg border-2 border-success-line bg-success p-3 text-sm text-cream"
+					class="mt-3 rounded-lg border border-success-line bg-success p-3 text-sm text-ink"
 					role="status"
 				>
 					{actionData.success}
@@ -182,7 +182,7 @@
 			<div class="mt-4 overflow-x-auto">
 				<table class="w-full min-w-[36rem] border-collapse text-left text-sm">
 					<thead>
-						<tr class="border-b border-line text-xs tracking-wide text-cream/60 uppercase">
+						<tr class="border-b border-line text-xs tracking-wide text-ink/60 uppercase">
 							<th class="px-3 py-2">Username</th>
 							<th class="px-3 py-2">Role</th>
 							<th class="px-3 py-2">Member since</th>
@@ -193,24 +193,24 @@
 					<tbody>
 						{#each data.users as user (user.id)}
 							<tr class="border-b border-line/50">
-								<td class="px-3 py-3 font-mono text-cream">{user.username}</td>
+								<td class="px-3 py-3 font-mono text-ink">{user.username}</td>
 								<td class="px-3 py-3">
 									<span
 										class="rounded px-2 py-0.5 text-xs font-bold uppercase {user.role === 'admin'
-											? 'bg-matcha text-milk'
-											: 'bg-line text-cream/80'}"
+											? 'bg-matcha text-ink'
+											: 'bg-line text-ink/80'}"
 									>
 										{user.role}
 									</span>
 								</td>
-								<td class="px-3 py-3 text-cream/70">{user.memberSince}</td>
-								<td class="px-3 py-3 text-cream/70">{user.recommendations}</td>
+								<td class="px-3 py-3 text-ink/70">{user.memberSince}</td>
+								<td class="px-3 py-3 text-ink/70">{user.recommendations}</td>
 								<td class="px-3 py-3">
 									<form method="POST" action="?/setRole" class="flex items-center gap-2" use:enhance>
 										<input type="hidden" name="userId" value={user.id} />
 										<select
 											name="role"
-											class="rounded-md border border-line bg-surface-sunken px-2 py-1.5 text-sm text-cream focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
+											class="rounded-md border border-line bg-surface-sunken px-2 py-1.5 text-sm text-ink focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
 										>
 											<option value="user" selected={user.role === 'user'}>User</option>
 											<option value="admin" selected={user.role === 'admin'}>Admin</option>
@@ -227,19 +227,19 @@
 	</section>
 
 	<!-- Maintenance -->
-	<section class="h-fit rounded-xl border-2 border-line bg-surface p-5">
+	<section class="h-fit rounded-xl border border-line bg-surface p-5">
 		<div class="flex items-center gap-2">
-			<DatabaseCheckIcon class="h-6 text-caramel" />
-			<h2 class="text-xl font-semibold text-caramel">Maintenance</h2>
+			<DatabaseCheckIcon class="h-6 text-ink" />
+			<h2 class="text-xl font-semibold text-ink">Maintenance</h2>
 		</div>
-		<p class="mt-1 text-sm text-cream/70">
+		<p class="mt-1 text-sm text-ink/70">
 			Run SQLite's built-in integrity check to confirm the database file is healthy. This is
 			read-only and safe to run at any time.
 		</p>
 
 		{#if actionData?.intent === 'integrity' && actionData?.error}
 			<p
-				class="mt-3 rounded-lg border-2 border-danger-line bg-danger-deep p-3 text-sm text-cream"
+				class="mt-3 rounded-lg border border-danger-line bg-danger-deep p-3 text-sm text-ink"
 				role="alert"
 			>
 				{actionData.error}
@@ -247,7 +247,7 @@
 		{/if}
 		{#if actionData?.intent === 'integrity' && actionData?.success}
 			<p
-				class="mt-3 rounded-lg border-2 border-success-line bg-success p-3 text-sm text-cream"
+				class="mt-3 rounded-lg border border-success-line bg-success p-3 text-sm text-ink"
 				role="status"
 			>
 				{actionData.success}
@@ -261,7 +261,7 @@
 			<BasicButton type="submit" variant="secondary">Run integrity check</BasicButton>
 		</form>
 
-		<div class="mt-6 border-t border-line/70 pt-4 text-xs text-cream/50">
+		<div class="mt-6 border-t border-line/70 pt-4 text-xs text-ink/50">
 			<p>Back up <span class="font-mono">local.db</span> before running migrations on a machine with real data.</p>
 			<p class="mt-1">Writes are limited to role changes from this page.</p>
 		</div>

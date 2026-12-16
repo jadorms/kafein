@@ -56,9 +56,9 @@
 	];
 
 	const tiers = [
-		{ name: 'High', range: '75% and above', cls: 'bg-success text-cream' },
-		{ name: 'Moderate', range: '45% to 74%', cls: 'bg-warning text-cream' },
-		{ name: 'Low', range: 'Below 45%', cls: 'bg-danger text-cream' }
+		{ name: 'High', range: '75% and above', cls: 'bg-success text-ink' },
+		{ name: 'Moderate', range: '45% to 74%', cls: 'bg-warning text-ink' },
+		{ name: 'Low', range: 'Below 45%', cls: 'bg-danger text-ink' }
 	];
 
 	// Reading results
@@ -300,11 +300,11 @@
 	);
 </script>
 
-<div class="mx-auto w-full max-w-5xl p-8 text-milk">
+<div class="mx-auto w-full max-w-5xl p-8 text-ink">
 	<div class="mb-6 flex flex-wrap items-start justify-between gap-3">
 		<div>
 			<h1 class="mb-1 text-3xl font-semibold">Help</h1>
-			<p class="text-cream">
+			<p class="text-ink">
 				How to use KafeIn, what each field means, and what to do when something is not working.
 			</p>
 		</div>
@@ -314,8 +314,8 @@
 	</div>
 
 	<!-- Disclaimer -->
-	<div class="mb-6 rounded-md border border-caramel/40 bg-caramel/10 p-3 text-sm text-cream">
-		<strong class="text-caramel">Note:</strong> The scores are prototype estimates for learning and planning.
+	<div class="mb-6 rounded-md border border-caramel/40 bg-caramel/10 p-3 text-sm text-ink">
+		<strong class="text-ink">Note:</strong> The scores are prototype estimates for learning and planning.
 		They have not been checked in a laboratory. Always follow proper safety practices.
 	</div>
 
@@ -323,7 +323,7 @@
 		type="text"
 		bind:value={search}
 		placeholder="Search this page..."
-		class="mb-4 block w-full rounded-md border border-espresso bg-cream px-3 py-2 text-ground placeholder-mocha focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
+		class="mb-4 block w-full rounded-md border border-line-strong bg-surface-sunken px-3 py-2 text-ink placeholder-ink-faint focus:border-caramel focus:ring-1 focus:ring-caramel focus:outline-none"
 	/>
 
 	<!-- Jump to -->
@@ -332,7 +332,7 @@
 			{#each sections as s (s.id)}
 				<a
 					href="#{s.id}"
-					class="rounded-full border border-milk/20 bg-espresso/50 px-3 py-1 text-sm text-cream hover:border-caramel hover:text-caramel"
+					class="rounded-full border border-line-soft/20 bg-espresso/50 px-3 py-1 text-sm text-ink hover:border-caramel hover:text-ink"
 				>
 					{s.label}
 				</a>
@@ -341,20 +341,20 @@
 	{/if}
 
 	{#if noResults}
-		<p class="mb-6 text-sm text-milk/60 italic">No help topics match your search.</p>
+		<p class="mb-6 text-sm text-ink/60 italic">No help topics match your search.</p>
 	{/if}
 
 	{#if !q}
 		<!-- Quick start -->
-		<section id="quick-start" class="mb-6 scroll-mt-6 rounded-lg border border-milk/20 bg-espresso/50 p-5">
-			<h2 class="mb-4 text-2xl font-semibold text-caramel">Quick start</h2>
+		<section id="quick-start" class="mb-6 scroll-mt-6 rounded-lg border border-line-soft/20 bg-espresso/50 p-5">
+			<h2 class="mb-4 text-2xl font-semibold text-ink">Quick start</h2>
 			<ol class="grid grid-cols-1 gap-4 md:grid-cols-2">
 				{#each steps as step, i (step.title)}
 					<li class="rounded-md bg-ground/50 p-4">
 						<p class="mb-1 font-semibold">
-							<span class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-caramel text-sm text-espresso">{i + 1}</span>{step.title}
+							<span class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-caramel text-sm text-ink">{i + 1}</span>{step.title}
 						</p>
-						<p class="text-sm text-milk/75">{step.body}</p>
+						<p class="text-sm text-ink/75">{step.body}</p>
 					</li>
 				{/each}
 			</ol>
@@ -365,13 +365,13 @@
 		</section>
 
 		<!-- How recommendations work -->
-		<section id="how-it-works" class="mb-6 scroll-mt-6 rounded-lg border border-milk/20 bg-espresso/50 p-5">
-			<h2 class="mb-4 text-2xl font-semibold text-caramel">How it works</h2>
+		<section id="how-it-works" class="mb-6 scroll-mt-6 rounded-lg border border-line-soft/20 bg-espresso/50 p-5">
+			<h2 class="mb-4 text-2xl font-semibold text-ink">How it works</h2>
 			<div class="grid grid-cols-1 gap-3 md:grid-cols-3">
 				{#each howItWorks as h (h.title)}
 					<div class="rounded-md bg-ground/50 p-4">
-						<p class="mb-1 font-semibold text-caramel">{h.title}</p>
-						<p class="text-sm text-milk/75">{h.body}</p>
+						<p class="mb-1 font-semibold text-ink">{h.title}</p>
+						<p class="text-sm text-ink/75">{h.body}</p>
 					</div>
 				{/each}
 			</div>
@@ -380,20 +380,20 @@
 				{#each tiers as t (t.name)}
 					<div class="rounded-md bg-ground/50 p-3">
 						<span class="mb-1 inline-block rounded-lg px-3 py-1 text-sm font-bold {t.cls}">{t.name}</span>
-						<p class="text-sm text-milk/75">{t.range}</p>
+						<p class="text-sm text-ink/75">{t.range}</p>
 					</div>
 				{/each}
 			</div>
 		</section>
 
 		<!-- Reading results -->
-		<section id="reading-results" class="mb-6 scroll-mt-6 rounded-lg border border-milk/20 bg-espresso/50 p-5">
-			<h2 class="mb-4 text-2xl font-semibold text-caramel">Reading your results</h2>
+		<section id="reading-results" class="mb-6 scroll-mt-6 rounded-lg border border-line-soft/20 bg-espresso/50 p-5">
+			<h2 class="mb-4 text-2xl font-semibold text-ink">Reading your results</h2>
 			<dl class="grid grid-cols-1 gap-3 md:grid-cols-2">
 				{#each resultParts as r (r.term)}
 					<div class="rounded-md bg-ground/50 p-3">
-						<dt class="font-semibold text-caramel">{r.term}</dt>
-						<dd class="text-sm text-milk/75">{r.def}</dd>
+						<dt class="font-semibold text-ink">{r.term}</dt>
+						<dd class="text-sm text-ink/75">{r.def}</dd>
 					</div>
 				{/each}
 			</dl>
@@ -402,15 +402,15 @@
 
 	<!-- Pathways -->
 	{#if filteredPathways.length > 0}
-		<section id="pathways" class="mb-6 scroll-mt-6 rounded-lg border border-milk/20 bg-espresso/50 p-5">
-			<h2 class="mb-4 text-2xl font-semibold text-caramel">Uses</h2>
+		<section id="pathways" class="mb-6 scroll-mt-6 rounded-lg border border-line-soft/20 bg-espresso/50 p-5">
+			<h2 class="mb-4 text-2xl font-semibold text-ink">Uses</h2>
 			<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
 				{#each filteredPathways as p (p.name)}
 					<div class="rounded-md bg-ground/50 p-4">
-						<p class="font-semibold text-caramel">{p.name}</p>
-						<p class="mt-1 text-xs text-milk/60">What it tells you: {p.predicts}</p>
-						<p class="mt-2 text-sm text-success-soft">✓ {p.best}</p>
-						<p class="mt-1 text-sm text-danger-soft">✕ {p.avoid}</p>
+						<p class="font-semibold text-ink">{p.name}</p>
+						<p class="mt-1 text-xs text-ink/60">What it tells you: {p.predicts}</p>
+						<p class="mt-2 text-sm text-ink">✓ {p.best}</p>
+						<p class="mt-1 text-sm text-ink">✕ {p.avoid}</p>
 					</div>
 				{/each}
 			</div>
@@ -419,13 +419,13 @@
 
 	<!-- Input guide -->
 	{#if filteredInputs.length > 0}
-		<section id="input-guide" class="mb-6 scroll-mt-6 rounded-lg border border-milk/20 bg-espresso/50 p-5">
-			<h2 class="mb-4 text-2xl font-semibold text-caramel">What each field means</h2>
+		<section id="input-guide" class="mb-6 scroll-mt-6 rounded-lg border border-line-soft/20 bg-espresso/50 p-5">
+			<h2 class="mb-4 text-2xl font-semibold text-ink">What each field means</h2>
 			<dl class="space-y-3">
 				{#each filteredInputs as i (i.field)}
 					<div class="rounded-md border-l-4 border-caramel bg-ground/50 p-3">
 						<dt class="font-semibold">{i.field}</dt>
-						<dd class="text-sm text-milk/75">{i.help}</dd>
+						<dd class="text-sm text-ink/75">{i.help}</dd>
 					</div>
 				{/each}
 			</dl>
@@ -434,13 +434,13 @@
 
 	<!-- Safety & tips -->
 	{#if filteredSafety.length > 0}
-		<section id="safety-tips" class="mb-6 scroll-mt-6 rounded-lg border border-milk/20 bg-espresso/50 p-5">
-			<h2 class="mb-4 text-2xl font-semibold text-caramel">Safety and tips</h2>
+		<section id="safety-tips" class="mb-6 scroll-mt-6 rounded-lg border border-line-soft/20 bg-espresso/50 p-5">
+			<h2 class="mb-4 text-2xl font-semibold text-ink">Safety and tips</h2>
 			<div class="grid grid-cols-1 gap-3 md:grid-cols-2">
 				{#each filteredSafety as s (s.title)}
 					<div class="rounded-md bg-ground/50 p-3">
 						<p class="font-semibold">{s.title}</p>
-						<p class="text-sm text-milk/75">{s.body}</p>
+						<p class="text-sm text-ink/75">{s.body}</p>
 					</div>
 				{/each}
 			</div>
@@ -449,13 +449,13 @@
 
 	<!-- FAQ -->
 	{#if !q || filteredFaqs.length > 0}
-		<section id="faq" class="mb-6 scroll-mt-6 rounded-lg border border-milk/20 bg-espresso/50 p-5">
-			<h2 class="mb-4 text-2xl font-semibold text-caramel">Questions people ask</h2>
+		<section id="faq" class="mb-6 scroll-mt-6 rounded-lg border border-line-soft/20 bg-espresso/50 p-5">
+			<h2 class="mb-4 text-2xl font-semibold text-ink">Questions people ask</h2>
 			<div class="space-y-2">
 				{#each filteredFaqs as faq (faq.q)}
 					<details class="group rounded-md bg-ground/50 p-3">
-						<summary class="cursor-pointer font-semibold marker:text-caramel">{faq.q}</summary>
-						<p class="mt-2 text-sm text-milk/75">{faq.a}</p>
+						<summary class="cursor-pointer font-semibold marker:text-ink">{faq.q}</summary>
+						<p class="mt-2 text-sm text-ink/75">{faq.a}</p>
 					</details>
 				{/each}
 			</div>
@@ -464,13 +464,13 @@
 
 	<!-- Glossary -->
 	{#if !q || filteredGlossary.length > 0}
-		<section id="glossary" class="mb-6 scroll-mt-6 rounded-lg border border-milk/20 bg-espresso/50 p-5">
-			<h2 class="mb-4 text-2xl font-semibold text-caramel">Word list</h2>
+		<section id="glossary" class="mb-6 scroll-mt-6 rounded-lg border border-line-soft/20 bg-espresso/50 p-5">
+			<h2 class="mb-4 text-2xl font-semibold text-ink">Word list</h2>
 			<dl class="grid grid-cols-1 gap-3 md:grid-cols-2">
 				{#each filteredGlossary as g (g.term)}
 					<div class="rounded-md bg-ground/50 p-3">
-						<dt class="font-semibold text-caramel">{g.term}</dt>
-						<dd class="text-sm text-milk/75">{g.def}</dd>
+						<dt class="font-semibold text-ink">{g.term}</dt>
+						<dd class="text-sm text-ink/75">{g.def}</dd>
 					</div>
 				{/each}
 			</dl>
@@ -479,13 +479,13 @@
 
 	<!-- Troubleshooting -->
 	{#if filteredTroubleshooting.length > 0}
-		<section id="troubleshooting" class="mb-6 scroll-mt-6 rounded-lg border border-milk/20 bg-espresso/50 p-5">
-			<h2 class="mb-4 text-2xl font-semibold text-caramel">If something is not working</h2>
+		<section id="troubleshooting" class="mb-6 scroll-mt-6 rounded-lg border border-line-soft/20 bg-espresso/50 p-5">
+			<h2 class="mb-4 text-2xl font-semibold text-ink">If something is not working</h2>
 			<div class="space-y-3">
 				{#each filteredTroubleshooting as t (t.issue)}
 					<div class="rounded-md border-l-4 border-caramel bg-ground/50 p-3">
 						<p class="font-semibold">{t.issue}</p>
-						<p class="text-sm text-milk/75">{t.fix}</p>
+						<p class="text-sm text-ink/75">{t.fix}</p>
 					</div>
 				{/each}
 			</div>
@@ -494,12 +494,12 @@
 
 	<!-- References -->
 	{#if !q}
-		<section id="references" class="scroll-mt-6 rounded-lg border border-milk/20 bg-espresso/50 p-5">
-			<h2 class="mb-4 text-2xl font-semibold text-caramel">Sources</h2>
-			<p class="mb-3 text-sm text-milk/75">
+		<section id="references" class="scroll-mt-6 rounded-lg border border-line-soft/20 bg-espresso/50 p-5">
+			<h2 class="mb-4 text-2xl font-semibold text-ink">Sources</h2>
+			<p class="mb-3 text-sm text-ink/75">
 				The scoring rules and preparation steps are based on these published studies:
 			</p>
-			<ul class="list-disc space-y-1 pl-5 text-sm text-milk/75 marker:text-caramel">
+			<ul class="list-disc space-y-1 pl-5 text-sm text-ink/75 marker:text-ink">
 				{#each references as r (r)}
 					<li>{r}</li>
 				{/each}

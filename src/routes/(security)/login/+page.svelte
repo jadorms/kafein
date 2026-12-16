@@ -9,8 +9,8 @@
 	let { form } = $props();
 </script>
 
-<div class="flex min-h-dvh items-center justify-center bg-espresso p-6 font-sans text-ground">
-	<div class="grid w-full max-w-4xl overflow-hidden rounded-2xl bg-milk shadow-xl md:grid-cols-2">
+<div class="flex min-h-dvh items-center justify-center bg-espresso p-6 font-sans text-ink">
+	<div class="grid w-full max-w-4xl overflow-hidden rounded-2xl bg-surface shadow-sm md:grid-cols-2">
 
 		<!-- Image panel -->
 		<div class="relative hidden min-h-[520px] bg-caramel md:block">
@@ -25,22 +25,22 @@
 		<!--Login Panel-->
 		<div class="flex flex-col justify-center p-8 sm:p-10">
 			<div class="mb-6 flex items-center justify-between">
-				<span class="rounded-lg bg-caramel px-3.5 py-1.5 text-2xl font-semibold text-milk">
+				<span class="rounded-lg bg-caramel px-3.5 py-1.5 text-2xl font-semibold text-ink">
 					KafeIn
 				</span>
-				<span class="text-xs font-medium uppercase tracking-wider text-mocha">
+				<span class="text-xs font-medium uppercase tracking-wider text-ink-soft">
 					Account Portal
 				</span>
 			</div>
 
-			<h1 class="text-3xl font-semibold text-ground">Login</h1>
-			<p class="mt-1 text-sm text-mocha">
+			<h1 class="text-3xl font-semibold text-ink">Login</h1>
+			<p class="mt-1 text-sm text-ink-soft">
 				Sign in to save and revisit your SCG recommendations.
 			</p>
 
 			{#if form?.error}
 				<p
-					class="mt-4 w-full rounded-lg border-2 border-berry/40 bg-berry/10 p-3 text-center text-sm font-medium text-berry"
+					class="mt-4 w-full rounded-lg border border-berry/40 bg-berry/10 p-3 text-center text-sm font-medium text-ink"
 					role="alert"
 				>
 					{form.error}
@@ -54,7 +54,7 @@
 						type="text"
 						label="Username"
 						value={form?.username ?? ''}
-						bgClass="bg-milk"
+						bgClass="bg-surface"
 						autocomplete="username"
 						required
 					/>
@@ -64,7 +64,7 @@
 							id="password"
 							type="password"
 							label="Password"
-							bgClass="bg-milk"
+							bgClass="bg-surface"
 							autocomplete="current-password"
 							required
 						/>
@@ -72,7 +72,7 @@
 						<div class="text-right">
 							<a
 								href={resolve('/forgot-password')}
-								class="text-xs font-semibold text-mocha underline hover:text-espresso"
+								class="text-xs font-semibold text-ink-soft underline hover:text-ink"
 							>
 								Forgot password?
 							</a>
@@ -84,9 +84,9 @@
 					<span class="w-full text-lg font-medium">Sign In</span>
 				</BaseButton>
 
-				<p class="mt-1 text-center text-sm text-mocha">
+				<p class="mt-1 text-center text-sm text-ink-soft">
 					Don't have an account?
-					<a class="font-semibold underline hover:text-espresso" href={resolve('/(security)/register')}>
+					<a class="font-semibold underline hover:text-ink" href={resolve('/(security)/register')}>
 						Create one
 					</a>
 				</p>
